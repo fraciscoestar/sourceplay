@@ -1,8 +1,24 @@
 import { createHeader } from '@sourceplay/shared';
 import { mulberry32, parseSeed, randomSeed } from './rng';
-import { getSeededWord, isTooShort, isValidWord, removeAccents } from './words';
+import {
+  computeKeyboardStatuses,
+  evaluateGuess,
+  evaluateLetrosoGuess,
+  filterInputChar,
+  type TileEvaluation,
+} from './wordle-core';
+import {
+  ensureDictionaryLoaded,
+  getSeededWord,
+  isDictionaryReady,
+  isTooShort,
+  isValidWord,
+  preloadDictionary,
+} from './words';
 
 // State
+let hasCustomSeed: boolean = false;
+let baseSeedText: string = '';
 let customSeed: number = 0;
 let gameCount: number = 0;
 let seedNum: number = 0;
@@ -10,8 +26,14 @@ let prng: () => number = () => 0;
 let secretWord: string = '';
 let currentGuess: string = '';
 let guesses: string[] = [];
+let evaluatedGuesses: TileEvaluation[][] = [];
+let guessedWords = new Set<string>();
+let usedWordsInSession = new Set<string>();
 let isGameOver: boolean = true;
+let isSubmitting: boolean = false;
+let isComposing: boolean = false;
 let selectedIndex: number = 0;
+let lastPoppedIndex: number | null = null;
 
 // Options
 let tildesMode: boolean = false;
@@ -21,11 +43,13 @@ let timeTrialMode: boolean = false;
 // Timer & Scores
 let timerId: number | null = null;
 let transitionTimeoutId: number | null = null;
+let shakeTimeoutId: number | null = null;
 let startTime: number = 0;
-let elapsedTime: number = 0; // standard stopwatch
-let timeTrialRemaining: number = 300; // 5 mins in seconds
+let elapsedTime: number = 0;
+let timeTrialEndAt: number = 0;
+let timeTrialRemaining: number = 300;
 let score: number = 0;
-let wordStartTime: number = 0; // for skip penalty check
+let wordStartTime: number = 0;
 
 // DOM Elements
 const startMenu = document.getElementById('startMenu') as HTMLDivElement;
@@ -35,6 +59,7 @@ const menuHiddenLengthCheck = document.getElementById('menuHiddenLengthCheck') a
 const menuTimeTrialCheck = document.getElementById('menuTimeTrialCheck') as HTMLInputElement;
 const menuSeedInput = document.getElementById('menuSeedInput') as HTMLInputElement;
 const startGameBtn = document.getElementById('startGameBtn') as HTMLButtonElement;
+const menuHelpBtn = document.getElementById('menuHelpBtn') as HTMLButtonElement;
 
 const seedLabel = document.getElementById('seedLabel') as HTMLElement;
 const scoreLabel = document.getElementById('scoreLabel') as HTMLDivElement;
@@ -45,24 +70,25 @@ const attemptsContainer = document.getElementById('attemptsContainer') as HTMLDi
 const hiddenInput = document.getElementById('hiddenInput') as HTMLInputElement;
 const keyboardEl = document.getElementById('keyboard') as HTMLDivElement;
 
-const keyStatuses = new Map<string, 'correct' | 'present' | 'absent'>();
-
 const submitGuessBtn = document.getElementById('submitGuessBtn') as HTMLButtonElement;
 const skipWordBtn = document.getElementById('skipWordBtn') as HTMLButtonElement;
+const helpBtn = document.getElementById('helpBtn') as HTMLButtonElement;
 const revealWordBtn = document.getElementById('revealWordBtn') as HTMLButtonElement;
 const restartGameBtn = document.getElementById('restartGameBtn') as HTMLButtonElement;
 const exitToMenuBtn = document.getElementById('exitToMenuBtn') as HTMLButtonElement;
 
 const timerEl = document.getElementById('timer') as HTMLElement;
 const wordStatusLabel = document.getElementById('wordStatusLabel') as HTMLElement;
-
 const toast = document.getElementById('toast') as HTMLDivElement;
 
 // Modals
+const helpModal = document.getElementById('helpModal') as HTMLDivElement;
+const helpCloseBtn = document.getElementById('helpCloseBtn') as HTMLButtonElement;
+const helpLetrosoExamples = document.getElementById('helpLetrosoExamples') as HTMLDivElement;
+
 const endGameOverlay = document.getElementById('endGameOverlay') as HTMLDivElement;
 const modalTitle = document.getElementById('modalTitle') as HTMLElement;
 const modalDesc = document.getElementById('modalDesc') as HTMLElement;
-const modalNextBtn = document.getElementById('modalNextBtn') as HTMLButtonElement;
 const modalReplayBtn = document.getElementById('modalReplayBtn') as HTMLButtonElement;
 const modalHomeBtn = document.getElementById('modalHomeBtn') as HTMLButtonElement;
 
@@ -70,88 +96,113 @@ const surrenderModal = document.getElementById('surrenderModal') as HTMLDivEleme
 const surrenderCancelBtn = document.getElementById('surrenderCancelBtn') as HTMLButtonElement;
 const surrenderConfirmBtn = document.getElementById('surrenderConfirmBtn') as HTMLButtonElement;
 
+const keyButtons = new Map<string, HTMLButtonElement>();
+
 let toastTimeout: number | null = null;
 function showToast(msg: string): void {
-  if (toastTimeout) clearTimeout(toastTimeout);
+  if (toastTimeout !== null) clearTimeout(toastTimeout);
   toast.textContent = msg;
   toast.classList.add('show');
   toastTimeout = window.setTimeout(() => {
     toast.classList.remove('show');
-  }, 2000);
+    toastTimeout = null;
+  }, 2200);
 }
 
-// Keyboard Filtering Helper
-function filterInput(char: string): string | null {
-  const upper = char.toUpperCase();
-  // Allow A-Z, Ñ
-  if (/^[A-ZÑ]$/.test(upper)) {
-    return upper;
+function isTouchDevice(): boolean {
+  return window.matchMedia('(pointer: coarse)').matches;
+}
+
+function focusInputIfDesktop(): void {
+  if (!isGameOver && !isAnyModalOpen() && !isTouchDevice()) {
+    hiddenInput.focus();
   }
-  // Handle accented inputs
-  const mapped = removeAccents(upper);
-  if (/^[A-ZÑ]$/.test(mapped)) {
-    if (tildesMode) {
-      // In tildes mode, if they typed a Spanish accented letter, keep it
-      if (/[ÁÉÍÓÚ]/.test(upper)) return upper;
-      return mapped;
-    } else {
-      // Strip accents immediately in normal mode
-      return mapped;
-    }
+}
+
+function isAnyModalOpen(): boolean {
+  return (
+    surrenderModal.classList.contains('show') ||
+    helpModal.classList.contains('show') ||
+    endGameOverlay.classList.contains('show')
+  );
+}
+
+function triggerActiveRowShake(): void {
+  const activeRow = board.querySelector('.active-row') as HTMLDivElement | null;
+  if (!activeRow) return;
+  if (shakeTimeoutId !== null) {
+    clearTimeout(shakeTimeoutId);
+    shakeTimeoutId = null;
   }
-  return null;
+  activeRow.classList.remove('shake');
+  void activeRow.offsetWidth;
+  activeRow.classList.add('shake');
+  shakeTimeoutId = window.setTimeout(() => {
+    activeRow.classList.remove('shake');
+    shakeTimeoutId = null;
+  }, 340);
 }
 
 function insertCharacter(char: string): void {
-  if (isGameOver) return;
+  if (isGameOver || isAnyModalOpen()) return;
 
   if (hiddenLengthMode) {
-    let chars = currentGuess.split('');
+    const chars = currentGuess.split('');
     if (selectedIndex < chars.length) {
       chars[selectedIndex] = char;
+      lastPoppedIndex = selectedIndex;
+      selectedIndex = Math.min(chars.length, selectedIndex + 1);
     } else if (chars.length < 10) {
       chars.push(char);
+      lastPoppedIndex = chars.length - 1;
       selectedIndex = chars.length;
+    } else {
+      return;
     }
     currentGuess = chars.join('');
   } else {
     const maxLen = secretWord.length;
-    let chars = currentGuess.split('');
+    const chars = currentGuess.split('');
     while (chars.length < maxLen) chars.push(' ');
     chars[selectedIndex] = char;
-    // Advance selectedIndex to next empty tile
-    let nextEmpty = chars.findIndex((c, i) => i > selectedIndex && (c === ' ' || c === ''));
+    lastPoppedIndex = selectedIndex;
+
+    // Advance to next empty tile after selectedIndex, wrapping around to earlier empty tiles
+    let nextEmpty = chars.findIndex((c, i) => i > selectedIndex && c === ' ');
+    if (nextEmpty === -1) {
+      nextEmpty = chars.findIndex((c) => c === ' ');
+    }
     if (nextEmpty !== -1) {
       selectedIndex = nextEmpty;
-    } else if (selectedIndex < maxLen - 1) {
-      selectedIndex++;
+    } else {
+      selectedIndex = Math.min(maxLen - 1, selectedIndex + 1);
     }
     currentGuess = chars.join('').trimEnd();
   }
+
   renderBoard();
 }
 
 function handleBackspace(): void {
-  if (isGameOver) return;
-  
+  if (isGameOver || isAnyModalOpen()) return;
+  lastPoppedIndex = null;
+
   if (hiddenLengthMode) {
     if (currentGuess.length === 0) return;
-    let chars = currentGuess.split('');
-    if (selectedIndex < chars.length) {
-      chars.splice(selectedIndex, 1);
-      if (selectedIndex > 0 && selectedIndex >= chars.length) {
-        selectedIndex = chars.length - 1;
-      }
-    } else {
+    const chars = currentGuess.split('');
+    if (selectedIndex >= chars.length) {
       chars.pop();
-      selectedIndex = Math.max(0, chars.length);
+      selectedIndex = chars.length;
+    } else {
+      chars.splice(selectedIndex, 1);
+      selectedIndex = Math.max(0, selectedIndex - 1);
     }
     currentGuess = chars.join('');
   } else {
-    let chars = currentGuess.split('');
+    const chars = currentGuess.split('');
     const maxLen = secretWord.length;
     while (chars.length < maxLen) chars.push(' ');
-    
+
     if (chars[selectedIndex] && chars[selectedIndex] !== ' ') {
       chars[selectedIndex] = ' ';
     } else if (selectedIndex > 0) {
@@ -160,97 +211,175 @@ function handleBackspace(): void {
     }
     currentGuess = chars.join('').trimEnd();
   }
+
   renderBoard();
 }
 
-// Setup Hidden Input listeners for Mobile & Keyboard Capture
+function handleDelete(): void {
+  if (isGameOver || isAnyModalOpen()) return;
+  lastPoppedIndex = null;
+
+  if (hiddenLengthMode) {
+    if (selectedIndex >= currentGuess.length) return;
+    const chars = currentGuess.split('');
+    chars.splice(selectedIndex, 1);
+    selectedIndex = Math.min(selectedIndex, chars.length);
+    currentGuess = chars.join('');
+  } else {
+    const chars = currentGuess.split('');
+    const maxLen = secretWord.length;
+    while (chars.length < maxLen) chars.push(' ');
+    chars[selectedIndex] = ' ';
+    currentGuess = chars.join('').trimEnd();
+  }
+
+  renderBoard();
+}
+
+function consumeInputText(text: string): void {
+  if (!text || isGameOver || isAnyModalOpen()) return;
+  for (const ch of text) {
+    const filtered = filterInputChar(ch, tildesMode);
+    if (filtered) {
+      insertCharacter(filtered);
+    }
+  }
+}
+
 function setupInputHandlers(): void {
-  // Focus hidden input when clicking anywhere on the board
   board.addEventListener('click', () => {
-    if (!isGameOver) hiddenInput.focus();
+    focusInputIfDesktop();
   });
 
-  hiddenInput.addEventListener('input', () => {
-    if (isGameOver) {
+  menuSeedInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !startMenu.classList.contains('hidden') && !isAnyModalOpen()) {
+      e.preventDefault();
+      startGame();
+    }
+  });
+
+  hiddenInput.addEventListener('compositionstart', () => {
+    isComposing = true;
+  });
+
+  hiddenInput.addEventListener('compositionend', () => {
+    isComposing = false;
+    const val = hiddenInput.value;
+    hiddenInput.value = '';
+    consumeInputText(val);
+  });
+
+  hiddenInput.addEventListener('input', (e) => {
+    if (isGameOver || isAnyModalOpen()) {
       hiddenInput.value = '';
       return;
     }
-    const val = hiddenInput.value;
-    if (val.length > 0) {
-      const lastChar = val[val.length - 1];
-      const filtered = filterInput(lastChar);
-      if (filtered) {
-        insertCharacter(filtered);
-      }
-      hiddenInput.value = ''; // Reset input buffer
+    const inputEv = e as InputEvent;
+    if (inputEv.isComposing || isComposing) {
+      return;
     }
+    const val = hiddenInput.value;
+    hiddenInput.value = '';
+    consumeInputText(val);
   });
 
-  // Keyboard backspace, enter, and arrow captures
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (helpModal.classList.contains('show')) {
+        closeHelpModal();
+        e.preventDefault();
+      } else if (surrenderModal.classList.contains('show')) {
+        surrenderModal.classList.remove('show');
+        focusInputIfDesktop();
+        e.preventDefault();
+      }
+      return;
+    }
+
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isAnyModalOpen()) return;
     if (isGameOver || document.activeElement === menuSeedInput) return;
 
     if (e.key === 'Backspace') {
       handleBackspace();
       e.preventDefault();
+    } else if (e.key === 'Delete') {
+      handleDelete();
+      e.preventDefault();
     } else if (e.key === 'Enter') {
-      submitGuess();
+      void submitGuess();
       e.preventDefault();
     } else if (e.key === 'ArrowLeft') {
       if (selectedIndex > 0) {
         selectedIndex--;
+        lastPoppedIndex = null;
         renderBoard();
       }
       e.preventDefault();
     } else if (e.key === 'ArrowRight') {
-      const maxLen = hiddenLengthMode ? currentGuess.length : secretWord.length - 1;
-      if (selectedIndex < maxLen) {
+      const maxIdx = hiddenLengthMode
+        ? Math.min(currentGuess.length, 9)
+        : Math.max(0, secretWord.length - 1);
+      if (selectedIndex < maxIdx) {
         selectedIndex++;
+        lastPoppedIndex = null;
         renderBoard();
       }
       e.preventDefault();
+    } else if (e.key === 'Dead' || e.isComposing || isComposing) {
+      // Allow dead-key Spanish accent composition to proceed natively
+      return;
     } else if (e.key.length === 1) {
-      // If mobile hidden input has focus, let the input event handle it to prevent blocking virtual keyboard
       if (document.activeElement === hiddenInput) return;
-      // Standard physical typing backup
-      const filtered = filterInput(e.key);
+      const filtered = filterInputChar(e.key, tildesMode);
       if (filtered) {
         insertCharacter(filtered);
       }
       e.preventDefault();
     }
-  });
+  }, true);
 }
 
 // Game Lifecycle & Timers
 function startNewGame(fromMenu: boolean = false): void {
-  // Read config
   tildesMode = menuTildesCheck.checked;
   hiddenLengthMode = menuHiddenLengthCheck.checked;
   timeTrialMode = menuTimeTrialCheck.checked;
-  
+
   if (fromMenu) {
-    const rawSeed = menuSeedInput.value.trim() || String(randomSeed());
-    customSeed = parseSeed(rawSeed);
+    const typed = menuSeedInput.value.trim();
+    hasCustomSeed = typed.length > 0;
+    baseSeedText = hasCustomSeed ? typed : String(randomSeed());
+    customSeed = parseSeed(baseSeedText);
     gameCount = 0;
-    seedLabel.textContent = '#' + rawSeed;
-  } else {
+    seedLabel.textContent = '#' + baseSeedText;
+  } else if (hasCustomSeed) {
     gameCount++;
+    seedLabel.textContent = `#${baseSeedText} (${gameCount + 1})`;
+  } else {
+    baseSeedText = String(randomSeed());
+    customSeed = parseSeed(baseSeedText);
+    gameCount = 0;
+    seedLabel.textContent = '#' + baseSeedText;
   }
 
   seedNum = (customSeed + gameCount) >>> 0;
   prng = mulberry32(seedNum);
-  
+
   guesses = [];
+  evaluatedGuesses = [];
+  guessedWords.clear();
+  usedWordsInSession.clear();
   currentGuess = '';
   selectedIndex = 0;
+  lastPoppedIndex = null;
   isGameOver = false;
+  isSubmitting = false;
   score = 0;
   elapsedTime = 0;
   timeTrialRemaining = 300;
-  
-  // UI setup
+  timeTrialEndAt = Date.now() + 300_000;
+
   scoreCount.textContent = '0';
   if (timeTrialMode) {
     scoreLabel.classList.remove('hidden');
@@ -261,28 +390,32 @@ function startNewGame(fromMenu: boolean = false): void {
     skipWordBtn.classList.add('hidden');
     revealWordBtn.classList.remove('hidden');
   }
-  
+
   // Render tags
   gameModeTags.innerHTML = '';
-  if (tildesMode) gameModeTags.innerHTML += '<span class="tag">Tildes</span>';
-  if (hiddenLengthMode) gameModeTags.innerHTML += '<span class="tag">Oculto</span>';
-  if (timeTrialMode) gameModeTags.innerHTML += '<span class="tag">Contrarreloj</span>';
-  if (!tildesMode && !hiddenLengthMode && !timeTrialMode) gameModeTags.innerHTML += '<span class="tag">Normal</span>';
+  const tags: string[] = [];
+  if (tildesMode) tags.push('Tildes');
+  if (hiddenLengthMode) tags.push('Letroso');
+  if (timeTrialMode) tags.push('Contrarreloj');
+  if (tags.length === 0) tags.push('Normal');
+  for (const label of tags) {
+    const span = document.createElement('span');
+    span.className = 'tag';
+    span.textContent = label;
+    gameModeTags.appendChild(span);
+  }
 
-  // Transition views
   startMenu.classList.add('hidden');
   gameArea.classList.remove('hidden');
   endGameOverlay.classList.remove('show');
-  if (surrenderModal) surrenderModal.classList.remove('show');
-  
-  // Load first word
+  surrenderModal.classList.remove('show');
+  helpModal.classList.remove('show');
+
   loadNextWord();
-  
-  // Start timers
   startTimer();
-  
-  // Set focus
-  setTimeout(() => hiddenInput.focus(), 50);
+  void preloadDictionary();
+
+  window.setTimeout(() => focusInputIfDesktop(), 50);
 }
 
 function startGame(): void {
@@ -290,13 +423,13 @@ function startGame(): void {
 }
 
 function handleVirtualKeyPress(k: string): void {
-  if (isGameOver) return;
+  if (isGameOver || isAnyModalOpen()) return;
   if (k === 'ENTER') {
-    submitGuess();
+    void submitGuess();
   } else if (k === '⌫') {
     handleBackspace();
   } else {
-    const filtered = filterInput(k);
+    const filtered = filterInputChar(k, tildesMode);
     if (filtered) {
       insertCharacter(filtered);
     }
@@ -304,90 +437,94 @@ function handleVirtualKeyPress(k: string): void {
 }
 
 function renderKeyboard(): void {
-  if (!keyboardEl) return;
   keyboardEl.innerHTML = '';
-  const rows = [
-    ['Q','W','E','R','T','Y','U','I','O','P'],
-    ['A','S','D','F','G','H','J','K','L','Ñ'],
-    ['Z','X','C','V','B','N','M','⌫']
+  keyButtons.clear();
+
+  const rows: string[][] = [
+    ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+    ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ñ'],
+    ['Z', 'X', 'C', 'V', 'B', 'N', 'M', '⌫'],
   ];
   if (tildesMode) {
-    rows.push(['Á','É','Í','Ó','Ú']);
+    rows.push(['Á', 'É', 'Í', 'Ó', 'Ú', 'Ü']);
   }
 
-  rows.forEach(row => {
+  for (const row of rows) {
     const rowDiv = document.createElement('div');
     rowDiv.className = 'keyboard-row';
-    row.forEach(k => {
+    for (const k of row) {
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'key';
-      if (k === 'ENTER' || k === '⌫') {
+      if (k === '⌫') {
         btn.classList.add('key-wide');
+        btn.setAttribute('aria-label', 'Borrar');
       }
       btn.textContent = k;
-      const status = keyStatuses.get(k);
-      if (status) {
-        btn.classList.add(status);
-      }
+      btn.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+      });
       btn.addEventListener('click', (e) => {
         e.preventDefault();
+        btn.blur();
         handleVirtualKeyPress(k);
       });
       rowDiv.appendChild(btn);
-    });
+      if (k !== '⌫') {
+        keyButtons.set(k, btn);
+      }
+    }
     keyboardEl.appendChild(rowDiv);
-  });
+  }
+
+  updateKeyboardColors();
 }
 
 function updateKeyboardColors(): void {
-  guesses.forEach(g => {
-    const colors = evaluateGuessColors(g);
-    for (let i = 0; i < g.length; i++) {
-      const char = g[i];
-      const col = colors[i];
-      const prev = keyStatuses.get(char);
-      if (col === 'correct') {
-        keyStatuses.set(char, 'correct');
-      } else if (col === 'present' && prev !== 'correct') {
-        keyStatuses.set(char, 'present');
-      } else if (col === 'absent' && !prev) {
-        keyStatuses.set(char, 'absent');
-      }
+  const statuses = computeKeyboardStatuses(evaluatedGuesses);
+  for (const [char, btn] of keyButtons) {
+    btn.classList.remove('correct', 'present', 'absent');
+    const st = statuses.get(char);
+    if (st) {
+      btn.classList.add(st);
     }
-  });
-  renderKeyboard();
+  }
 }
 
 function loadNextWord(): void {
   if (isGameOver) return;
-  secretWord = getSeededWord(prng, tildesMode);
+  secretWord = getSeededWord(prng, tildesMode, timeTrialMode ? usedWordsInSession : undefined);
+  usedWordsInSession.add(secretWord);
   guesses = [];
+  evaluatedGuesses = [];
+  guessedWords.clear();
   currentGuess = '';
   selectedIndex = 0;
-  isGameOver = false;
-  wordStartTime = Date.now(); // track start time of this word
-  keyStatuses.clear();
+  lastPoppedIndex = null;
+  wordStartTime = Date.now();
   renderBoard();
   renderKeyboard();
+}
+
+function syncTimerDisplay(): void {
+  if (timeTrialMode) {
+    timeTrialRemaining = Math.max(0, Math.ceil((timeTrialEndAt - Date.now()) / 1000));
+    timerEl.textContent = formatTime(timeTrialRemaining);
+    if (timeTrialRemaining <= 0) {
+      handleTimeTrialEnd();
+    }
+  } else {
+    elapsedTime = Math.floor((Date.now() - startTime) / 1000);
+    timerEl.textContent = formatTime(elapsedTime);
+  }
 }
 
 function startTimer(): void {
   stopTimer();
   startTime = Date.now();
-  timerId = window.setInterval(() => {
-    if (timeTrialMode) {
-      timeTrialRemaining--;
-      if (timeTrialRemaining <= 0) {
-        timeTrialRemaining = 0;
-        handleTimeTrialEnd();
-      }
-      timerEl.textContent = formatTime(timeTrialRemaining);
-    } else {
-      elapsedTime = Math.floor((Date.now() - startTime) / 1000);
-      timerEl.textContent = formatTime(elapsedTime);
-    }
-  }, 1000);
-  timerEl.textContent = formatTime(timeTrialMode ? timeTrialRemaining : elapsedTime);
+  timeTrialEndAt = Date.now() + 300_000;
+  timerId = window.setInterval(syncTimerDisplay, 250);
+  syncTimerDisplay();
 }
 
 function stopTimer(): void {
@@ -402,27 +539,31 @@ function stopTimer(): void {
 }
 
 function formatTime(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
+  const safe = Math.max(0, Math.floor(sec));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
   return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 }
 
-// Skip Penalty Mechanics
 function handleSkipWord(): void {
-  if (isGameOver) return;
+  if (isGameOver || isAnyModalOpen()) return;
+  const skippedWord = secretWord;
   const elapsedOnWord = Math.floor((Date.now() - wordStartTime) / 1000);
+
   if (elapsedOnWord < 30) {
     const penalty = 30 - elapsedOnWord;
-    timeTrialRemaining = Math.max(0, timeTrialRemaining - penalty);
-    showToast(`¡Saltado! Penalización de -${penalty}s`);
+    timeTrialEndAt -= penalty * 1000;
+    timeTrialRemaining = Math.max(0, Math.ceil((timeTrialEndAt - Date.now()) / 1000));
     timerEl.textContent = formatTime(timeTrialRemaining);
+    showToast(`¡Saltado! Era "${skippedWord}" (-${penalty}s)`);
     if (timeTrialRemaining <= 0) {
       handleTimeTrialEnd();
       return;
     }
   } else {
-    showToast('¡Saltado!');
+    showToast(`¡Saltado! Era "${skippedWord}"`);
   }
+
   loadNextWord();
 }
 
@@ -432,206 +573,252 @@ function handleRevealWord(): void {
   stopTimer();
   modalTitle.textContent = 'Partida Terminada';
   modalDesc.textContent = `La palabra secreta era "${secretWord}".`;
-  modalNextBtn.classList.add('hidden');
   modalReplayBtn.classList.remove('hidden');
   endGameOverlay.classList.add('show');
 }
 
 function handleTimeTrialEnd(): void {
+  if (isGameOver) return;
   isGameOver = true;
   stopTimer();
+  const wordNoun = score === 1 ? 'palabra' : 'palabras';
   modalTitle.textContent = '¡Tiempo Agotado!';
-  modalDesc.textContent = `Adivinaste un total de ${score} palabras usando la semilla #${seedLabel.textContent?.slice(1)}.`;
-  modalNextBtn.classList.add('hidden');
+  modalDesc.textContent = `Acertaste ${score} ${wordNoun} (semilla ${seedLabel.textContent}). La última palabra era "${secretWord}".`;
   modalReplayBtn.classList.remove('hidden');
   endGameOverlay.classList.add('show');
 }
 
+function createEvaluatedRowElement(
+  rowEval: TileEvaluation[],
+  letrosoMode: boolean,
+  extraClass?: string
+): HTMLDivElement {
+  const row = document.createElement('div');
+  row.className = 'row-guess';
+  if (letrosoMode) row.classList.add('letroso-row');
+  if (rowEval.length >= 8) row.classList.add('long-word');
+  if (extraClass) row.classList.add(extraClass);
+
+  for (let i = 0; i < rowEval.length; i++) {
+    const info = rowEval[i];
+    const tile = document.createElement('div');
+    tile.className = `tile ${info.status}`;
+    tile.textContent = info.char;
+
+    if (letrosoMode) {
+      tile.classList.add('letroso');
+      if (info.isStart) tile.classList.add('is-start');
+      if (info.isEnd) tile.classList.add('is-end');
+      if (info.connectedLeft) tile.classList.add('connected-left');
+      if (info.connectedRight) tile.classList.add('connected-right');
+
+      // Explicitly widen the gap when two adjacent-in-guess greens are NOT neighbors in secret
+      if (
+        info.status === 'correct' &&
+        i + 1 < rowEval.length &&
+        rowEval[i + 1].status === 'correct' &&
+        !info.connectedRight
+      ) {
+        tile.classList.add('gap-after');
+      }
+      if (
+        info.status === 'correct' &&
+        i > 0 &&
+        rowEval[i - 1].status === 'correct' &&
+        !info.connectedLeft
+      ) {
+        tile.classList.add('gap-before');
+      }
+    }
+
+    row.appendChild(tile);
+  }
+
+  return row;
+}
+
 function renderBoard(): void {
   board.innerHTML = '';
-  
-  // 1. Render historical guesses
-  guesses.forEach((guess) => {
-    const row = document.createElement('div');
-    row.className = 'row-guess';
-    const colors = evaluateGuessColors(guess);
-    
-    for (let i = 0; i < guess.length; i++) {
-      const tile = document.createElement('div');
-      tile.className = `tile ${colors[i]}`;
-      tile.textContent = guess[i];
-      
-      // Letroso boundary indicators
-      if (hiddenLengthMode) {
-        if (i === 0 && guess[0] === secretWord[0]) {
-          tile.classList.add('is-initial');
-        }
-        if (i === guess.length - 1 && guess[guess.length - 1] === secretWord[secretWord.length - 1]) {
-          tile.classList.add('is-final');
-        }
-      }
-      row.appendChild(tile);
-    }
-    board.appendChild(row);
-  });
 
-  // 2. Render current active guess row
+  // 1. Historical evaluated guesses
+  for (let r = 0; r < evaluatedGuesses.length; r++) {
+    board.appendChild(createEvaluatedRowElement(evaluatedGuesses[r], hiddenLengthMode));
+  }
+
+  // 2. Active guess row
   if (!isGameOver) {
     const activeRow = document.createElement('div');
     activeRow.className = 'row-guess active-row';
-    
+
     if (hiddenLengthMode) {
       if (selectedIndex > currentGuess.length) {
         selectedIndex = currentGuess.length;
       }
       const chars = currentGuess.split('');
+      const hasCursorSlot = chars.length < 10;
+      const totalDisplayed = chars.length + (hasCursorSlot ? 1 : 0);
+      if (totalDisplayed >= 8) {
+        activeRow.classList.add('long-word');
+      }
+
+      if (guesses.length === 0 && chars.length === 0) {
+        const hint = document.createElement('p');
+        hint.className = 'empty-hint';
+        hint.textContent = 'Escribe una palabra (4–10 letras)';
+        board.appendChild(hint);
+      }
+
       chars.forEach((ch, idx) => {
         const tile = document.createElement('div');
         tile.className = 'tile';
-        if (ch && ch !== ' ') {
-          tile.textContent = ch;
-          tile.classList.add('pop'); // Trigger CSS scaling
+        tile.textContent = ch;
+        if (idx === lastPoppedIndex) {
+          tile.classList.add('pop');
         }
         if (idx === selectedIndex) {
           tile.classList.add('selected');
         }
         tile.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (isGameOver) return;
+          if (isGameOver || isAnyModalOpen()) return;
           selectedIndex = idx;
+          lastPoppedIndex = null;
           renderBoard();
-          setTimeout(() => hiddenInput.focus(), 10);
+          window.setTimeout(() => focusInputIfDesktop(), 10);
         });
         activeRow.appendChild(tile);
       });
+
+      if (hasCursorSlot) {
+        const cursorTile = document.createElement('div');
+        cursorTile.className = 'tile cursor-slot';
+        if (selectedIndex === chars.length) {
+          cursorTile.classList.add('selected');
+        }
+        cursorTile.setAttribute('aria-label', 'Añadir letra al final');
+        cursorTile.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (isGameOver || isAnyModalOpen()) return;
+          selectedIndex = chars.length;
+          lastPoppedIndex = null;
+          renderBoard();
+          window.setTimeout(() => focusInputIfDesktop(), 10);
+        });
+        activeRow.appendChild(cursorTile);
+      }
     } else {
       const targetLen = secretWord.length;
       if (selectedIndex >= targetLen) {
         selectedIndex = Math.max(0, targetLen - 1);
+      }
+      if (targetLen >= 8) {
+        activeRow.classList.add('long-word');
       }
 
       const chars = currentGuess.split('');
       while (chars.length < targetLen) {
         chars.push('');
       }
-      
+
       chars.forEach((ch, idx) => {
         const tile = document.createElement('div');
         tile.className = 'tile';
         if (ch && ch !== ' ') {
           tile.textContent = ch;
-          tile.classList.add('pop'); // Trigger CSS scaling
-        } else {
-          tile.textContent = '';
+          if (idx === lastPoppedIndex) {
+            tile.classList.add('pop');
+          }
         }
         if (idx === selectedIndex) {
           tile.classList.add('selected');
         }
         tile.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (isGameOver) return;
+          if (isGameOver || isAnyModalOpen()) return;
           selectedIndex = idx;
+          lastPoppedIndex = null;
           renderBoard();
-          setTimeout(() => hiddenInput.focus(), 10);
+          window.setTimeout(() => focusInputIfDesktop(), 10);
         });
         activeRow.appendChild(tile);
       });
     }
+
     board.appendChild(activeRow);
   }
-  
-  // Auto-scroll to bottom of container
+
   attemptsContainer.scrollTop = attemptsContainer.scrollHeight;
   wordStatusLabel.textContent = `Intentos: ${guesses.length}`;
 }
 
-// Exact Coloring Evaluation Algorithm
-function evaluateGuessColors(guess: string): string[] {
-  const n = guess.length;
-  const m = secretWord.length;
-  const colors = new Array<string>(n).fill('absent');
-  
-  let isInitialMatched = false;
-  let isFinalMatched = false;
-
-  // First letter boundary match (Letroso style)
-  if (hiddenLengthMode && guess[0] === secretWord[0]) {
-    colors[0] = 'correct';
-    isInitialMatched = true;
-  }
-  // Last letter boundary match (Letroso style)
-  if (hiddenLengthMode && guess[n - 1] === secretWord[m - 1]) {
-    colors[n - 1] = 'correct';
-    isFinalMatched = true;
-  }
-
-  // Standard position matches (Greens)
-  for (let i = 0; i < Math.min(n, m); i++) {
-    if (i === 0 && isInitialMatched) continue;
-    if (i === n - 1 && isFinalMatched) continue;
-    if (guess[i] === secretWord[i]) {
-      colors[i] = 'correct';
-    }
-  }
-
-  // Remaining pool of characters in secret word
-  const pool: string[] = [];
-  for (let i = 0; i < m; i++) {
-    let isMatchedGreen = false;
-    if (i === 0 && isInitialMatched) isMatchedGreen = true;
-    if (i === m - 1 && isFinalMatched) isMatchedGreen = true;
-    if (!isMatchedGreen && i < n && guess[i] === secretWord[i]) isMatchedGreen = true;
-    
-    if (!isMatchedGreen) {
-      pool.push(secretWord[i]);
-    }
-  }
-
-  // Character existence matches (Yellows)
-  for (let i = 0; i < n; i++) {
-    if (colors[i] === 'correct') continue;
-    const char = guess[i];
-    const poolIdx = pool.indexOf(char);
-    if (poolIdx !== -1) {
-      colors[i] = 'present';
-      pool.splice(poolIdx, 1);
-    }
-  }
-
-  return colors;
-}
-
-function submitGuess(): void {
-  if (isGameOver) return;
+async function submitGuess(): Promise<void> {
+  if (isGameOver || isAnyModalOpen() || isSubmitting) return;
 
   const cleanGuess = currentGuess.replace(/ /g, '');
 
   if (isTooShort(cleanGuess)) {
     showToast('Palabra demasiado corta (mínimo 4 letras)');
+    triggerActiveRowShake();
     return;
   }
-  
-  if (!hiddenLengthMode && (currentGuess.includes(' ') || currentGuess.length < secretWord.length)) {
+
+  if (!hiddenLengthMode && (currentGuess.includes(' ') || cleanGuess.length !== secretWord.length)) {
     showToast(`La palabra debe tener ${secretWord.length} letras`);
+    triggerActiveRowShake();
     return;
   }
-  
-  if (!isValidWord(currentGuess)) {
-    showToast('Palabra no encontrada en el diccionario');
+
+  if (hiddenLengthMode && cleanGuess.length > 10) {
+    showToast('Máximo 10 letras');
+    triggerActiveRowShake();
     return;
   }
-  
-  // Add guess and reset input
-  guesses.push(currentGuess);
-  const lastGuess = currentGuess;
+
+  if (guessedWords.has(cleanGuess)) {
+    showToast('Ya has probado esa palabra');
+    triggerActiveRowShake();
+    return;
+  }
+
+  if (!isDictionaryReady()) {
+    isSubmitting = true;
+    submitGuessBtn.disabled = true;
+    showToast('Cargando diccionario…');
+    try {
+      await ensureDictionaryLoaded();
+    } catch {
+      showToast('Error al cargar el diccionario');
+      return;
+    } finally {
+      isSubmitting = false;
+      submitGuessBtn.disabled = false;
+    }
+    if (isGameOver) return;
+  }
+
+  if (!isValidWord(cleanGuess, tildesMode)) {
+    if (tildesMode && isValidWord(cleanGuess, false)) {
+      showToast('Revisa las tildes de esta palabra');
+    } else {
+      showToast('Palabra no encontrada en el diccionario');
+    }
+    triggerActiveRowShake();
+    return;
+  }
+
+  const rowEval = evaluateGuess(cleanGuess, secretWord, hiddenLengthMode);
+  guesses.push(cleanGuess);
+  evaluatedGuesses.push(rowEval);
+  guessedWords.add(cleanGuess);
+
   currentGuess = '';
   selectedIndex = 0;
-  
+  lastPoppedIndex = null;
+
   renderBoard();
   updateKeyboardColors();
 
-  // Check Win
-  if (lastGuess === secretWord) {
+  if (cleanGuess === secretWord) {
     handleWin();
   }
 }
@@ -646,44 +833,110 @@ function handleWin(): void {
       transitionTimeoutId = null;
       isGameOver = false;
       loadNextWord();
-    }, 1000);
+    }, 900);
   } else {
     stopTimer();
+    const triesNoun = guesses.length === 1 ? 'intento' : 'intentos';
     modalTitle.textContent = '¡Victoria!';
-    modalDesc.textContent = `Adivinaste la palabra secreta "${secretWord}" en ${guesses.length} intentos y ${formatTime(elapsedTime)}.`;
-    modalNextBtn.classList.add('hidden');
+    modalDesc.textContent = `Adivinaste la palabra secreta "${secretWord}" en ${guesses.length} ${triesNoun} y ${formatTime(elapsedTime)}.`;
     modalReplayBtn.classList.remove('hidden');
     endGameOverlay.classList.add('show');
   }
 }
 
-// Setup main view buttons
+function renderHelpExamples(): void {
+  const examples: Array<{ guess: string; caption: string }> = [
+    {
+      guess: 'POBRE',
+      caption: 'P y O están en ese orden, pero con letras en medio. E está en la palabra, pero fuera de orden.',
+    },
+    {
+      guess: 'AMPLIA',
+      caption: 'M, P y L van juntas y consecutivas en la palabra.',
+    },
+    {
+      guess: 'EJERCITO',
+      caption: 'La palabra empieza por EJE (borde izquierdo redondeado) y termina en O (borde derecho redondeado).',
+    },
+    {
+      guess: 'EJEMPLO',
+      caption: '¡Palabra exacta! Toda la fila forma una cápsula continua.',
+    },
+  ];
+
+  helpLetrosoExamples.innerHTML = '';
+  for (const ex of examples) {
+    const item = document.createElement('div');
+    item.className = 'help-example-item';
+    const evalRow = evaluateLetrosoGuess(ex.guess, 'EJEMPLO');
+    item.appendChild(createEvaluatedRowElement(evalRow, true, 'help-example-row'));
+
+    const caption = document.createElement('p');
+    caption.className = 'help-example-caption';
+    caption.textContent = ex.caption;
+    item.appendChild(caption);
+
+    helpLetrosoExamples.appendChild(item);
+  }
+}
+
+function openHelpModal(): void {
+  helpModal.classList.add('show');
+}
+
+function closeHelpModal(): void {
+  helpModal.classList.remove('show');
+  focusInputIfDesktop();
+}
+
+function setupModalBackdropClose(overlay: HTMLDivElement, onClose: () => void): void {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) {
+      onClose();
+    }
+  });
+}
+
+// Button listeners
 startGameBtn.addEventListener('click', startGame);
-submitGuessBtn.addEventListener('click', submitGuess);
+menuHelpBtn.addEventListener('click', openHelpModal);
+helpBtn.addEventListener('click', openHelpModal);
+helpCloseBtn.addEventListener('click', closeHelpModal);
+submitGuessBtn.addEventListener('click', () => {
+  void submitGuess();
+});
 skipWordBtn.addEventListener('click', handleSkipWord);
+
 revealWordBtn.addEventListener('click', () => {
-  if (!isGameOver) surrenderModal.classList.add('show');
+  if (!isGameOver && !isAnyModalOpen()) {
+    surrenderModal.classList.add('show');
+  }
 });
 surrenderCancelBtn.addEventListener('click', () => {
   surrenderModal.classList.remove('show');
+  focusInputIfDesktop();
 });
 surrenderConfirmBtn.addEventListener('click', () => {
   surrenderModal.classList.remove('show');
   handleRevealWord();
 });
+
 restartGameBtn.addEventListener('click', () => startNewGame(false));
 
 exitToMenuBtn.addEventListener('click', () => {
   stopTimer();
   isGameOver = true;
-  if (surrenderModal) surrenderModal.classList.remove('show');
+  surrenderModal.classList.remove('show');
+  helpModal.classList.remove('show');
+  endGameOverlay.classList.remove('show');
   gameArea.classList.add('hidden');
   startMenu.classList.remove('hidden');
 });
 
 modalHomeBtn.addEventListener('click', () => {
   endGameOverlay.classList.remove('show');
-  if (surrenderModal) surrenderModal.classList.remove('show');
+  surrenderModal.classList.remove('show');
+  helpModal.classList.remove('show');
   isGameOver = true;
   gameArea.classList.add('hidden');
   startMenu.classList.remove('hidden');
@@ -694,6 +947,24 @@ modalReplayBtn.addEventListener('click', () => {
   startNewGame(false);
 });
 
-// Initialize selector headers
+setupModalBackdropClose(helpModal, closeHelpModal);
+setupModalBackdropClose(surrenderModal, () => {
+  surrenderModal.classList.remove('show');
+  focusInputIfDesktop();
+});
+
+// Initialize
 createHeader({ showBackButton: true, title: 'Palabra del Día' });
+const themeToggleBtn = document.querySelector('.sp-theme-toggle') as HTMLButtonElement | null;
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', (e) => {
+    if (e.detail > 0) {
+      themeToggleBtn.blur();
+    }
+  });
+}
+renderHelpExamples();
 setupInputHandlers();
+window.setTimeout(() => {
+  void preloadDictionary();
+}, 0);

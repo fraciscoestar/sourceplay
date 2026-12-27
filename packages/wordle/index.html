@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Palabra del Día — SourcePlay</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F6E64'/%3E%3Ctext x='16' y='23' font-family='serif' font-size='20' font-weight='bold' text-anchor='middle' fill='%23ECE7D6'%3EP%3C/text%3E%3C/svg%3E">
   <link class="game-stylesheet" rel="stylesheet" href="/src/style.css">
   <script>
     (function() {
@@ -44,7 +45,7 @@
         <div class="options-group">
           <label class="option-check">
             <input type="checkbox" id="menuTildesCheck">
-            <span>Modo Tildes (Vocales con acentos importan)</span>
+            <span>Modo Tildes (Vocales con tilde y diéresis importan)</span>
           </label>
           <label class="option-check">
             <input type="checkbox" id="menuHiddenLengthCheck">
@@ -61,7 +62,10 @@
           <input type="text" id="menuSeedInput" placeholder="Escribe una semilla propia…">
         </div>
 
-        <button class="btn primary bold-btn" id="startGameBtn">Empezar Partida</button>
+        <div class="menu-actions">
+          <button class="btn primary bold-btn" id="startGameBtn">Empezar Partida</button>
+          <button class="btn ghost" id="menuHelpBtn">¿Cómo se juega?</button>
+        </div>
       </div>
     </div>
 
@@ -78,7 +82,7 @@
         <div id="attemptsContainer" class="attempts-container">
           <div id="board"></div>
         </div>
-        <!-- Hidden input for typing on mobile -->
+        <!-- Hidden input for physical/IME keyboard capture -->
         <input type="text" id="hiddenInput" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="text" style="position: absolute; opacity: 0; pointer-events: none; left: -9999px;">
       </div>
 
@@ -88,8 +92,11 @@
         <div class="row-line" id="gameplayButtonsRow">
           <button class="btn ghost hidden" id="skipWordBtn">Saltar Palabra</button>
           <button class="btn primary" id="submitGuessBtn">Enviar</button>
+          <button class="btn ghost icon-btn" id="helpBtn" title="Cómo jugar" aria-label="Cómo jugar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
           <button class="btn ghost icon-btn" id="revealWordBtn" title="Rendirse / Revelar palabra" aria-label="Rendirse / Revelar palabra">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flag"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg>
           </button>
         </div>
         <div class="row-line">
@@ -106,12 +113,40 @@
   </div>
 
   <!-- NOTIFICATION TOAST -->
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- HELP MODAL -->
+  <div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal help-modal">
+      <h2 id="helpModalTitle">Cómo jugar</h2>
+
+      <section class="help-section">
+        <h3>Modo Normal</h3>
+        <p>Adivina la palabra secreta en español (de 4 a 10 letras). Todas las casillas tienen la longitud exacta de la respuesta: <b>verde</b> indica posición correcta, <b>ámbar</b> que está en otro lugar y <b>gris</b> que no aparece.</p>
+      </section>
+
+      <section class="help-section">
+        <h3>Modo Difícil (Letroso)</h3>
+        <p>La longitud de la palabra está oculta (de 4 a 10 letras) y puedes probar cualquier palabra válida de 4 a 10 letras. El color y la forma de cada letra te indican el orden relativo para la palabra secreta <b>EJEMPLO</b>:</p>
+        <div id="helpLetrosoExamples" class="help-examples"></div>
+      </section>
+
+      <section class="help-section">
+        <h3>Otros modos</h3>
+        <p><b>Modo Tildes:</b> las vocales con tilde o diéresis (Á, É, Í, Ó, Ú, Ü) cuentan como letras distintas y la ortografía debe ser exacta.</p>
+        <p><b>Modo Contrarreloj:</b> dispones de 5 minutos para acertar tantas palabras como puedas. Saltar una palabra antes de 30 s descuenta la diferencia.</p>
+      </section>
+
+      <div class="row-line" style="margin-top: 14px;">
+        <button class="btn primary" id="helpCloseBtn">Entendido</button>
+      </div>
+    </div>
+  </div>
 
   <!-- SURRENDER MODAL -->
-  <div class="overlay" id="surrenderModal">
+  <div class="overlay" id="surrenderModal" role="dialog" aria-modal="true" aria-labelledby="surrenderModalTitle">
     <div class="modal">
-      <h2>¿Rendirse?</h2>
+      <h2 id="surrenderModalTitle">¿Rendirse?</h2>
       <p>¿Seguro que quieres rendirte y revelar la palabra?</p>
       <div class="row-line" style="margin-top: 18px; gap: 8px;">
         <button class="btn ghost" id="surrenderCancelBtn" style="flex: 1;">Cancelar</button>
@@ -121,12 +156,11 @@
   </div>
 
   <!-- WIN/LOSS MODAL -->
-  <div class="overlay" id="endGameOverlay">
+  <div class="overlay" id="endGameOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <h2 id="modalTitle">¡Victoria!</h2>
       <p id="modalDesc"></p>
       <div class="row-line" style="margin-top: 18px; flex-direction: column; gap: 8px;">
-        <button class="btn primary" id="modalNextBtn" style="margin-top: 0; width: 100%;">Siguiente Palabra</button>
         <button class="btn primary" id="modalReplayBtn" style="margin-top: 0; width: 100%;">Nueva Partida</button>
         <button class="btn ghost" id="modalHomeBtn" style="margin-top: 0; width: 100%;">Menú Principal</button>
       </div>
