@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sopa de Letras — SourcePlay</title>
-  <link rel="stylesheet" href="/src/style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F6E64'/%3E%3Ctext x='16' y='23' font-family='serif' font-size='20' font-weight='bold' text-anchor='middle' fill='%23ECE7D6'%3EL%3C/text%3E%3C/svg%3E">
+  <link class="game-stylesheet" rel="stylesheet" href="/src/style.css">
   <script>
     (function() {
       try {
@@ -32,84 +33,114 @@
     initTheme();
   </script>
 </head>
-<body>
+<body class="sp-game-page">
   <div class="app">
-    <!-- MENÚ DE INICIO -->
+    <!-- START MENU -->
     <div id="startMenu" class="view">
       <header class="game-local-header">
-        <h1>Sopa de Letras</h1>
-        <p class="menu-subtitle">Selecciona una dificultad para jugar</p>
+        <p class="menu-subtitle">Encuentra las palabras ocultas en la cuadrícula</p>
       </header>
 
       <div class="menu-content">
         <div class="diff-vertical-grid" id="menuDiffGrid"></div>
-        
+
         <div class="seed-section">
-          <span class="seed-label">Semilla personalizada (opcional):</span>
+          <label class="seed-label" for="menuSeedInput">Semilla personalizada (opcional):</label>
           <input type="text" id="menuSeedInput" placeholder="Escribe una semilla propia…">
         </div>
 
-        <button class="btn primary bold-btn" id="startGameBtn">Empezar Partida</button>
+        <div class="menu-actions">
+          <button type="button" class="btn primary bold-btn" id="startGameBtn">Empezar Partida</button>
+          <button type="button" class="btn ghost" id="menuHelpBtn">¿Cómo se juega?</button>
+        </div>
       </div>
     </div>
 
-    <!-- PANTALLA DE JUEGO (Oculta por defecto) -->
+    <!-- PLAY AREA -->
     <div id="gameArea" class="view hidden">
-      <header class="game-local-header">
-        <h1>Sopa de Letras</h1>
-      </header>
-
       <div class="ticket">
-        <span>Semilla&nbsp;<b id="seedLabel">—</b></span>
-        <span class="diff-tag" id="diffTag">—</span>
+        <div class="ticket-seed">Semilla&nbsp;<b id="seedLabel">—</b></div>
+        <div class="tag" id="diffTag">Medio</div>
       </div>
 
       <div class="board-wrap">
-        <div id="board"></div>
-        <svg id="overlays-svg" viewBox="0 0 1000 1000"></svg>
+        <div class="board-stage">
+          <svg id="overlays-svg" aria-hidden="true"></svg>
+          <div id="board" role="grid" aria-label="Tablero de sopa de letras"></div>
+        </div>
+      </div>
+
+      <div class="word-list-wrap">
+        <div class="word-list" id="wordList" aria-label="Palabras a encontrar"></div>
       </div>
 
       <div class="controls">
-        <!-- LISTADO DE PALABRAS -->
-        <div class="word-list-container">
-          <h3>Palabras a buscar:</h3>
-          <div id="wordList" class="word-list"></div>
-        </div>
-
-        <!-- CONTROLES DE SALIDA / REINICIO -->
         <div class="row-line">
-          <button class="btn primary" id="restartGameBtn">Reiniciar</button>
-          <button class="btn ghost" id="exitToMenuBtn">Salir al menú</button>
+          <button type="button" class="btn primary" id="restartGameBtn">Reiniciar</button>
+          <button type="button" class="btn ghost" id="exitToMenuBtn">Salir al menú</button>
+          <button type="button" class="btn ghost icon-btn hint-icon-btn tooltip" id="hintBtn" data-tooltip="Pista" aria-label="Mostrar pista" title="Mostrar pista">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          </button>
+          <button type="button" class="btn ghost icon-btn help-icon-btn tooltip tooltip-right" id="helpBtn" data-tooltip="Ayuda" aria-label="Cómo jugar" title="Cómo jugar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
         </div>
 
         <div class="status-row">
-          <span id="progressLabel">0 / 0</span>
+          <span id="progressLabel">Palabras: 0 / 0</span>
           <span id="timer">00:00</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICACIONES -->
-  <div class="toast" id="toast"></div>
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- OVERLAY DE VICTORIA -->
-  <div class="overlay" id="winOverlay">
-    <div class="modal">
-      <h2>¡Sopa Resuelta!</h2>
-      <p id="winStats"></p>
-      <button class="btn primary" id="winReplayBtn">Jugar otra partida</button>
+  <!-- HELP MODAL -->
+  <div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal help-modal">
+      <h2 id="helpModalTitle">Cómo jugar</h2>
+      <section class="help-section">
+        <h3>Objetivo</h3>
+        <p>Encuentra todas las palabras en español listadas debajo del tablero. En la cuadrícula las letras aparecen sin tilde (A–Z y Ñ).</p>
+      </section>
+      <section class="help-section">
+        <h3>Controles</h3>
+        <p><b>Arrastrar:</b> mantén pulsado en la primera letra y desliza hasta la última. La línea se ajusta automáticamente a horizontal, vertical o diagonal.</p>
+        <p><b>Dos toques:</b> pulsa la primera letra y luego la última de la palabra. Pulsa <b>Escape</b> o vuelve a tocar la letra inicial para cancelar.</p>
+      </section>
+      <section class="help-section">
+        <h3>Direcciones por dificultad</h3>
+        <p><b>Fácil:</b> solo hacia derecha, abajo o diagonal inferior derecha.</p>
+        <p><b>Medio / Difícil / Experto:</b> añade progresivamente palabras al revés y en las 8 direcciones.</p>
+      </section>
+      <div class="modal-actions-row">
+        <button type="button" class="btn primary" id="helpCloseBtn">Entendido</button>
+      </div>
     </div>
   </div>
 
-  <!-- DIALOGO DE CONFIRMACION -->
-  <div class="overlay" id="confirmOverlay">
+  <!-- WIN MODAL -->
+  <div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
     <div class="modal">
-      <h2 id="confirmTitle">¿Confirmar acción?</h2>
-      <p id="confirmDesc">Se perderá el progreso de la partida actual.</p>
-      <div class="row-line" style="margin-top: 18px;">
-        <button class="btn" id="confirmCancelBtn">Cancelar</button>
-        <button class="btn primary" id="confirmOkBtn">Confirmar</button>
+      <h2 id="winModalTitle">¡Sopa Completada!</h2>
+      <p id="winStats"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="winNewBtn">Nueva Partida</button>
+        <button type="button" class="btn ghost" id="winMenuBtn">Menú Principal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <h2 id="confirmTitle">¿Estás seguro?</h2>
+      <p id="confirmDesc">Perderás el progreso actual.</p>
+      <div class="modal-actions-row">
+        <button type="button" class="btn ghost" id="confirmCancelBtn">Cancelar</button>
+        <button type="button" class="btn primary" id="confirmOkBtn">Confirmar</button>
       </div>
     </div>
   </div>

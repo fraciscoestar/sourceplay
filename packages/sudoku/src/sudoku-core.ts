@@ -78,10 +78,14 @@ export function countSolutions(grid: number[], limit: number): number {
   for (let i = 0; i < 81; i++) {
     const v = grid[i];
     if (v) {
+      if (v < 1 || v > 9) return 0;
       const r = Math.floor(i / 9);
       const c = i % 9;
       const b = boxOf(r, c);
       const bit = 1 << (v - 1);
+      if ((rows[r] | cols[c] | boxes[b]) & bit) {
+        return 0;
+      }
       rows[r] |= bit;
       cols[c] |= bit;
       boxes[b] |= bit;
@@ -161,24 +165,39 @@ export function countSolutions(grid: number[], limit: number): number {
 }
 
 export function digHoles(solved: number[], rng: () => number, targetClues: number): number[] {
-  const g = solved.slice();
-  const positions = shuffledArr(Array.from({ length: 81 }, (_, i) => i), rng);
-  let clues = 81;
+  const maxPasses = targetClues <= 25 ? 3 : 1;
+  let bestGrid = solved.slice();
+  let bestClues = 81;
 
-  for (const pos of positions) {
-    if (clues <= targetClues) break;
-    const backup = g[pos];
-    if (backup === 0) continue;
+  for (let pass = 0; pass < maxPasses; pass++) {
+    const g = solved.slice();
+    const positions = shuffledArr(Array.from({ length: 81 }, (_, i) => i), rng);
+    let clues = 81;
 
-    g[pos] = 0;
-    const solCount = countSolutions(g, 2);
-    if (solCount === 1) {
-      clues--;
-    } else {
-      g[pos] = backup;
+    for (const pos of positions) {
+      if (clues <= targetClues) break;
+      const backup = g[pos];
+      if (backup === 0) continue;
+
+      g[pos] = 0;
+      const solCount = countSolutions(g, 2);
+      if (solCount === 1) {
+        clues--;
+      } else {
+        g[pos] = backup;
+      }
+    }
+
+    if (clues < bestClues) {
+      bestClues = clues;
+      bestGrid = g;
+    }
+    if (bestClues <= targetClues + (targetClues <= 25 ? 1 : 0)) {
+      break;
     }
   }
-  return g;
+
+  return bestGrid;
 }
 
 export function buildPuzzle(seedNum: number, difficultyKey: DifficultyKey): { solved: number[]; puzzle: number[] } {

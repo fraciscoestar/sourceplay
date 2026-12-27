@@ -1,472 +1,541 @@
-import { createHeader } from '@sourceplay/shared';
-import { generateWordSearch, WordSearchBoard } from './core';
+import {
+  bindModalDismiss,
+  createHeader,
+  createToast,
+  formatTime,
+  isAnyOverlayOpen,
+} from '@sourceplay/shared';
+import {
+  DIFFICULTIES,
+  generateWordSearch,
+  getSnappedPath,
+  matchSelectionPath,
+  type DifficultyKey,
+  type WordEntry,
+  type WordSearchBoard,
+} from './core';
 import { randomSeed } from './rng';
 
-// Constants
-const DIFFICULTIES: Record<string, { label: string; size: number }> = {
-  facil: { label: 'Fácil', size: 8 },
-  medio: { label: 'Medio', size: 10 },
-  dificil: { label: 'Difícil', size: 12 },
-  experto: { label: 'Experto', size: 14 }
-};
-const DIFFICULTY_ORDER = ['facil', 'medio', 'dificil', 'experto'];
-
-// Game State variables
-let currentDifficulty = 'medio';
+// State
+let currentDifficulty: DifficultyKey = 'medio';
 let activeBoard: WordSearchBoard | null = null;
-let foundWords = new Set<string>();
-let timerId: number | null = null;
+let foundWords = new Map<string, { path: [number, number][]; color: string }>();
+let isGameOver = true;
 let startTime = 0;
-let elapsedTime = 0;
+let timerInterval: number | null = null;
+let hintTimeoutId: number | null = null;
+let onConfirmCallback: (() => void) | null = null;
 
 // Selection state
+let activePointerId: number | null = null;
 let isDragging = false;
-let startCell: { x: number; y: number } | null = null;
-let currentCell: { x: number; y: number } | null = null;
+let hasMovedDuringDrag = false;
+let startCell: [number, number] | null = null;
+let currentCell: [number, number] | null = null;
+
+const CAPSULE_COLORS = [
+  '#0F6E64', // teal
+  '#233A5E', // navy
+  '#C97A18', // warm amber
+  '#A3452E', // terracotta
+  '#5E4B8B', // plum
+  '#2E7D32', // forest
+  '#007791', // cerulean
+  '#8C4A32', // sienna
+  '#6B5B95', // slate violet
+  '#3A6B35', // olive
+];
 
 // DOM Elements
-const startMenuView = document.getElementById('startMenu') as HTMLDivElement;
-const gameAreaView = document.getElementById('gameArea') as HTMLDivElement;
+const startMenuEl = document.getElementById('startMenu') as HTMLDivElement;
+const gameAreaEl = document.getElementById('gameArea') as HTMLDivElement;
 const menuDiffGrid = document.getElementById('menuDiffGrid') as HTMLDivElement;
 const menuSeedInput = document.getElementById('menuSeedInput') as HTMLInputElement;
 const startGameBtn = document.getElementById('startGameBtn') as HTMLButtonElement;
+const menuHelpBtn = document.getElementById('menuHelpBtn') as HTMLButtonElement;
+
 const boardEl = document.getElementById('board') as HTMLDivElement;
+const svgOverlay = document.getElementById('overlays-svg') as unknown as SVGSVGElement;
 const wordListEl = document.getElementById('wordList') as HTMLDivElement;
 const seedLabelEl = document.getElementById('seedLabel') as HTMLElement;
 const diffTagEl = document.getElementById('diffTag') as HTMLElement;
 const progressLabelEl = document.getElementById('progressLabel') as HTMLElement;
 const timerEl = document.getElementById('timer') as HTMLElement;
+
 const restartGameBtn = document.getElementById('restartGameBtn') as HTMLButtonElement;
 const exitToMenuBtn = document.getElementById('exitToMenuBtn') as HTMLButtonElement;
+const hintBtn = document.getElementById('hintBtn') as HTMLButtonElement;
+const helpBtn = document.getElementById('helpBtn') as HTMLButtonElement;
 const toastEl = document.getElementById('toast') as HTMLDivElement;
 
-// Confirm Overlay elements
+const helpModal = document.getElementById('helpModal') as HTMLDivElement;
+const helpCloseBtn = document.getElementById('helpCloseBtn') as HTMLButtonElement;
+
 const confirmOverlay = document.getElementById('confirmOverlay') as HTMLDivElement;
+const confirmTitle = document.getElementById('confirmTitle') as HTMLElement;
+const confirmDesc = document.getElementById('confirmDesc') as HTMLElement;
 const confirmCancelBtn = document.getElementById('confirmCancelBtn') as HTMLButtonElement;
 const confirmOkBtn = document.getElementById('confirmOkBtn') as HTMLButtonElement;
-let onConfirmCallback: (() => void) | null = null;
 
-// Win Overlay elements
 const winOverlay = document.getElementById('winOverlay') as HTMLDivElement;
-const winStatsEl = document.getElementById('winStats') as HTMLParagraphElement;
-const winReplayBtn = document.getElementById('winReplayBtn') as HTMLButtonElement;
+const winStatsEl = document.getElementById('winStats') as HTMLElement;
+const winNewBtn = document.getElementById('winNewBtn') as HTMLButtonElement;
+const winMenuBtn = document.getElementById('winMenuBtn') as HTMLButtonElement;
 
-// Initialize shared header
-createHeader({ showBackButton: true, title: 'Sopa de Letras' });
+const showToast = createToast(toastEl, 2200);
 
-// Draw difficulty buttons
-function initMenu(): void {
+function renderMenuDiffs(): void {
   menuDiffGrid.innerHTML = '';
-  DIFFICULTY_ORDER.forEach((key) => {
+  (Object.keys(DIFFICULTIES) as DifficultyKey[]).forEach((key) => {
+    const d = DIFFICULTIES[key];
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'diff-vertical-btn';
-    btn.innerHTML = `${DIFFICULTIES[key].label} <span class="size-hint">${DIFFICULTIES[key].size}x${DIFFICULTIES[key].size}</span>`;
-    btn.dataset.key = key;
+    btn.setAttribute('aria-pressed', key === currentDifficulty ? 'true' : 'false');
     if (key === currentDifficulty) btn.classList.add('active');
-    
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'diff-name';
+    nameSpan.textContent = d.label;
+
+    const hintSpan = document.createElement('span');
+    hintSpan.className = 'diff-hint';
+    hintSpan.textContent = d.hint;
+
+    btn.append(nameSpan, hintSpan);
     btn.addEventListener('click', () => {
-      const btns = menuDiffGrid.querySelectorAll('.diff-vertical-btn');
-      btns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
       currentDifficulty = key;
+      Array.from(menuDiffGrid.children).forEach((el) => {
+        const active = el === btn;
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
     });
     menuDiffGrid.appendChild(btn);
   });
 }
 
-function formatTime(sec: number): string {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+function updateTimerDisplay(): void {
+  const sec = Math.floor((Date.now() - startTime) / 1000);
+  timerEl.textContent = formatTime(sec);
 }
 
 function startTimer(): void {
   stopTimer();
-  startTime = Date.now() - elapsedTime * 1000;
-  timerId = window.setInterval(() => {
-    elapsedTime = Math.floor((Date.now() - startTime) / 1000);
-    timerEl.textContent = formatTime(elapsedTime);
-  }, 1000);
+  startTime = Date.now();
+  updateTimerDisplay();
+  timerInterval = window.setInterval(updateTimerDisplay, 250);
 }
 
 function stopTimer(): void {
-  if (timerId !== null) {
-    clearInterval(timerId);
-    timerId = null;
+  if (timerInterval !== null) {
+    clearInterval(timerInterval);
+    timerInterval = null;
   }
 }
 
-let toastTimeout: number | null = null;
-function showToast(msg: string): void {
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
-  if (toastTimeout !== null) clearTimeout(toastTimeout);
-  toastTimeout = window.setTimeout(() => {
-    toastEl.classList.remove('show');
-  }, 2000);
+function clearHintHighlight(): void {
+  if (hintTimeoutId !== null) {
+    clearTimeout(hintTimeoutId);
+    hintTimeoutId = null;
+  }
+  boardEl.querySelectorAll('.cell.hint-cell').forEach((el) => el.classList.remove('hint-cell'));
 }
 
-startGameBtn.addEventListener('click', () => {
-  let seed = menuSeedInput.value.trim();
-  if (!seed) seed = String(randomSeed());
-  setupGame(currentDifficulty, seed);
-});
-
-function setupGame(difficulty: string, seed: string): void {
-  activeBoard = generateWordSearch(difficulty, seed);
-  foundWords.clear();
-  const overlaysSvg = document.getElementById('overlays-svg') as SVGSVGElement | null;
-  if (overlaysSvg) {
-    overlaysSvg.innerHTML = '';
-  }
-  elapsedTime = 0;
-  timerEl.textContent = '00:00';
-  startTimer();
-
-  // Reset selection state
+function clearSelection(): void {
+  activePointerId = null;
+  isDragging = false;
+  hasMovedDuringDrag = false;
   startCell = null;
   currentCell = null;
-  isDragging = false;
+  clearHighlights();
+}
 
-  const cells = boardEl.querySelectorAll('.cell');
-  cells.forEach(c => {
-    c.classList.remove('start-cell');
-    c.classList.remove('selecting');
+function clearHighlights(): void {
+  boardEl.querySelectorAll('.cell.selecting, .cell.start-cell').forEach((c) => {
+    c.classList.remove('selecting', 'start-cell');
   });
+}
 
-  seedLabelEl.textContent = seed;
+function setupGame(difficulty: DifficultyKey, seed: string): void {
+  winOverlay.classList.remove('show');
+  confirmOverlay.classList.remove('show');
+  helpModal.classList.remove('show');
+  clearHintHighlight();
+  clearSelection();
+
+  activeBoard = generateWordSearch(difficulty, seed);
+  foundWords.clear();
+  isGameOver = false;
+  hintBtn.disabled = false;
+
+  seedLabelEl.textContent = `#${seed}`;
   diffTagEl.textContent = DIFFICULTIES[difficulty].label;
 
   renderBoard();
   renderWordList();
   updateProgress();
+  startTimer();
 
-  startMenuView.classList.add('hidden');
-  gameAreaView.classList.remove('hidden');
+  startMenuEl.classList.add('hidden');
+  gameAreaEl.classList.remove('hidden');
+}
+
+function getCellElement(r: number, c: number): HTMLDivElement | null {
+  if (!activeBoard) return null;
+  return boardEl.children[r * activeBoard.size + c] as HTMLDivElement | null;
 }
 
 function renderBoard(): void {
   if (!activeBoard) return;
-  const { grid, difficulty } = activeBoard;
-  const size = DIFFICULTIES[difficulty].size;
-
+  const size = activeBoard.size;
   boardEl.innerHTML = '';
   boardEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
   boardEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+  const fontSize = size >= 14 ? 'clamp(10px, 2.7vw, 15px)' : size >= 12 ? 'clamp(11px, 3vw, 16px)' : 'clamp(13px, 3.6vw, 19px)';
+  boardEl.style.setProperty('--cell-font', fontSize);
 
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
       const cell = document.createElement('div');
       cell.className = 'cell';
-      cell.dataset.x = String(x);
-      cell.dataset.y = String(y);
+      cell.setAttribute('role', 'gridcell');
+      cell.setAttribute('aria-label', `Fila ${r + 1}, columna ${c + 1}: ${activeBoard.grid[r][c]}`);
 
-      const letterSpan = document.createElement('span');
-      letterSpan.className = 'letter';
-      letterSpan.textContent = grid[y][x];
-      cell.appendChild(letterSpan);
+      const span = document.createElement('span');
+      span.className = 'letter';
+      span.textContent = activeBoard.grid[r][c];
+      cell.appendChild(span);
 
       boardEl.appendChild(cell);
     }
   }
-  setupInteraction();
+
+  renderSvgOverlays();
 }
 
 function renderWordList(): void {
   if (!activeBoard) return;
   wordListEl.innerHTML = '';
-  activeBoard.words.forEach(word => {
-    const el = document.createElement('span');
+  for (const w of activeBoard.words) {
+    const el = document.createElement('div');
     el.className = 'word-item';
-    el.id = `word-item-${word}`;
-    el.textContent = word;
+    el.textContent = w.display;
+    const found = foundWords.get(w.gridWord);
+    if (found) {
+      el.classList.add('found');
+      el.style.setProperty('--word-color', found.color);
+    }
     wordListEl.appendChild(el);
-  });
+  }
 }
 
 function updateProgress(): void {
   if (!activeBoard) return;
-  progressLabelEl.textContent = `${foundWords.size} / ${activeBoard.words.length}`;
+  progressLabelEl.textContent = `Palabras: ${foundWords.size} / ${activeBoard.words.length}`;
 }
 
-// Helpers for selection coordinate alignment
-function getCoord(el: HTMLElement) {
-  return {
-    x: parseInt(el.dataset.x || '0', 10),
-    y: parseInt(el.dataset.y || '0', 10)
-  };
-}
-
-function getCellAt(x: number, y: number): HTMLDivElement | null {
-  return boardEl.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
-}
-
-function getPathCells(
-  start: { x: number; y: number },
-  end: { x: number; y: number }
-): { x: number; y: number }[] {
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const stepX = Math.sign(dx);
-  const stepY = Math.sign(dy);
-
-  // Validate straight horizontal, vertical or 45-degree diagonal
-  if (dx !== 0 && dy !== 0 && Math.abs(dx) !== Math.abs(dy)) {
-    return [];
-  }
-
-  const steps = Math.max(Math.abs(dx), Math.abs(dy));
-  const path = [];
-  for (let i = 0; i <= steps; i++) {
-    path.push({
-      x: start.x + i * stepX,
-      y: start.y + i * stepY
-    });
-  }
-  return path;
-}
-
-function updateSelectingHighlight(): void {
-  const cells = boardEl.querySelectorAll('.cell') as NodeListOf<HTMLDivElement>;
-  cells.forEach(c => c.classList.remove('selecting'));
-  if (startCell && currentCell) {
-    const path = getPathCells(startCell, currentCell);
-    path.forEach(pt => {
-      const el = getCellAt(pt.x, pt.y);
-      if (el) el.classList.add('selecting');
-    });
-  }
-}
-
-function handleStart(cell: HTMLDivElement): void {
-  const coord = getCoord(cell);
-  const cells = boardEl.querySelectorAll('.cell') as NodeListOf<HTMLDivElement>;
-  if (startCell && !isDragging) {
-    // Fallback Click Selection - second tap
-    const path = getPathCells(startCell, coord);
-    if (path.length > 1) {
-      commitSelection(path);
-      startCell = null;
-      currentCell = null;
-    } else {
-      // If second tap is not aligned, make it the new start cell
-      cells.forEach(c => c.classList.remove('start-cell'));
-      startCell = coord;
-      cell.classList.add('start-cell');
-    }
-  } else {
-    // Initial drag selection or single start cell tap
-    isDragging = true;
-    startCell = coord;
-    currentCell = coord;
-    cells.forEach(c => c.classList.remove('start-cell'));
-    cell.classList.add('start-cell');
-    updateSelectingHighlight();
-  }
-}
-
-function handleMove(cell: HTMLDivElement): void {
-  if (!isDragging || !startCell) return;
-  const coord = getCoord(cell);
-  if (currentCell && currentCell.x === coord.x && currentCell.y === coord.y) return;
-  currentCell = coord;
-  updateSelectingHighlight();
-}
-
-function handleEnd(): void {
-  if (!isDragging) return;
-  isDragging = false;
-  const cells = boardEl.querySelectorAll('.cell') as NodeListOf<HTMLDivElement>;
-  if (startCell && currentCell) {
-    const path = getPathCells(startCell, currentCell);
-    if (path.length > 1) {
-      commitSelection(path);
-      startCell = null;
-      currentCell = null;
-    } else {
-      // Keep start cell highlighted for the dual click fallback
-      cells.forEach(c => c.classList.remove('selecting'));
-    }
-  }
-}
-
-function setupInteraction(): void {
+function renderSvgOverlays(): void {
   if (!activeBoard) return;
-  const cells = boardEl.querySelectorAll('.cell') as NodeListOf<HTMLDivElement>;
+  svgOverlay.innerHTML = '';
+  const size = activeBoard.size;
+  svgOverlay.setAttribute('viewBox', `0 0 ${size} ${size}`);
 
-  cells.forEach(cell => {
-    cell.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      cell.releasePointerCapture(e.pointerId); // Enable moves over other elements
-      handleStart(cell);
-    });
+  for (const data of foundWords.values()) {
+    const { path, color } = data;
+    if (path.length === 0) continue;
+    const [r0, c0] = path[0];
+    const [r1, c1] = path[path.length - 1];
 
-    cell.addEventListener('pointerenter', () => {
-      handleMove(cell);
-    });
-  });
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', String(c0 + 0.5));
+    line.setAttribute('y1', String(r0 + 0.5));
+    line.setAttribute('x2', String(c1 + 0.5));
+    line.setAttribute('y2', String(r1 + 0.5));
+    line.setAttribute('stroke', color);
+    line.setAttribute('stroke-width', '0.78');
+    line.setAttribute('class', 'overlay-capsule');
+    svgOverlay.appendChild(line);
+  }
 }
 
-function commitSelection(path: { x: number; y: number }[]): void {
-  if (!activeBoard) return;
-  const { grid, words } = activeBoard;
+function getCoordFromPointer(e: PointerEvent): [number, number] | null {
+  if (!activeBoard) return null;
+  const rect = boardEl.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return null;
+  const relX = e.clientX - rect.left;
+  const relY = e.clientY - rect.top;
+  const c = Math.floor((relX / rect.width) * activeBoard.size);
+  const r = Math.floor((relY / rect.height) * activeBoard.size);
+  if (r < 0 || r >= activeBoard.size || c < 0 || c >= activeBoard.size) return null;
+  return [r, c];
+}
 
-  let selectedWord = '';
-  path.forEach(pt => {
-    selectedWord += grid[pt.y][pt.x];
-  });
-
-  const reversedWord = selectedWord.split('').reverse().join('');
-  let matchedWord = '';
-
-  if (words.includes(selectedWord) && !foundWords.has(selectedWord)) {
-    matchedWord = selectedWord;
-  } else if (words.includes(reversedWord) && !foundWords.has(reversedWord)) {
-    matchedWord = reversedWord;
+function applyPathHighlight(path: [number, number][]): void {
+  clearHighlights();
+  if (path.length === 0) return;
+  const [sr, sc] = path[0];
+  const startEl = getCellElement(sr, sc);
+  if (startEl) startEl.classList.add('start-cell');
+  for (let i = 1; i < path.length; i++) {
+    const el = getCellElement(path[i][0], path[i][1]);
+    if (el) el.classList.add('selecting');
   }
+}
 
-  const cells = boardEl.querySelectorAll('.cell') as NodeListOf<HTMLDivElement>;
-  cells.forEach(c => {
-    c.classList.remove('selecting');
-    c.classList.remove('start-cell');
-  });
-
-  if (matchedWord) {
-    foundWords.add(matchedWord);
-    showToast(`¡Encontrado: ${matchedWord}!`);
-
-    // Draw the SVG overlay line for the found word
-    drawWordOverlay(path, matchedWord);
-
-    // Apply permanent highlighting
-    path.forEach(pt => {
-      const el = boardEl.querySelector(`.cell[data-x="${pt.x}"][data-y="${pt.y}"]`);
-      if (el) el.classList.add('selected-word');
-    });
-
-    // Strike through word item
-    const itemEl = document.getElementById(`word-item-${matchedWord}`);
-    if (itemEl) itemEl.classList.add('found');
-
+function validateAndConsumePath(path: [number, number][]): boolean {
+  if (!activeBoard || path.length < 2) return false;
+  const unfound = activeBoard.words.filter((w) => !foundWords.has(w.gridWord));
+  const matched: WordEntry | null = matchSelectionPath(activeBoard.grid, path, unfound);
+  if (matched) {
+    const color = CAPSULE_COLORS[foundWords.size % CAPSULE_COLORS.length];
+    foundWords.set(matched.gridWord, { path, color });
+    showToast(`¡Encontrada: ${matched.display}!`);
+    renderWordList();
+    renderSvgOverlays();
     updateProgress();
-
-    // Check win condition
-    if (foundWords.size === words.length) {
-      triggerWin();
+    if (foundWords.size === activeBoard.words.length) {
+      handleWin();
     }
+    return true;
   }
+
+  // Check if user re-selected an already found word
+  const foundList = activeBoard.words.filter((w) => foundWords.has(w.gridWord));
+  const alreadyFound = matchSelectionPath(activeBoard.grid, path, foundList);
+  if (alreadyFound) {
+    showToast(`Ya encontraste "${alreadyFound.display}"`);
+  }
+  return false;
 }
 
-function triggerWin(): void {
+function handleWin(): void {
+  if (!activeBoard) return;
+  isGameOver = true;
   stopTimer();
-  winStatsEl.textContent = `Has completado la sopa en ${formatTime(elapsedTime)}.`;
+  updateTimerDisplay();
+  hintBtn.disabled = true;
+  clearSelection();
+
+  const total = activeBoard.words.length;
+  const wordNoun = total === 1 ? 'palabra' : 'palabras';
+  const elapsed = formatTime(Math.floor((Date.now() - startTime) / 1000));
+  winStatsEl.textContent = `Encontraste ${total} ${wordNoun} en ${elapsed} (semilla #${activeBoard.seed}).`;
   winOverlay.classList.add('show');
 }
 
-winReplayBtn.addEventListener('click', () => {
-  winOverlay.classList.remove('show');
-  startMenuView.classList.remove('hidden');
-  gameAreaView.classList.add('hidden');
-  menuSeedInput.value = '';
-});
-
-// Common Confirm modal helper
-function askConfirmation(title: string, desc: string, callback: () => void): void {
-  onConfirmCallback = callback;
-  document.getElementById('confirmTitle')!.textContent = title;
-  document.getElementById('confirmDesc')!.textContent = desc;
-  confirmOverlay.classList.add('show');
+function handleHint(): void {
+  if (!activeBoard || isGameOver || isAnyOverlayOpen()) return;
+  const target = activeBoard.words.find((w) => !foundWords.has(w.gridWord));
+  if (!target) return;
+  clearHintHighlight();
+  const [r, c] = target.start;
+  const el = getCellElement(r, c);
+  if (el) {
+    el.classList.add('hint-cell');
+  }
+  showToast(`Pista: "${target.display}" empieza en fila ${r + 1}, col ${c + 1}`);
+  hintTimeoutId = window.setTimeout(() => {
+    clearHintHighlight();
+  }, 2200);
 }
 
-confirmCancelBtn.addEventListener('click', () => {
-  confirmOverlay.classList.remove('show');
-  onConfirmCallback = null;
+// Delegated pointer events on #board (clean drag + tap-tap fallback)
+boardEl.addEventListener('pointerdown', (e: PointerEvent) => {
+  if (isGameOver || isAnyOverlayOpen() || !activeBoard) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const coord = getCoordFromPointer(e);
+  if (!coord) return;
+
+  e.preventDefault();
+  activePointerId = e.pointerId;
+  try {
+    boardEl.setPointerCapture(e.pointerId);
+  } catch {
+    // Ignore engines that reject capture on synthetic events
+  }
+
+  // Tap-tap completion when a prior startCell was armed and not dragging
+  if (startCell && !isDragging) {
+    if (startCell[0] === coord[0] && startCell[1] === coord[1]) {
+      // Tapping same cell cancels selection
+      clearSelection();
+      return;
+    }
+    const path = getSnappedPath(startCell, coord, activeBoard.size);
+    if (validateAndConsumePath(path)) {
+      clearSelection();
+      return;
+    }
+    // Otherwise fall through to start a fresh drag from the new cell
+  }
+
+  isDragging = true;
+  hasMovedDuringDrag = false;
+  startCell = coord;
+  currentCell = coord;
+  applyPathHighlight([coord]);
 });
 
-confirmOkBtn.addEventListener('click', () => {
-  confirmOverlay.classList.remove('show');
-  if (onConfirmCallback) {
-    onConfirmCallback();
-    onConfirmCallback = null;
+boardEl.addEventListener('pointermove', (e: PointerEvent) => {
+  if (!isDragging || !startCell || !activeBoard || e.pointerId !== activePointerId) return;
+  const coord = getCoordFromPointer(e);
+  if (!coord) return;
+  if (coord[0] !== startCell[0] || coord[1] !== startCell[1]) {
+    hasMovedDuringDrag = true;
+  }
+  currentCell = coord;
+  const path = getSnappedPath(startCell, coord, activeBoard.size);
+  applyPathHighlight(path);
+});
+
+function finishPointer(e: PointerEvent): void {
+  if (e.pointerId !== activePointerId) return;
+  if (boardEl.hasPointerCapture && boardEl.hasPointerCapture(e.pointerId)) {
+    try {
+      boardEl.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore
+    }
+  }
+  activePointerId = null;
+
+  if (!isDragging || !startCell || !activeBoard) {
+    isDragging = false;
+    return;
+  }
+
+  const end = currentCell ?? startCell;
+  const path = getSnappedPath(startCell, end, activeBoard.size);
+  isDragging = false;
+
+  if (hasMovedDuringDrag && path.length >= 2) {
+    validateAndConsumePath(path);
+    clearSelection();
+  } else {
+    // Keep startCell armed for tap-tap selection
+    applyPathHighlight([startCell]);
+  }
+}
+
+boardEl.addEventListener('pointerup', finishPointer);
+boardEl.addEventListener('pointercancel', (e) => {
+  if (e.pointerId === activePointerId) {
+    clearSelection();
   }
 });
 
-// Game action listeners
+// Confirmation & modals
+function askConfirmation(title: string, desc: string, onConfirm: () => void): void {
+  confirmTitle.textContent = title;
+  confirmDesc.textContent = desc;
+  onConfirmCallback = onConfirm;
+  confirmOverlay.classList.add('show');
+  confirmCancelBtn.focus();
+}
+
+function closeConfirm(): void {
+  confirmOverlay.classList.remove('show');
+  onConfirmCallback = null;
+}
+
+confirmCancelBtn.addEventListener('click', closeConfirm);
+confirmOkBtn.addEventListener('click', () => {
+  const cb = onConfirmCallback;
+  closeConfirm();
+  if (cb) cb();
+});
+
+function openHelp(): void {
+  helpModal.classList.add('show');
+  helpCloseBtn.focus();
+}
+
+function closeHelp(): void {
+  helpModal.classList.remove('show');
+}
+
+bindModalDismiss(confirmOverlay, closeConfirm);
+bindModalDismiss(helpModal, closeHelp);
+
+menuHelpBtn.addEventListener('click', openHelp);
+helpBtn.addEventListener('click', openHelp);
+helpCloseBtn.addEventListener('click', closeHelp);
+hintBtn.addEventListener('click', handleHint);
+
+function goToMenu(): void {
+  stopTimer();
+  clearHintHighlight();
+  clearSelection();
+  isGameOver = true;
+  winOverlay.classList.remove('show');
+  confirmOverlay.classList.remove('show');
+  helpModal.classList.remove('show');
+  gameAreaEl.classList.add('hidden');
+  startMenuEl.classList.remove('hidden');
+}
+
+function startFromMenu(): void {
+  const seed = menuSeedInput.value.trim() || String(randomSeed());
+  setupGame(currentDifficulty, seed);
+}
+
+startGameBtn.addEventListener('click', startFromMenu);
+menuSeedInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !startMenuEl.classList.contains('hidden') && !isAnyOverlayOpen()) {
+    e.preventDefault();
+    startFromMenu();
+  }
+});
+
 restartGameBtn.addEventListener('click', () => {
-  askConfirmation('¿Reiniciar partida?', 'Se borrarán todas las palabras encontradas y se reiniciará el cronómetro.', () => {
-    if (activeBoard) {
-      setupGame(activeBoard.difficulty, activeBoard.seed);
-    }
-  });
+  if (!activeBoard) return;
+  const doRestart = () => setupGame(activeBoard!.difficulty, activeBoard!.seed);
+  if (foundWords.size === 0 || isGameOver) {
+    doRestart();
+  } else {
+    askConfirmation(
+      '¿Reiniciar partida?',
+      'Se borrarán todas las palabras encontradas y se reiniciará el cronómetro.',
+      doRestart
+    );
+  }
 });
 
 exitToMenuBtn.addEventListener('click', () => {
-  askConfirmation('¿Salir al menú?', 'Perderás el progreso de la partida actual.', () => {
-    stopTimer();
-    startMenuView.classList.remove('hidden');
-    gameAreaView.classList.add('hidden');
-  });
-});
-
-// Global touch/pointer handlers registered once
-boardEl.addEventListener('touchmove', (e) => {
-  if (!isDragging || !startCell) return;
-  const touch = e.touches[0];
-  const target = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement;
-  const cell = target?.closest('.cell') as HTMLDivElement | null;
-  if (cell) handleMove(cell);
-}, { passive: true });
-
-window.addEventListener('pointerup', handleEnd);
-window.addEventListener('pointercancel', handleEnd);
-
-window.addEventListener('click', (e) => {
-  const target = e.target as HTMLElement;
-  if (!target.closest('#board') && !target.closest('.diff-vertical-btn') && !target.closest('.btn') && !target.closest('#menuSeedInput')) {
-    startCell = null;
-    currentCell = null;
-    const cells = boardEl.querySelectorAll('.cell');
-    cells.forEach(c => {
-      c.classList.remove('start-cell');
-      c.classList.remove('selecting');
-    });
+  if (foundWords.size === 0 || isGameOver) {
+    goToMenu();
+  } else {
+    askConfirmation(
+      '¿Salir al menú?',
+      'Se perderá el progreso de la partida actual.',
+      goToMenu
+    );
   }
 });
 
-function drawWordOverlay(path: { x: number; y: number }[], word: string): void {
-  if (!activeBoard) return;
-  const overlaysSvg = document.getElementById('overlays-svg') as SVGSVGElement | null;
-  if (!overlaysSvg) return;
+winNewBtn.addEventListener('click', () => {
+  const nextSeed = String(randomSeed());
+  setupGame(currentDifficulty, nextSeed);
+});
 
-  const size = DIFFICULTIES[activeBoard.difficulty].size;
-  const cellUnit = 1000 / size;
+winMenuBtn.addEventListener('click', goToMenu);
 
-  const startCell = path[0];
-  const endCell = path[path.length - 1];
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (helpModal.classList.contains('show')) {
+      closeHelp();
+      e.preventDefault();
+    } else if (confirmOverlay.classList.contains('show')) {
+      closeConfirm();
+      e.preventDefault();
+    } else if (!isGameOver && startCell) {
+      clearSelection();
+      e.preventDefault();
+    }
+  }
+});
 
-  const x1 = cellUnit * (startCell.x + 0.5);
-  const y1 = cellUnit * (startCell.y + 0.5);
-  const x2 = cellUnit * (endCell.x + 0.5);
-  const y2 = cellUnit * (endCell.y + 0.5);
-
-  const strokeWidth = cellUnit * 0.76;
-
-  const wordIndex = activeBoard.words.indexOf(word);
-  const hues = [340, 25, 50, 95, 140, 175, 205, 230, 265, 295];
-  const hue = hues[wordIndex % hues.length];
-
-  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-  line.setAttribute('x1', String(x1));
-  line.setAttribute('y1', String(y1));
-  line.setAttribute('x2', String(x2));
-  line.setAttribute('y2', String(y2));
-  line.setAttribute('stroke-width', String(strokeWidth));
-  line.setAttribute('stroke-linecap', 'round');
-  line.style.setProperty('--word-hue', String(hue));
-  line.id = `overlay-line-${word}`;
-
-  overlaysSvg.appendChild(line);
-}
-
-// Run menu init
-initMenu();
+// Init
+createHeader({ showBackButton: true, title: 'Sopa de Letras' });
+renderMenuDiffs();

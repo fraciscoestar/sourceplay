@@ -23,8 +23,9 @@ export function randomSeed(): number {
 
 export function parseSeed(str: string): number {
   const clean = str.trim();
-  if (/^\d+$/.test(clean)) {
-    return parseInt(clean, 10) >>> 0;
+  if (/^\d{1,10}$/.test(clean)) {
+    const n = Number(clean);
+    if (n <= 0xFFFFFFFF) return n >>> 0;
   }
   return hashSeed(clean);
 }

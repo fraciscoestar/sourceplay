@@ -1,10 +1,24 @@
-import { createHeader } from '@sourceplay/shared';
-import { buildPuzzle, checkVictory, SIZES, SIZE_ORDER, SizeKey } from './nonogram-core';
-import { randomSeed, parseSeed } from './rng';
-
-// ─────────────────────────────────────────────
-// Types
-// ─────────────────────────────────────────────
+import {
+  bindModalDismiss,
+  createHeader,
+  createToast,
+  formatTime,
+  isAnyOverlayOpen,
+  safeGetStorage,
+  safeRemoveStorage,
+  safeSetStorage,
+} from '@sourceplay/shared';
+import {
+  buildPuzzle,
+  checkVictory,
+  countMismatchedLines,
+  getLineCompletedClues,
+  shouldAutofillLine,
+  SIZES,
+  SIZE_ORDER,
+  SizeKey,
+} from './nonogram-core';
+import { parseSeed, randomSeed } from './rng';
 
 interface GameState {
   seedNum: number;
@@ -13,13 +27,14 @@ interface GameState {
   rows: number;
   cols: number;
   solution: number[];       // 1=filled, 0=empty
+  solutionFilled: number;
   grid: number[];           // 0=empty, 1=filled, 2=cross
   rowClues: number[][];
   colClues: number[][];
   tool: 'fill' | 'cross';
   solved: boolean;
   startTime: number;
-  history: number[][];      // each entry is a full grid snapshot
+  history: number[][];
   historyIndex: number;
   elapsedBeforeLoad: number;
 }
@@ -41,106 +56,165 @@ interface Checkpoint {
   progress: string;
 }
 
-// ─────────────────────────────────────────────
-// State
-// ─────────────────────────────────────────────
-
-let state: GameState | null = null;
-let timerId: number | null = null;
-let toastTimeout: number | null = null;
-let confirmCallback: (() => void) | null = null;
-let selectedMenuSize: SizeKey = 'medio';
-// Drag state
-let isDragging = false;
-let dragAction: 'fill' | 'cross' | 'clear' | null = null;
-let dragStartCellState: number | null = null;
-let dragStartRow: number | null = null;
-let dragStartCol: number | null = null;
+type DragAction = 'fill' | 'cross' | 'clear';
 
 const STORAGE_KEY = 'sourceplay-nonogram-checkpoints';
 
-// ─────────────────────────────────────────────
+let state: GameState | null = null;
+let timerId: number | null = null;
+let confirmCallback: (() => void) | null = null;
+let selectedMenuSize: SizeKey = 'medio';
+let kbFocusIndex: number | null = null;
+
+// Drag state
+let activePointerId: number | null = null;
+let dragAction: DragAction | null = null;
+let dragStartCellState: number | null = null;
+let dragStartRow: number | null = null;
+let dragStartCol: number | null = null;
+let lastDragRow: number | null = null;
+let lastDragCol: number | null = null;
+let dragAxis: 'row' | 'col' | null = null;
+let dragChangedAnyCell = false;
+
 // DOM References
-// ─────────────────────────────────────────────
+const startMenu = document.getElementById('startMenu') as HTMLDivElement;
+const gameArea = document.getElementById('gameArea') as HTMLDivElement;
+const menuSizeGrid = document.getElementById('menuSizeGrid') as HTMLDivElement;
+const menuSeedInput = document.getElementById('menuSeedInput') as HTMLInputElement;
+const startGameBtn = document.getElementById('startGameBtn') as HTMLButtonElement;
+const menuHelpBtn = document.getElementById('menuHelpBtn') as HTMLButtonElement;
 
-const startMenu       = document.getElementById('startMenu')             as HTMLDivElement;
-const gameArea        = document.getElementById('gameArea')              as HTMLDivElement;
-const menuSizeGrid    = document.getElementById('menuSizeGrid')          as HTMLDivElement;
-const menuSeedInput   = document.getElementById('menuSeedInput')         as HTMLInputElement;
-const startGameBtn    = document.getElementById('startGameBtn')          as HTMLButtonElement;
+const nonogramWrap = document.getElementById('nonogramWrap') as HTMLDivElement;
+const boardEl = document.getElementById('board') as HTMLDivElement;
+const colCluesEl = document.getElementById('colClues') as HTMLDivElement;
+const rowCluesEl = document.getElementById('rowClues') as HTMLDivElement;
 
-const nonogramWrap    = document.getElementById('nonogramWrap')          as HTMLDivElement;
-const boardEl         = document.getElementById('board')                 as HTMLDivElement;
-const colCluesEl      = document.getElementById('colClues')              as HTMLDivElement;
-const rowCluesEl      = document.getElementById('rowClues')              as HTMLDivElement;
+const seedLabelEl = document.getElementById('seedLabel') as HTMLElement;
+const sizeTagEl = document.getElementById('sizeTag') as HTMLElement;
+const timerEl = document.getElementById('timer') as HTMLElement;
+const progressLabelEl = document.getElementById('progressLabel') as HTMLElement;
+const toastEl = document.getElementById('toast') as HTMLDivElement;
 
-const seedLabelEl     = document.getElementById('seedLabel')             as HTMLElement;
-const sizeTagEl       = document.getElementById('sizeTag')               as HTMLElement;
-const timerEl         = document.getElementById('timer')                 as HTMLElement;
-const progressLabelEl = document.getElementById('progressLabel')         as HTMLElement;
-const toastEl         = document.getElementById('toast')                 as HTMLDivElement;
+const toolFillBtn = document.getElementById('toolFill') as HTMLButtonElement;
+const toolCrossBtn = document.getElementById('toolCross') as HTMLButtonElement;
 
-const toolFillBtn     = document.getElementById('toolFill')              as HTMLButtonElement;
-const toolCrossBtn    = document.getElementById('toolCross')             as HTMLButtonElement;
+const undoBtn = document.getElementById('undoBtn') as HTMLButtonElement;
+const redoBtn = document.getElementById('redoBtn') as HTMLButtonElement;
+const createCpBtn = document.getElementById('createCheckpointBtn') as HTMLButtonElement;
+const loadCpBtn = document.getElementById('gameLoadCheckpointBtn') as HTMLButtonElement;
+const helpBtn = document.getElementById('helpBtn') as HTMLButtonElement;
+const restartBtn = document.getElementById('restartGameBtn') as HTMLButtonElement;
+const exitBtn = document.getElementById('exitToMenuBtn') as HTMLButtonElement;
 
-const undoBtn         = document.getElementById('undoBtn')               as HTMLButtonElement;
-const redoBtn         = document.getElementById('redoBtn')               as HTMLButtonElement;
-const createCpBtn     = document.getElementById('createCheckpointBtn')   as HTMLButtonElement;
-const loadCpBtn       = document.getElementById('gameLoadCheckpointBtn') as HTMLButtonElement;
-const restartBtn      = document.getElementById('restartGameBtn')        as HTMLButtonElement;
-const exitBtn         = document.getElementById('exitToMenuBtn')         as HTMLButtonElement;
+const helpModal = document.getElementById('helpModal') as HTMLDivElement;
+const helpCloseBtn = document.getElementById('helpCloseBtn') as HTMLButtonElement;
 
 const createCpOverlay = document.getElementById('createCheckpointOverlay') as HTMLDivElement;
-const cpNameInput     = document.getElementById('checkpointNameInput')   as HTMLInputElement;
-const saveCpBtn       = document.getElementById('saveCheckpointBtn')     as HTMLButtonElement;
-const cancelCpBtn     = document.getElementById('cancelCreateCheckpointBtn') as HTMLButtonElement;
+const cpNameInput = document.getElementById('checkpointNameInput') as HTMLInputElement;
+const saveCpBtn = document.getElementById('saveCheckpointBtn') as HTMLButtonElement;
+const cancelCpBtn = document.getElementById('cancelCreateCheckpointBtn') as HTMLButtonElement;
 
-const loadCpOverlay   = document.getElementById('loadCheckpointOverlay') as HTMLDivElement;
-const cpListEl        = document.getElementById('checkpointList')        as HTMLDivElement;
-const closeCpBtn      = document.getElementById('closeLoadCheckpointBtn') as HTMLButtonElement;
+const loadCpOverlay = document.getElementById('loadCheckpointOverlay') as HTMLDivElement;
+const cpListEl = document.getElementById('checkpointList') as HTMLDivElement;
+const closeCpBtn = document.getElementById('closeLoadCheckpointBtn') as HTMLButtonElement;
 
-const confirmOverlay  = document.getElementById('confirmOverlay')        as HTMLDivElement;
-const confirmTitleEl  = document.getElementById('confirmTitle')          as HTMLElement;
-const confirmDescEl   = document.getElementById('confirmDesc')           as HTMLElement;
-const confirmOkBtn    = document.getElementById('confirmOkBtn')          as HTMLButtonElement;
-const confirmCancelBtn = document.getElementById('confirmCancelBtn')     as HTMLButtonElement;
+const confirmOverlay = document.getElementById('confirmOverlay') as HTMLDivElement;
+const confirmTitleEl = document.getElementById('confirmTitle') as HTMLElement;
+const confirmDescEl = document.getElementById('confirmDesc') as HTMLElement;
+const confirmOkBtn = document.getElementById('confirmOkBtn') as HTMLButtonElement;
+const confirmCancelBtn = document.getElementById('confirmCancelBtn') as HTMLButtonElement;
 
-const winOverlay      = document.getElementById('winOverlay')            as HTMLDivElement;
-const winStatsEl      = document.getElementById('winStats')              as HTMLElement;
-const winReplayBtn    = document.getElementById('winReplayBtn')          as HTMLButtonElement;
+const winOverlay = document.getElementById('winOverlay') as HTMLDivElement;
+const winStatsEl = document.getElementById('winStats') as HTMLElement;
+const winNewBtn = document.getElementById('winNewBtn') as HTMLButtonElement;
+const winMenuBtn = document.getElementById('winMenuBtn') as HTMLButtonElement;
 
-const errorModalOverlay  = document.getElementById('errorModalOverlay')  as HTMLDivElement;
-const errorModalDescEl   = document.getElementById('errorModalDesc')     as HTMLElement;
+const errorModalOverlay = document.getElementById('errorModalOverlay') as HTMLDivElement;
+const errorModalDescEl = document.getElementById('errorModalDesc') as HTMLElement;
 const errorModalCloseBtn = document.getElementById('errorModalCloseBtn') as HTMLButtonElement;
 
+const showToast = createToast(toastEl, 2400);
+
 // ─────────────────────────────────────────────
-// Helpers
+// Storage validation
 // ─────────────────────────────────────────────
 
-function formatTime(totalSec: number): string {
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
-  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+function isClueMatrix(v: unknown, expectedLen: number): v is number[][] {
+  return (
+    Array.isArray(v) &&
+    v.length === expectedLen &&
+    v.every((row) => Array.isArray(row) && row.length > 0 && row.every((n) => typeof n === 'number' && Number.isInteger(n) && n >= 0))
+  );
 }
 
-function showToast(msg: string): void {
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
-  if (toastTimeout !== null) clearTimeout(toastTimeout);
-  toastTimeout = window.setTimeout(() => { toastEl.classList.remove('show'); }, 2600);
+function isValidCheckpoint(v: unknown): v is Checkpoint {
+  if (!v || typeof v !== 'object') return false;
+  const c = v as Record<string, unknown>;
+  if (typeof c.id !== 'string' || typeof c.name !== 'string' || typeof c.dateStr !== 'string') return false;
+  if (typeof c.sizeKey !== 'string' || !SIZE_ORDER.includes(c.sizeKey as SizeKey)) return false;
+  if (typeof c.seedNum !== 'number' || typeof c.seedLabel !== 'string') return false;
+  if (typeof c.rows !== 'number' || typeof c.cols !== 'number' || c.rows <= 0 || c.cols <= 0) return false;
+  const total = c.rows * c.cols;
+  if (!Array.isArray(c.grid) || c.grid.length !== total || !c.grid.every((x) => x === 0 || x === 1 || x === 2)) return false;
+  if (!Array.isArray(c.solution) || c.solution.length !== total || !c.solution.every((x) => x === 0 || x === 1)) return false;
+  if (!isClueMatrix(c.rowClues, c.rows) || !isClueMatrix(c.colClues, c.cols)) return false;
+  if (typeof c.elapsedTime !== 'number' || !Number.isFinite(c.elapsedTime) || c.elapsedTime < 0) return false;
+  if (typeof c.progress !== 'string') return false;
+  return true;
+}
+
+function isCheckpointList(v: unknown): v is Checkpoint[] {
+  return Array.isArray(v) && v.every(isValidCheckpoint);
+}
+
+function getCheckpoints(): Checkpoint[] {
+  return safeGetStorage(STORAGE_KEY, isCheckpointList, []);
+}
+
+function saveCheckpoints(list: Checkpoint[]): void {
+  safeSetStorage(STORAGE_KEY, list);
+  updateCheckpointButtons();
+}
+
+function clearCheckpoints(): void {
+  safeRemoveStorage(STORAGE_KEY);
+  updateCheckpointButtons();
+}
+
+function updateCheckpointButtons(): void {
+  const list = getCheckpoints();
+  createCpBtn.disabled = !state || state.solved || list.length >= 3;
+  loadCpBtn.disabled = list.length === 0;
+}
+
+// ─────────────────────────────────────────────
+// Timer
+// ─────────────────────────────────────────────
+
+function getElapsedSeconds(): number {
+  if (!state) return 0;
+  return Math.floor((Date.now() - state.startTime) / 1000) + state.elapsedBeforeLoad;
+}
+
+function updateTimerDisplay(): void {
+  timerEl.textContent = formatTime(getElapsedSeconds());
 }
 
 function startTimer(): void {
   stopTimer();
+  updateTimerDisplay();
   timerId = window.setInterval(() => {
-    if (!state) return;
-    const elapsed = Math.floor((Date.now() - state.startTime) / 1000) + state.elapsedBeforeLoad;
-    timerEl.textContent = formatTime(elapsed);
-  }, 1000);
+    if (!state || state.solved) return;
+    updateTimerDisplay();
+  }, 250);
 }
 
 function stopTimer(): void {
-  if (timerId !== null) { clearInterval(timerId); timerId = null; }
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
 }
 
 // ─────────────────────────────────────────────
@@ -172,12 +246,13 @@ function redoMove(): void {
 }
 
 function updateHistoryButtons(): void {
-  undoBtn.disabled = !state || state.historyIndex <= 0;
-  redoBtn.disabled = !state || state.historyIndex >= state.history.length - 1;
+  const locked = !state || state.solved;
+  undoBtn.disabled = locked || state!.historyIndex <= 0;
+  redoBtn.disabled = locked || state!.historyIndex >= state!.history.length - 1;
 }
 
 // ─────────────────────────────────────────────
-// Confirm Modal
+// Modals
 // ─────────────────────────────────────────────
 
 function showConfirmModal(title: string, desc: string, onConfirm: () => void): void {
@@ -192,74 +267,91 @@ function hideConfirmModal(): void {
   confirmCallback = null;
 }
 
-confirmOkBtn.addEventListener('click', () => { if (confirmCallback) confirmCallback(); hideConfirmModal(); });
-confirmCancelBtn.addEventListener('click', hideConfirmModal);
+function openHelpModal(): void {
+  helpModal.classList.add('show');
+}
+
+function closeHelpModal(): void {
+  helpModal.classList.remove('show');
+}
+
+function closeAllModals(): void {
+  hideConfirmModal();
+  helpModal.classList.remove('show');
+  createCpOverlay.classList.remove('show');
+  loadCpOverlay.classList.remove('show');
+  winOverlay.classList.remove('show');
+  errorModalOverlay.classList.remove('show');
+}
 
 // ─────────────────────────────────────────────
-// Checkpoints
+// Checkpoints UI (DOM-built, XSS-safe)
 // ─────────────────────────────────────────────
-
-function getCheckpoints(): Checkpoint[] {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  return raw ? JSON.parse(raw) as Checkpoint[] : [];
-}
-
-function saveCheckpoints(list: Checkpoint[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  updateCheckpointButtons();
-}
-
-function clearCheckpoints(): void {
-  localStorage.removeItem(STORAGE_KEY);
-  updateCheckpointButtons();
-}
-
-function updateCheckpointButtons(): void {
-  const list = getCheckpoints();
-  createCpBtn.disabled = !state || state.solved || list.length >= 3;
-  loadCpBtn.disabled = list.length === 0;
-}
 
 function renderCheckpointList(): void {
   const list = getCheckpoints();
   cpListEl.innerHTML = '';
   if (list.length === 0) {
-    cpListEl.innerHTML = '<p style="text-align:center;color:var(--ink-soft);font-size:12px;">No hay checkpoints guardados.</p>';
+    const empty = document.createElement('p');
+    empty.textContent = 'No hay checkpoints guardados.';
+    cpListEl.appendChild(empty);
     return;
   }
+
   list.forEach((cp) => {
     const card = document.createElement('div');
     card.className = 'checkpoint-card';
-    card.innerHTML = `
-      <div class="checkpoint-card-header">
-        <span class="checkpoint-card-name">${cp.name}</span>
-        <span class="checkpoint-card-date">${cp.dateStr}</span>
-      </div>
-      <div class="checkpoint-card-details">
-        Tamaño: ${SIZES[cp.sizeKey].label} &nbsp;·&nbsp; Progreso: ${cp.progress}
-      </div>
-      <div class="checkpoint-card-actions">
-        <button class="checkpoint-btn primary" data-action="load" data-id="${cp.id}">Cargar</button>
-        <button class="checkpoint-btn" data-action="delete" data-id="${cp.id}" style="border-color:var(--danger);color:var(--danger);">Borrar</button>
-      </div>
-    `;
-    cpListEl.appendChild(card);
-  });
 
-  cpListEl.querySelectorAll<HTMLButtonElement>('.checkpoint-btn').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
+    const info = document.createElement('div');
+    info.className = 'checkpoint-card-info';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'checkpoint-card-name';
+    nameEl.textContent = cp.name;
+
+    const metaEl = document.createElement('div');
+    metaEl.className = 'checkpoint-card-meta';
+    metaEl.textContent = `${SIZES[cp.sizeKey].label} · ${cp.progress} · ${cp.dateStr}`;
+
+    info.appendChild(nameEl);
+    info.appendChild(metaEl);
+
+    const actions = document.createElement('div');
+    actions.className = 'checkpoint-card-actions';
+
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'btn primary';
+    loadBtn.textContent = 'Cargar';
+    loadBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const { action, id } = btn.dataset;
-      if (!id) return;
-      if (action === 'load') confirmLoadCheckpoint(id);
-      else if (action === 'delete') confirmDeleteCheckpoint(id);
+      confirmLoadCheckpoint(cp.id);
     });
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn ghost';
+    delBtn.style.borderColor = 'var(--danger)';
+    delBtn.style.color = 'var(--danger)';
+    delBtn.textContent = 'Borrar';
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      confirmDeleteCheckpoint(cp.id);
+    });
+
+    actions.appendChild(loadBtn);
+    actions.appendChild(delBtn);
+
+    card.appendChild(info);
+    card.appendChild(actions);
+    cpListEl.appendChild(card);
   });
 }
 
 function confirmLoadCheckpoint(id: string): void {
   const cp = getCheckpoints().find((c) => c.id === id);
   if (!cp) return;
+
   const executeLoad = () => {
     state = {
       seedNum: cp.seedNum,
@@ -268,50 +360,65 @@ function confirmLoadCheckpoint(id: string): void {
       rows: cp.rows,
       cols: cp.cols,
       solution: cp.solution.slice(),
+      solutionFilled: cp.solution.filter((v) => v === 1).length,
       grid: cp.grid.slice(),
-      rowClues: cp.rowClues,
-      colClues: cp.colClues,
+      rowClues: cp.rowClues.map((r) => r.slice()),
+      colClues: cp.colClues.map((c) => c.slice()),
       tool: 'fill',
       solved: false,
       startTime: Date.now(),
       elapsedBeforeLoad: cp.elapsedTime,
       history: [cp.grid.slice()],
-      historyIndex: 0
+      historyIndex: 0,
     };
+    kbFocusIndex = null;
     loadCpOverlay.classList.remove('show');
+    winOverlay.classList.remove('show');
+    errorModalOverlay.classList.remove('show');
     startMenu.classList.add('hidden');
     gameArea.classList.remove('hidden');
     buildBoard();
+    setTool('fill');
+    setControlsLocked(false);
     renderAll();
     updateTicket();
     updateHistoryButtons();
-    winOverlay.classList.remove('show');
+    updateCheckpointButtons();
     startTimer();
     showToast('Partida cargada.');
   };
 
   if (state && !state.solved) {
-    showConfirmModal('Cargar Checkpoint',
+    showConfirmModal(
+      'Cargar checkpoint',
       '¿Estás seguro? Se perderá el progreso de la partida actual.',
-      executeLoad);
+      executeLoad
+    );
   } else {
     executeLoad();
   }
 }
 
 function confirmDeleteCheckpoint(id: string): void {
-  showConfirmModal('Borrar Checkpoint',
+  showConfirmModal(
+    'Borrar checkpoint',
     '¿Estás seguro de que deseas eliminar este checkpoint? Esta acción no se puede deshacer.',
     () => {
       const list = getCheckpoints().filter((c) => c.id !== id);
       saveCheckpoints(list);
-      renderCheckpointList();
+      if (list.length === 0) {
+        cpListEl.innerHTML = '';
+        loadCpOverlay.classList.remove('show');
+      } else {
+        renderCheckpointList();
+      }
       showToast('Checkpoint eliminado.');
-    });
+    }
+  );
 }
 
 // ─────────────────────────────────────────────
-// Board DOM
+// Board DOM & rendering
 // ─────────────────────────────────────────────
 
 function buildBoard(): void {
@@ -322,12 +429,10 @@ function buildBoard(): void {
   colCluesEl.innerHTML = '';
   rowCluesEl.innerHTML = '';
 
-  // Size the CSS grid variables
   nonogramWrap.style.setProperty('--ng-rows', String(rows));
   nonogramWrap.style.setProperty('--ng-cols', String(cols));
   nonogramWrap.className = 'nonogram-wrap size-' + state.sizeKey;
 
-  // Column clues
   colCluesEl.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size))`;
   colClues.forEach((clue) => {
     const cell = document.createElement('div');
@@ -340,7 +445,6 @@ function buildBoard(): void {
     colCluesEl.appendChild(cell);
   });
 
-  // Row clues
   rowCluesEl.style.gridTemplateRows = `repeat(${rows}, var(--cell-size))`;
   rowClues.forEach((clue) => {
     const cell = document.createElement('div');
@@ -353,9 +457,8 @@ function buildBoard(): void {
     rowCluesEl.appendChild(cell);
   });
 
-  // Main board grid
   boardEl.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size))`;
-  boardEl.style.gridTemplateRows    = `repeat(${rows}, var(--cell-size))`;
+  boardEl.style.gridTemplateRows = `repeat(${rows}, var(--cell-size))`;
 
   for (let i = 0; i < rows * cols; i++) {
     const r = Math.floor(i / cols);
@@ -365,146 +468,32 @@ function buildBoard(): void {
     cell.dataset.index = String(i);
     cell.dataset.row = String(r);
     cell.dataset.col = String(c);
+    cell.setAttribute('role', 'gridcell');
+    cell.setAttribute('aria-label', `Fila ${r + 1}, columna ${c + 1}`);
 
-    // Bold border after every 5th line (group separator)
-    if (cols > 5 && c % 5 === 0 && c !== 0)           cell.classList.add('border-left-bold');
-    if (rows > 5 && r % 5 === 0 && r !== 0)           cell.classList.add('border-top-bold');
-
-    cell.addEventListener('mousedown',  (e) => { e.preventDefault(); startDrag(i); });
-    cell.addEventListener('mouseenter', () => { if (isDragging) continueDrag(i); });
-    cell.addEventListener('touchstart', (e) => { e.preventDefault(); startDrag(i); }, { passive: false });
-    cell.addEventListener('touchmove',  (e) => {
-      e.preventDefault();
-      const touch = e.touches[0];
-      const target = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement;
-      const idx = target?.dataset?.index;
-      if (idx !== undefined) continueDrag(parseInt(idx, 10));
-    }, { passive: false });
+    if (c === cols - 1) cell.classList.add('edge-right');
+    if (r === rows - 1) cell.classList.add('edge-bottom');
+    if (cols > 5 && c % 5 === 0 && c !== 0) cell.classList.add('border-left-bold');
+    if (rows > 5 && r % 5 === 0 && r !== 0) cell.classList.add('border-top-bold');
 
     boardEl.appendChild(cell);
   }
+
+  updateKbFocusVisual();
 }
 
-// ─────────────────────────────────────────────
-// Drag Interaction
-// ─────────────────────────────────────────────
-
-function startDrag(i: number): void {
-  if (!state || state.solved) return;
-  isDragging = true;
-  dragStartRow = Math.floor(i / state.cols);
-  dragStartCol = i % state.cols;
-  dragStartCellState = state.grid[i];
-
-  const toolVal = state.tool === 'fill' ? 1 : 2;
-  dragAction = dragStartCellState === toolVal ? 'clear' : state.tool;
-  applyToCell(i);
-}
-
-function continueDrag(i: number): void {
-  if (!isDragging || !state || state.solved) return;
-  applyToCell(i);
-}
-
-function applyAutofillCrosses(): void {
-  if (!state) return;
-  const { rows, cols, rowClues, colClues } = state;
-  let changed = false;
-
-  // Check rows
-  for (let r = 0; r < rows; r++) {
-    const target = rowClues[r].reduce((a, b) => a + b, 0);
-    let current = 0;
-    for (let c = 0; c < cols; c++) {
-      if (state.grid[r * cols + c] === 1) current++;
-    }
-    if (current === target) {
-      for (let c = 0; c < cols; c++) {
-        const idx = r * cols + c;
-        if (state.grid[idx] === 0) {
-          state.grid[idx] = 2;
-          renderCell(idx);
-          changed = true;
-        }
-      }
-    }
-  }
-
-  // Check columns
-  for (let c = 0; c < cols; c++) {
-    const target = colClues[c].reduce((a, b) => a + b, 0);
-    let current = 0;
-    for (let r = 0; r < rows; r++) {
-      if (state.grid[r * cols + c] === 1) current++;
-    }
-    if (current === target) {
-      for (let r = 0; r < rows; r++) {
-        const idx = r * cols + c;
-        if (state.grid[idx] === 0) {
-          state.grid[idx] = 2;
-          renderCell(idx);
-          changed = true;
-        }
-      }
-    }
-  }
-
-  if (changed) {
-    updateProgress();
+function updateKbFocusVisual(): void {
+  const prev = boardEl.querySelector('.ng-cell.kb-focus');
+  if (prev) prev.classList.remove('kb-focus');
+  if (kbFocusIndex !== null && state) {
+    const el = boardEl.children[kbFocusIndex] as HTMLElement | undefined;
+    if (el) el.classList.add('kb-focus');
   }
 }
-
-function endDrag(): void {
-  if (!isDragging) return;
-  isDragging = false;
-  if (dragAction !== null) {
-    applyAutofillCrosses();
-    pushHistoryState();
-    dragAction = null;
-    dragStartCellState = null;
-    dragStartRow = null;
-    dragStartCol = null;
-    checkGameStatus();
-  }
-}
-
-function applyToCell(i: number): void {
-  if (!state || dragAction === null || dragStartCellState === null || dragStartRow === null || dragStartCol === null) return;
-
-  const r = Math.floor(i / state.cols);
-  const c = i % state.cols;
-
-  // QoL: Limit drag to the row and column of the initial cell
-  if (r !== dragStartRow && c !== dragStartCol) return;
-
-  // QoL: Drag only changes cells of the same type as the starting one
-  if (state.grid[i] !== dragStartCellState) return;
-
-  const newVal = dragAction === 'clear' ? 0 : dragAction === 'fill' ? 1 : 2;
-  if (state.grid[i] === newVal) return; // already this value during drag
-
-  // Limit block placement
-  if (newVal === 1 && state.grid[i] !== 1) {
-    const targetBlocks = state.solution.filter((v) => v === 1).length;
-    const currentBlocks = state.grid.filter((v) => v === 1).length;
-    if (currentBlocks >= targetBlocks) {
-      showToast(`Límite de bloques alcanzado (${targetBlocks}/${targetBlocks})`);
-      return;
-    }
-  }
-
-  state.grid[i] = newVal;
-  renderCell(i);
-  updateProgress();
-}
-
-// ─────────────────────────────────────────────
-// Rendering
-// ─────────────────────────────────────────────
 
 function renderCell(i: number): void {
   if (!state) return;
-  const cell = boardEl.children[i] as HTMLElement;
+  const cell = boardEl.children[i] as HTMLElement | undefined;
   if (!cell) return;
   const v = state.grid[i];
   cell.classList.toggle('filled', v === 1);
@@ -513,100 +502,50 @@ function renderCell(i: number): void {
 
 function renderAll(): void {
   if (!state) return;
-  for (let i = 0; i < state.rows * state.cols; i++) renderCell(i);
+  for (let i = 0; i < state.rows * state.cols; i++) {
+    renderCell(i);
+  }
   updateProgress();
 }
 
 function updateProgress(): void {
   if (!state) return;
-  const solutionFilled = state.solution.filter((v) => v === 1).length;
-  const playerFilled = state.grid.filter((v) => v === 1).length;
-  const pct = Math.round((playerFilled / solutionFilled) * 100);
-  progressLabelEl.textContent = `${playerFilled}/${solutionFilled} celdas (${pct}%)`;
+  let playerFilled = 0;
+  for (let i = 0; i < state.grid.length; i++) {
+    if (state.grid[i] === 1) playerFilled++;
+  }
+  const pct = state.solutionFilled > 0
+    ? Math.round((playerFilled / state.solutionFilled) * 100)
+    : 100;
+  progressLabelEl.textContent = `${playerFilled}/${state.solutionFilled} celdas (${pct}%)`;
   updateCluesStatus();
-}
-
-function getCompletedCluesLeft(line: number[], clues: number[]): boolean[] {
-  const completed = new Array(clues.length).fill(false);
-  let cellIdx = 0;
-  const N = line.length;
-
-  for (let k = 0; k < clues.length; k++) {
-    // Skip crosses
-    while (cellIdx < N && line[cellIdx] === 2) {
-      cellIdx++;
-    }
-    if (cellIdx >= N) break;
-
-    if (line[cellIdx] === 1) {
-      let end = cellIdx;
-      while (end < N && line[end] === 1) {
-        end++;
-      }
-      const len = end - cellIdx;
-      const lockedLeft = (cellIdx === 0 || line[cellIdx - 1] === 2);
-      if (lockedLeft && len === clues[k]) {
-        completed[k] = true;
-        cellIdx = end;
-      } else {
-        break;
-      }
-    } else {
-      break;
-    }
-  }
-  return completed;
-}
-
-function getLineCompletedClues(line: number[], clues: number[]): boolean[] {
-  if (clues.length === 1 && clues[0] === 0) {
-    return [ !line.includes(1) ];
-  }
-
-  const completedLeft = getCompletedCluesLeft(line, clues);
-
-  const reversedLine = line.slice().reverse();
-  const reversedClues = clues.slice().reverse();
-  const completedRightReversed = getCompletedCluesLeft(reversedLine, reversedClues);
-  const completedRight = completedRightReversed.reverse();
-
-  const completed = new Array(clues.length);
-  for (let i = 0; i < clues.length; i++) {
-    completed[i] = completedLeft[i] || completedRight[i];
-  }
-  return completed;
 }
 
 function updateCluesStatus(): void {
   if (!state) return;
   const { rows, cols, rowClues, colClues, grid } = state;
 
-  // Update row clues
   for (let r = 0; r < rows; r++) {
     const rowLine = grid.slice(r * cols, r * cols + cols);
     const completed = getLineCompletedClues(rowLine, rowClues[r]);
-    const cell = rowCluesEl.children[r] as HTMLElement;
+    const cell = rowCluesEl.children[r] as HTMLElement | undefined;
     if (cell) {
       for (let k = 0; k < completed.length; k++) {
-        const span = cell.children[k] as HTMLElement;
-        if (span) {
-          span.classList.toggle('completed', completed[k]);
-        }
+        const span = cell.children[k] as HTMLElement | undefined;
+        if (span) span.classList.toggle('completed', completed[k]);
       }
     }
   }
 
-  // Update column clues
   for (let c = 0; c < cols; c++) {
-    const colLine = Array.from({ length: rows }, (_, r) => grid[r * cols + c]);
+    const colLine: number[] = new Array(rows);
+    for (let r = 0; r < rows; r++) colLine[r] = grid[r * cols + c];
     const completed = getLineCompletedClues(colLine, colClues[c]);
-    const cell = colCluesEl.children[c] as HTMLElement;
+    const cell = colCluesEl.children[c] as HTMLElement | undefined;
     if (cell) {
       for (let k = 0; k < completed.length; k++) {
-        const span = cell.children[k] as HTMLElement;
-        if (span) {
-          span.classList.toggle('completed', completed[k]);
-        }
+        const span = cell.children[k] as HTMLElement | undefined;
+        if (span) span.classList.toggle('completed', completed[k]);
       }
     }
   }
@@ -619,41 +558,256 @@ function updateTicket(): void {
 }
 
 // ─────────────────────────────────────────────
-// Win
+// Autofill, victory & errors
 // ─────────────────────────────────────────────
+
+function applyAutofillCrosses(): void {
+  if (!state) return;
+  const { rows, cols, rowClues, colClues, grid } = state;
+  let changed = false;
+
+  for (let r = 0; r < rows; r++) {
+    const rowLine = grid.slice(r * cols, r * cols + cols);
+    if (shouldAutofillLine(rowLine, rowClues[r])) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        if (grid[idx] === 0) {
+          grid[idx] = 2;
+          renderCell(idx);
+          changed = true;
+        }
+      }
+    }
+  }
+
+  for (let c = 0; c < cols; c++) {
+    const colLine: number[] = new Array(rows);
+    for (let r = 0; r < rows; r++) colLine[r] = grid[r * cols + c];
+    if (shouldAutofillLine(colLine, colClues[c])) {
+      for (let r = 0; r < rows; r++) {
+        const idx = r * cols + c;
+        if (grid[idx] === 0) {
+          grid[idx] = 2;
+          renderCell(idx);
+          changed = true;
+        }
+      }
+    }
+  }
+
+  if (changed) {
+    updateProgress();
+  }
+}
+
+function setControlsLocked(locked: boolean): void {
+  toolFillBtn.disabled = locked;
+  toolCrossBtn.disabled = locked;
+  restartBtn.disabled = locked;
+}
 
 function handleWin(): void {
   if (!state) return;
   state.solved = true;
   stopTimer();
-  const elapsed = Math.floor((Date.now() - state.startTime) / 1000) + state.elapsedBeforeLoad;
+  updateTimerDisplay();
+  const elapsed = getElapsedSeconds();
   winStatsEl.textContent = `Tamaño ${SIZES[state.sizeKey].label} · semilla #${state.seedLabel} · tiempo ${formatTime(elapsed)}`;
   winOverlay.classList.add('show');
+  setControlsLocked(true);
+  updateHistoryButtons();
   updateCheckpointButtons();
 }
 
-function showErrorModal(errors: number): void {
-  errorModalDescEl.textContent = `El tablero está completo pero contiene ${errors} ${errors === 1 ? 'celda incorrecta' : 'celdas incorrectas'}. Revisa tu solución.`;
+function showErrorModal(mismatchedLines: number): void {
+  const noun = mismatchedLines === 1
+    ? '1 fila o columna no coincide'
+    : `${mismatchedLines} filas o columnas no coinciden`;
+  errorModalDescEl.textContent = `El tablero tiene todas las celdas rellenas, pero ${noun} con sus pistas. Revisa tu solución.`;
   errorModalOverlay.classList.add('show');
 }
 
-function checkGameStatus(): void {
+function checkGameStatus(wasFillAction: boolean): void {
   if (!state || state.solved) return;
-  const targetBlocks = state.solution.filter((v) => v === 1).length;
-  const currentBlocks = state.grid.filter((v) => v === 1).length;
-  
-  if (currentBlocks === targetBlocks) {
-    if (checkVictory(state.grid, state.solution)) {
-      handleWin();
-    } else {
-      let errors = 0;
-      for (let i = 0; i < state.solution.length; i++) {
-        if (state.grid[i] === 1 && state.solution[i] !== 1) {
-          errors++;
-        }
-      }
-      showErrorModal(errors);
+  let currentBlocks = 0;
+  for (let i = 0; i < state.grid.length; i++) {
+    if (state.grid[i] === 1) currentBlocks++;
+  }
+
+  if (checkVictory(state.grid, state.rowClues, state.colClues, state.rows, state.cols)) {
+    handleWin();
+    return;
+  }
+
+  if (wasFillAction && currentBlocks === state.solutionFilled) {
+    const mismatched = countMismatchedLines(
+      state.grid,
+      state.rowClues,
+      state.colClues,
+      state.rows,
+      state.cols
+    );
+    showErrorModal(mismatched);
+  }
+}
+
+// ─────────────────────────────────────────────
+// Pointer drag interaction (delegated, axis-locked, interpolated)
+// ─────────────────────────────────────────────
+
+function getCellIndexFromEventTarget(el: Element | null): number | null {
+  if (!el) return null;
+  const cell = el.closest('.ng-cell') as HTMLElement | null;
+  if (!cell || !boardEl.contains(cell)) return null;
+  const raw = cell.dataset.index;
+  if (raw === undefined) return null;
+  const idx = parseInt(raw, 10);
+  return Number.isNaN(idx) ? null : idx;
+}
+
+function applyToCell(i: number): void {
+  if (!state || dragAction === null || dragStartCellState === null) return;
+  if (state.grid[i] !== dragStartCellState) return;
+
+  const newVal = dragAction === 'clear' ? 0 : dragAction === 'fill' ? 1 : 2;
+  if (state.grid[i] === newVal) return;
+
+  if (newVal === 1) {
+    let currentBlocks = 0;
+    for (let k = 0; k < state.grid.length; k++) {
+      if (state.grid[k] === 1) currentBlocks++;
     }
+    if (currentBlocks >= state.solutionFilled) {
+      showToast(`Límite de bloques alcanzado (${state.solutionFilled}/${state.solutionFilled})`);
+      return;
+    }
+  }
+
+  state.grid[i] = newVal;
+  dragChangedAnyCell = true;
+  renderCell(i);
+}
+
+function startPointerDrag(e: PointerEvent): void {
+  if (!state || state.solved || isAnyOverlayOpen()) return;
+  if (e.button !== 0 && e.button !== 2) return;
+  const idx = getCellIndexFromEventTarget(e.target as Element | null);
+  if (idx === null) return;
+
+  e.preventDefault();
+  activePointerId = e.pointerId;
+  if (boardEl.setPointerCapture) {
+    try {
+      boardEl.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore capture errors
+    }
+  }
+
+  const r = Math.floor(idx / state.cols);
+  const c = idx % state.cols;
+  kbFocusIndex = idx;
+  updateKbFocusVisual();
+
+  dragStartRow = r;
+  dragStartCol = c;
+  lastDragRow = r;
+  lastDragCol = c;
+  dragAxis = null;
+  dragStartCellState = state.grid[idx];
+  dragChangedAnyCell = false;
+
+  const effectiveTool: 'fill' | 'cross' = e.button === 2 ? 'cross' : state.tool;
+  const toolVal = effectiveTool === 'fill' ? 1 : 2;
+  dragAction = dragStartCellState === toolVal ? 'clear' : effectiveTool;
+
+  applyToCell(idx);
+  if (dragChangedAnyCell) updateProgress();
+}
+
+function movePointerDrag(e: PointerEvent): void {
+  if (activePointerId === null || e.pointerId !== activePointerId) return;
+  if (!state || state.solved || dragStartRow === null || dragStartCol === null) return;
+
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  const idx = getCellIndexFromEventTarget(under);
+  if (idx === null) return;
+
+  const r = Math.floor(idx / state.cols);
+  const c = idx % state.cols;
+
+  if (dragAxis === null) {
+    if (r === dragStartRow && c !== dragStartCol) {
+      dragAxis = 'row';
+    } else if (c === dragStartCol && r !== dragStartRow) {
+      dragAxis = 'col';
+    } else if (r !== dragStartRow && c !== dragStartCol) {
+      const dr = Math.abs(r - dragStartRow);
+      const dc = Math.abs(c - dragStartCol);
+      dragAxis = dc >= dr ? 'row' : 'col';
+    } else {
+      return;
+    }
+  }
+
+  const targetRow = dragAxis === 'row' ? dragStartRow : r;
+  const targetCol = dragAxis === 'col' ? dragStartCol : c;
+  const prevRow = lastDragRow ?? dragStartRow;
+  const prevCol = lastDragCol ?? dragStartCol;
+
+  const prevChanged = dragChangedAnyCell;
+  if (dragAxis === 'row') {
+    const step = targetCol >= prevCol ? 1 : -1;
+    for (let col = prevCol + step; step > 0 ? col <= targetCol : col >= targetCol; col += step) {
+      applyToCell(targetRow * state.cols + col);
+    }
+  } else {
+    const step = targetRow >= prevRow ? 1 : -1;
+    for (let row = prevRow + step; step > 0 ? row <= targetRow : row >= targetRow; row += step) {
+      applyToCell(row * state.cols + targetCol);
+    }
+  }
+
+  lastDragRow = targetRow;
+  lastDragCol = targetCol;
+  kbFocusIndex = targetRow * state.cols + targetCol;
+  updateKbFocusVisual();
+
+  if (dragChangedAnyCell !== prevChanged || dragChangedAnyCell) {
+    updateProgress();
+  }
+}
+
+function endPointerDrag(e: PointerEvent): void {
+  if (activePointerId === null || e.pointerId !== activePointerId) return;
+  const pointerId = activePointerId;
+  activePointerId = null;
+
+  if (boardEl.hasPointerCapture && boardEl.hasPointerCapture(pointerId)) {
+    try {
+      boardEl.releasePointerCapture(pointerId);
+    } catch {
+      // Ignore release errors
+    }
+  }
+
+  const action = dragAction;
+  const didChange = dragChangedAnyCell;
+  dragAction = null;
+  dragStartCellState = null;
+  dragStartRow = null;
+  dragStartCol = null;
+  lastDragRow = null;
+  lastDragCol = null;
+  dragAxis = null;
+  dragChangedAnyCell = false;
+
+  if (didChange && action !== null) {
+    if (action === 'fill') {
+      applyAutofillCrosses();
+    }
+    pushHistoryState();
+    checkGameStatus(action === 'fill');
   }
 }
 
@@ -666,65 +820,74 @@ function setTool(tool: 'fill' | 'cross'): void {
   state.tool = tool;
   toolFillBtn.classList.toggle('active', tool === 'fill');
   toolCrossBtn.classList.toggle('active', tool === 'cross');
+  toolFillBtn.setAttribute('aria-pressed', String(tool === 'fill'));
+  toolCrossBtn.setAttribute('aria-pressed', String(tool === 'cross'));
 }
 
 // ─────────────────────────────────────────────
-// New game
+// New game & menu navigation
 // ─────────────────────────────────────────────
 
 function newGame(sizeKey: SizeKey, seedNum: number, seedLabel: string | null): void {
   stopTimer();
   const puzzle = buildPuzzle(seedNum, sizeKey);
+  const emptyGrid = new Array<number>(puzzle.rows * puzzle.cols).fill(0);
   state = {
     seedNum,
-    seedLabel: seedLabel || String(seedNum),
+    seedLabel: seedLabel ? seedLabel.replace(/^#/, '') : String(seedNum),
     sizeKey,
     rows: puzzle.rows,
     cols: puzzle.cols,
     solution: puzzle.solution,
-    grid: new Array(puzzle.rows * puzzle.cols).fill(0),
+    solutionFilled: puzzle.solution.filter((v) => v === 1).length,
+    grid: emptyGrid,
     rowClues: puzzle.rowClues,
     colClues: puzzle.colClues,
     tool: 'fill',
     solved: false,
     startTime: Date.now(),
     elapsedBeforeLoad: 0,
-    history: [new Array(puzzle.rows * puzzle.cols).fill(0)],
-    historyIndex: 0
+    history: [emptyGrid.slice()],
+    historyIndex: 0,
   };
+  kbFocusIndex = 0;
+  closeAllModals();
+  setControlsLocked(false);
   buildBoard();
+  setTool('fill');
   renderAll();
   updateTicket();
   updateHistoryButtons();
-  toolFillBtn.classList.add('active');
-  toolCrossBtn.classList.remove('active');
-  winOverlay.classList.remove('show');
-  startTimer();
   updateCheckpointButtons();
+  startTimer();
 }
 
 function goToMainMenu(): void {
   stopTimer();
   clearCheckpoints();
   state = null;
+  kbFocusIndex = null;
+  closeAllModals();
   gameArea.classList.add('hidden');
   startMenu.classList.remove('hidden');
-  winOverlay.classList.remove('show');
-  errorModalOverlay.classList.remove('show');
   updateCheckpointButtons();
 }
-
-// ─────────────────────────────────────────────
-// Menu size buttons
-// ─────────────────────────────────────────────
 
 function buildMenuSizeDOM(): void {
   menuSizeGrid.innerHTML = '';
   SIZE_ORDER.forEach((key) => {
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'diff-vertical-btn';
     const { label, rows, cols } = SIZES[key];
-    b.innerHTML = `${label} <span class="size-hint">${cols}×${rows}</span>`;
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'diff-name';
+    nameSpan.textContent = label;
+    const hintSpan = document.createElement('span');
+    hintSpan.className = 'diff-hint';
+    hintSpan.textContent = `${cols}×${rows}`;
+    b.appendChild(nameSpan);
+    b.appendChild(hintSpan);
     b.dataset.key = key;
     b.addEventListener('click', () => {
       selectedMenuSize = key;
@@ -737,24 +900,113 @@ function buildMenuSizeDOM(): void {
 
 function updateMenuSizeHighlight(): void {
   menuSizeGrid.querySelectorAll<HTMLButtonElement>('.diff-vertical-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.key === selectedMenuSize);
+    const active = btn.dataset.key === selectedMenuSize;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
   });
 }
 
 // ─────────────────────────────────────────────
-// Keyboard
+// Keyboard handling
 // ─────────────────────────────────────────────
 
+function applyKeyboardToggle(): void {
+  if (!state || state.solved || kbFocusIndex === null) return;
+  const idx = kbFocusIndex;
+  const prev = state.grid[idx];
+  const toolVal = state.tool === 'fill' ? 1 : 2;
+  const action: DragAction = prev === toolVal ? 'clear' : state.tool;
+  const newVal = action === 'clear' ? 0 : toolVal;
+
+  if (newVal === 1) {
+    let currentBlocks = 0;
+    for (let k = 0; k < state.grid.length; k++) {
+      if (state.grid[k] === 1) currentBlocks++;
+    }
+    if (currentBlocks >= state.solutionFilled) {
+      showToast(`Límite de bloques alcanzado (${state.solutionFilled}/${state.solutionFilled})`);
+      return;
+    }
+  }
+
+  state.grid[idx] = newVal;
+  renderCell(idx);
+  updateProgress();
+  if (action === 'fill') {
+    applyAutofillCrosses();
+  }
+  pushHistoryState();
+  checkGameStatus(action === 'fill');
+}
+
 function handleKeyDown(e: KeyboardEvent): void {
-  if (!state || state.solved) return;
-  if (e.key === 'z' || e.key === 'Z') {
-    if (e.ctrlKey || e.metaKey) { e.preventDefault(); undoMove(); }
-  } else if (e.key === 'y' || e.key === 'Y') {
-    if (e.ctrlKey || e.metaKey) { e.preventDefault(); redoMove(); }
-  } else if (e.key === 'f' || e.key === 'F' || e.key === '1') {
+  if (e.key === 'Escape') {
+    if (confirmOverlay.classList.contains('show')) {
+      e.preventDefault();
+      hideConfirmModal();
+    } else if (errorModalOverlay.classList.contains('show')) {
+      e.preventDefault();
+      errorModalOverlay.classList.remove('show');
+    } else if (createCpOverlay.classList.contains('show')) {
+      e.preventDefault();
+      createCpOverlay.classList.remove('show');
+    } else if (loadCpOverlay.classList.contains('show')) {
+      e.preventDefault();
+      loadCpOverlay.classList.remove('show');
+    } else if (helpModal.classList.contains('show')) {
+      e.preventDefault();
+      closeHelpModal();
+    }
+    return;
+  }
+
+  if (isAnyOverlayOpen()) return;
+  const target = e.target as HTMLElement | null;
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+    return;
+  }
+  if (!state || state.solved || gameArea.classList.contains('hidden')) return;
+
+  const lower = e.key.toLowerCase();
+  if (e.ctrlKey || e.metaKey) {
+    if (lower === 'z' && !e.shiftKey) {
+      e.preventDefault();
+      undoMove();
+    } else if ((lower === 'z' && e.shiftKey) || lower === 'y') {
+      e.preventDefault();
+      redoMove();
+    }
+    return;
+  }
+  if (e.altKey) return;
+
+  if (lower === 'f' || e.key === '1') {
     setTool('fill');
-  } else if (e.key === 'x' || e.key === 'X' || e.key === '2') {
+    return;
+  }
+  if (lower === 'x' || e.key === '2') {
     setTool('cross');
+    return;
+  }
+
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    const cur = kbFocusIndex ?? 0;
+    let r = Math.floor(cur / state.cols);
+    let c = cur % state.cols;
+    if (e.key === 'ArrowUp') r = (r - 1 + state.rows) % state.rows;
+    else if (e.key === 'ArrowDown') r = (r + 1) % state.rows;
+    else if (e.key === 'ArrowLeft') c = (c - 1 + state.cols) % state.cols;
+    else if (e.key === 'ArrowRight') c = (c + 1) % state.cols;
+    kbFocusIndex = r * state.cols + c;
+    updateKbFocusVisual();
+    return;
+  }
+
+  if (e.key === ' ' || e.key === 'Enter') {
+    if (target && target.closest('button, a')) return;
+    e.preventDefault();
+    applyKeyboardToggle();
   }
 }
 
@@ -767,18 +1019,36 @@ function initNonogram(): void {
   buildMenuSizeDOM();
 
   document.addEventListener('keydown', handleKeyDown);
-  document.addEventListener('mouseup', endDrag);
-  document.addEventListener('touchend', endDrag);
 
-  // Tool buttons
+  boardEl.addEventListener('pointerdown', startPointerDrag);
+  boardEl.addEventListener('pointermove', movePointerDrag);
+  boardEl.addEventListener('pointerup', endPointerDrag);
+  boardEl.addEventListener('pointercancel', endPointerDrag);
+  boardEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  bindModalDismiss(helpModal, closeHelpModal);
+  bindModalDismiss(createCpOverlay, () => createCpOverlay.classList.remove('show'));
+  bindModalDismiss(loadCpOverlay, () => loadCpOverlay.classList.remove('show'));
+  bindModalDismiss(confirmOverlay, hideConfirmModal);
+  bindModalDismiss(errorModalOverlay, () => errorModalOverlay.classList.remove('show'));
+
+  confirmOkBtn.addEventListener('click', () => {
+    const cb = confirmCallback;
+    hideConfirmModal();
+    if (cb) cb();
+  });
+  confirmCancelBtn.addEventListener('click', hideConfirmModal);
+
+  menuHelpBtn.addEventListener('click', openHelpModal);
+  helpBtn.addEventListener('click', openHelpModal);
+  helpCloseBtn.addEventListener('click', closeHelpModal);
+
   toolFillBtn.addEventListener('click', () => setTool('fill'));
   toolCrossBtn.addEventListener('click', () => setTool('cross'));
 
-  // Undo / Redo
   undoBtn.addEventListener('click', undoMove);
   redoBtn.addEventListener('click', redoMove);
 
-  // Restart
   restartBtn.addEventListener('click', () => {
     if (!state || state.solved) return;
     showConfirmModal(
@@ -786,22 +1056,27 @@ function initNonogram(): void {
       '¿Estás seguro? Se perderá todo tu progreso en esta partida.',
       () => {
         if (!state) return;
-        state.grid = new Array(state.rows * state.cols).fill(0);
+        const empty = new Array<number>(state.rows * state.cols).fill(0);
+        state.grid = empty;
         state.startTime = Date.now();
         state.elapsedBeforeLoad = 0;
-        state.history = [state.grid.slice()];
+        state.history = [empty.slice()];
         state.historyIndex = 0;
+        setTool('fill');
         renderAll();
         updateHistoryButtons();
+        updateTimerDisplay();
         showToast('Nonograma restablecido.');
       }
     );
   });
 
-  // Exit to menu
   exitBtn.addEventListener('click', () => {
     if (!state) return;
-    if (state.solved) { goToMainMenu(); return; }
+    if (state.solved) {
+      goToMainMenu();
+      return;
+    }
     showConfirmModal(
       'Salir al menú',
       '¿Estás seguro? Se perderá el progreso de la partida actual.',
@@ -809,8 +1084,7 @@ function initNonogram(): void {
     );
   });
 
-  // Start game
-  startGameBtn.addEventListener('click', () => {
+  const startFromMenu = () => {
     const raw = menuSeedInput.value.trim();
     const seedNum = raw ? parseSeed(raw) : randomSeed();
     clearCheckpoints();
@@ -818,66 +1092,104 @@ function initNonogram(): void {
     gameArea.classList.remove('hidden');
     newGame(selectedMenuSize, seedNum, raw || null);
     menuSeedInput.value = '';
+  };
+
+  startGameBtn.addEventListener('click', startFromMenu);
+  menuSeedInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      startFromMenu();
+    }
   });
 
-  // Checkpoint: create
   createCpBtn.addEventListener('click', () => {
     if (!state || state.solved) return;
     const list = getCheckpoints();
-    if (list.length >= 3) { showToast('Límite de 3 checkpoints alcanzado.'); return; }
+    if (list.length >= 3) {
+      showToast('Límite de 3 checkpoints alcanzado.');
+      return;
+    }
     cpNameInput.value = `Checkpoint ${list.length + 1}`;
     createCpOverlay.classList.add('show');
+    cpNameInput.focus();
   });
 
-  cancelCpBtn.addEventListener('click', () => { createCpOverlay.classList.remove('show'); });
+  cancelCpBtn.addEventListener('click', () => {
+    createCpOverlay.classList.remove('show');
+  });
 
-  saveCpBtn.addEventListener('click', () => {
-    if (!state) return;
+  const saveCheckpoint = () => {
+    if (!state || state.solved) return;
     const name = cpNameInput.value.trim();
-    if (!name) { showToast('Escribe un nombre para el checkpoint.'); return; }
+    if (!name) {
+      showToast('Escribe un nombre para el checkpoint.');
+      return;
+    }
     const list = getCheckpoints();
-    if (list.length >= 3) return;
+    if (list.length >= 3) {
+      showToast('Límite de 3 checkpoints alcanzado.');
+      return;
+    }
 
-    const elapsed = Math.floor((Date.now() - state.startTime) / 1000) + state.elapsedBeforeLoad;
-    const solutionFilled = state.solution.filter((v) => v === 1).length;
-    const playerFilled = state.grid.filter((v) => v === 1).length;
-
+    const elapsed = getElapsedSeconds();
+    let playerFilled = 0;
+    for (let i = 0; i < state.grid.length; i++) {
+      if (state.grid[i] === 1) playerFilled++;
+    }
+    const now = new Date();
     const cp: Checkpoint = {
-      id: String(Date.now()),
+      id: `${Date.now()}-${Math.floor(Math.random() * 10000)}`,
       name,
-      dateStr: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) +
-               ' ' + new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
+      dateStr:
+        now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) +
+        ' ' +
+        now.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
       sizeKey: state.sizeKey,
       seedNum: state.seedNum,
       seedLabel: state.seedLabel,
       grid: state.grid.slice(),
       solution: state.solution.slice(),
-      rowClues: state.rowClues,
-      colClues: state.colClues,
+      rowClues: state.rowClues.map((r) => r.slice()),
+      colClues: state.colClues.map((c) => c.slice()),
       rows: state.rows,
       cols: state.cols,
       elapsedTime: elapsed,
-      progress: `${playerFilled}/${solutionFilled}`
+      progress: `${playerFilled}/${state.solutionFilled}`,
     };
     list.push(cp);
     saveCheckpoints(list);
     createCpOverlay.classList.remove('show');
     showToast('Checkpoint creado.');
+  };
+
+  saveCpBtn.addEventListener('click', saveCheckpoint);
+  cpNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveCheckpoint();
+    }
   });
 
-  // Checkpoint: load
-  loadCpBtn.addEventListener('click', () => { renderCheckpointList(); loadCpOverlay.classList.add('show'); });
-  closeCpBtn.addEventListener('click', () => { loadCpOverlay.classList.remove('show'); });
+  loadCpBtn.addEventListener('click', () => {
+    renderCheckpointList();
+    loadCpOverlay.classList.add('show');
+  });
+  closeCpBtn.addEventListener('click', () => {
+    loadCpOverlay.classList.remove('show');
+  });
 
-  // Win replay
-  winReplayBtn.addEventListener('click', goToMainMenu);
+  winNewBtn.addEventListener('click', () => {
+    const key = state ? state.sizeKey : selectedMenuSize;
+    const seed = randomSeed();
+    clearCheckpoints();
+    newGame(key, seed, null);
+  });
+  winMenuBtn.addEventListener('click', goToMainMenu);
 
-  // Error modal close
   errorModalCloseBtn.addEventListener('click', () => {
     errorModalOverlay.classList.remove('show');
   });
 
-  // Initial state
   updateCheckpointButtons();
 }
 

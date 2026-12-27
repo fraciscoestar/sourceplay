@@ -61,13 +61,24 @@ function initSelector(): void {
   if (!grid) return;
 
   GAMES_REGISTRY.forEach((game) => {
-    const card = document.createElement('div');
-    card.className = 'game-card';
-    card.addEventListener('click', () => {
+    const openGame = () => {
       const currentTheme = document.documentElement.classList.contains('dark-theme') ? 'dark' : 'light';
       const url = new URL(game.url, window.location.href);
       url.searchParams.set('theme', currentTheme);
       window.location.href = url.toString();
+    };
+
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.setAttribute('role', 'link');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', `Jugar a ${game.title}`);
+    card.addEventListener('click', openGame);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openGame();
+      }
     });
 
     card.innerHTML = `

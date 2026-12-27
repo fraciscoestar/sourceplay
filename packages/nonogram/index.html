@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nonograma — SourcePlay</title>
-  <link rel="stylesheet" href="/src/style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F6E64'/%3E%3Crect x='7' y='7' width='8' height='8' fill='%23ECE7D6'/%3E%3Crect x='17' y='7' width='8' height='8' fill='none' stroke='%23ECE7D6' stroke-width='2'/%3E%3Crect x='7' y='17' width='8' height='8' fill='none' stroke='%23ECE7D6' stroke-width='2'/%3E%3Crect x='17' y='17' width='8' height='8' fill='%23ECE7D6'/%3E%3C/svg%3E">
+  <link class="game-stylesheet" rel="stylesheet" href="/src/style.css">
   <script>
     (function() {
       try {
@@ -32,13 +33,12 @@
     initTheme();
   </script>
 </head>
-<body>
+<body class="sp-game-page">
   <div class="app">
 
-    <!-- ======================== MENÚ DE INICIO ======================== -->
+    <!-- START MENU -->
     <div id="startMenu" class="view">
       <header class="game-local-header">
-        <h1>Nonograma</h1>
         <p class="menu-subtitle">Descubre el patrón oculto usando las pistas numéricas</p>
       </header>
 
@@ -46,135 +46,164 @@
         <div class="diff-vertical-grid" id="menuSizeGrid"></div>
 
         <div class="seed-section">
-          <span class="seed-label">Semilla personalizada (opcional):</span>
+          <label class="seed-label" for="menuSeedInput">Semilla personalizada (opcional):</label>
           <input type="text" id="menuSeedInput" placeholder="Escribe una semilla propia…">
         </div>
 
-        <button class="btn primary bold-btn" id="startGameBtn">Empezar Partida</button>
+        <div class="menu-actions">
+          <button type="button" class="btn primary bold-btn" id="startGameBtn">Empezar Partida</button>
+          <button type="button" class="btn ghost" id="menuHelpBtn">¿Cómo se juega?</button>
+        </div>
       </div>
     </div>
 
-    <!-- ======================== PANTALLA DE JUEGO ======================== -->
+    <!-- GAME AREA -->
     <div id="gameArea" class="view hidden">
-      <header class="game-local-header">
-        <h1>Nonograma</h1>
-      </header>
-
       <div class="ticket">
-        <span>Semilla&nbsp;<b id="seedLabel">—</b></span>
-        <span class="size-tag" id="sizeTag">—</span>
+        <span class="ticket-seed">Semilla&nbsp;<b id="seedLabel">—</b></span>
+        <span class="tag" id="sizeTag">—</span>
       </div>
 
-      <!-- Board wrapper: clue-columns top, clue-rows left, grid center -->
-      <div class="nonogram-wrap" id="nonogramWrap">
-        <!-- Corner spacer -->
-        <div class="clue-corner" id="clueCorner"></div>
-        <!-- Column clues (top) -->
-        <div class="col-clues" id="colClues"></div>
-        <!-- Row clues (left) -->
-        <div class="row-clues" id="rowClues"></div>
-        <!-- The actual grid -->
-        <div class="ng-board" id="board"></div>
+      <div class="board-wrap nonogram-outer">
+        <div class="nonogram-wrap" id="nonogramWrap">
+          <div class="clue-corner" id="clueCorner" aria-hidden="true"></div>
+          <div class="col-clues" id="colClues" aria-hidden="true"></div>
+          <div class="row-clues" id="rowClues" aria-hidden="true"></div>
+          <div class="ng-board" id="board" role="grid" aria-label="Tablero de Nonograma"></div>
+        </div>
       </div>
 
-      <!-- Controls -->
       <div class="controls">
-
-        <!-- Tool selector -->
         <div class="row-line tool-row">
-          <button class="btn tool-btn active" id="toolFill" data-tool="fill">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="2" y="2" width="20" height="20" rx="2"/></svg>
+          <button type="button" class="btn tool-btn active" id="toolFill" data-tool="fill" aria-pressed="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
             Rellenar
           </button>
-          <button class="btn tool-btn" id="toolCross" data-tool="cross">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="4" y1="4" x2="20" y2="20"/><line x1="20" y1="4" x2="4" y2="20"/></svg>
+          <button type="button" class="btn tool-btn" id="toolCross" data-tool="cross" aria-pressed="false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
             Cruz
           </button>
         </div>
 
-        <!-- Undo / Redo / Checkpoint buttons in one icon row -->
-        <div class="row-line">
-          <button class="btn icon-btn tooltip" id="undoBtn" disabled data-tooltip="Deshacer (Ctrl+Z)">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        <div class="row-line icon-row">
+          <button type="button" class="btn icon-btn tooltip tooltip-left" id="undoBtn" disabled data-tooltip="Deshacer" aria-label="Deshacer" title="Deshacer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
           </button>
-          <button class="btn icon-btn tooltip" id="redoBtn" disabled data-tooltip="Rehacer (Ctrl+Y)">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+          <button type="button" class="btn icon-btn tooltip" id="redoBtn" disabled data-tooltip="Rehacer" aria-label="Rehacer" title="Rehacer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
           </button>
-          <button class="btn icon-btn tooltip" id="createCheckpointBtn" data-tooltip="Crear Checkpoint">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><line x1="12" x2="12" y1="7" y2="13"/><line x1="9" x2="15" y1="10" y2="10"/></svg>
+          <button type="button" class="btn icon-btn tooltip" id="createCheckpointBtn" data-tooltip="Guardar punto" aria-label="Guardar checkpoint" title="Guardar checkpoint">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><line x1="12" x2="12" y1="7" y2="13"/><line x1="9" x2="15" y1="10" y2="10"/></svg>
           </button>
-          <button class="btn icon-btn tooltip" id="gameLoadCheckpointBtn" data-tooltip="Cargar Checkpoint">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/></svg>
+          <button type="button" class="btn icon-btn tooltip" id="gameLoadCheckpointBtn" data-tooltip="Cargar punto" aria-label="Cargar checkpoint" title="Cargar checkpoint">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+          <button type="button" class="btn ghost icon-btn help-icon-btn tooltip tooltip-right" id="helpBtn" data-tooltip="Ayuda" aria-label="Cómo jugar" title="Cómo jugar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           </button>
         </div>
 
-        <!-- Exit / Restart -->
         <div class="row-line">
-          <button class="btn primary" id="restartGameBtn">Reiniciar</button>
-          <button class="btn ghost" id="exitToMenuBtn">Salir al menú</button>
+          <button type="button" class="btn primary" id="restartGameBtn">Reiniciar</button>
+          <button type="button" class="btn ghost" id="exitToMenuBtn">Salir al menú</button>
         </div>
 
-        <!-- Status -->
         <div class="status-row">
-          <span id="progressLabel">0%</span>
+          <span id="progressLabel">0/0 celdas (0%)</span>
           <span id="timer">00:00</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ======================== TOAST ======================== -->
-  <div class="toast" id="toast"></div>
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- ======================== MODAL: CREAR CHECKPOINT ======================== -->
-  <div class="overlay" id="createCheckpointOverlay">
-    <div class="modal">
-      <h2>Guardar Partida</h2>
-      <p>Escribe un nombre para este checkpoint (Máximo 3 guardados):</p>
-      <input type="text" id="checkpointNameInput" placeholder="Mi partida guardada..." maxlength="20">
-      <div class="row-line" style="margin-top: 18px;">
-        <button class="btn" id="cancelCreateCheckpointBtn">Cancelar</button>
-        <button class="btn primary" id="saveCheckpointBtn">Guardar</button>
+  <!-- HELP MODAL -->
+  <div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal help-modal">
+      <h2 id="helpModalTitle">Cómo jugar</h2>
+      <section class="help-section">
+        <h3>Reglas</h3>
+        <p>Rellena celdas según los números de cada fila y columna. Cada número indica un grupo consecutivo de celdas rellenas separado por al menos una celda vacía. Una pista <b>0</b> significa fila o columna completamente vacía.</p>
+      </section>
+      <section class="help-section">
+        <h3>Ratón y táctil</h3>
+        <p><b>Arrastrar:</b> marca varias celdas seguidas en línea recta (fila o columna).</p>
+        <p><b>Clic derecho:</b> coloca o quita cruces rápidamente sin cambiar de herramienta.</p>
+      </section>
+      <section class="help-section">
+        <h3>Teclado</h3>
+        <p><b>F / 1:</b> modo Rellenar. <b>X / 2:</b> modo Cruz.</p>
+        <p><b>Flechas:</b> mueve el foco por el tablero. <b>Espacio / Enter:</b> marca la casilla.</p>
+        <p><b>Ctrl+Z / Ctrl+Y (o Ctrl+Shift+Z):</b> deshacer y rehacer.</p>
+      </section>
+      <section class="help-section">
+        <h3>Autocruces</h3>
+        <p>Al completar los grupos exactos de una fila o columna con la herramienta Rellenar, las celdas vacías restantes se marcan con cruces automáticamente (puedes borrarlas cuando quieras).</p>
+      </section>
+      <div class="modal-actions-row">
+        <button type="button" class="btn primary" id="helpCloseBtn">Entendido</button>
       </div>
     </div>
   </div>
 
-  <!-- ======================== MODAL: CARGAR CHECKPOINT ======================== -->
-  <div class="overlay" id="loadCheckpointOverlay">
-    <div class="modal" style="max-width: 400px; width: 90%;">
-      <h2>Cargar Partida</h2>
-      <div id="checkpointList"></div>
-      <button class="btn" id="closeLoadCheckpointBtn" style="width: 100%; margin-top: 10px;">Cerrar</button>
+  <!-- CHECKPOINT: CREATE -->
+  <div class="overlay" id="createCheckpointOverlay" role="dialog" aria-modal="true" aria-labelledby="createCpTitle">
+    <div class="modal">
+      <h2 id="createCpTitle">Guardar Checkpoint</h2>
+      <label class="modal-label" for="checkpointNameInput">Nombre del checkpoint (máximo 3 guardados):</label>
+      <input type="text" id="checkpointNameInput" placeholder="Mi partida guardada…" maxlength="20">
+      <div class="modal-actions-row">
+        <button type="button" class="btn ghost" id="cancelCreateCheckpointBtn">Cancelar</button>
+        <button type="button" class="btn primary" id="saveCheckpointBtn">Guardar</button>
+      </div>
     </div>
   </div>
 
-  <!-- ======================== MODAL: CONFIRMACIÓN ======================== -->
-  <div class="overlay" id="confirmOverlay">
+  <!-- CHECKPOINT: LOAD -->
+  <div class="overlay" id="loadCheckpointOverlay" role="dialog" aria-modal="true" aria-labelledby="loadCpTitle">
+    <div class="modal">
+      <h2 id="loadCpTitle">Cargar Checkpoint</h2>
+      <div id="checkpointList" class="checkpoint-list"></div>
+      <div class="modal-actions-row">
+        <button type="button" class="btn ghost" id="closeLoadCheckpointBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal">
       <h2 id="confirmTitle">¿Confirmar acción?</h2>
       <p id="confirmDesc">Se perderá el progreso de la partida actual.</p>
-      <div class="row-line" style="margin-top: 18px;">
-        <button class="btn" id="confirmCancelBtn">Cancelar</button>
-        <button class="btn primary" id="confirmOkBtn">Confirmar</button>
+      <div class="modal-actions-row">
+        <button type="button" class="btn ghost" id="confirmCancelBtn">Cancelar</button>
+        <button type="button" class="btn primary" id="confirmOkBtn">Confirmar</button>
       </div>
     </div>
   </div>
 
-  <!-- ======================== MODAL: VICTORIA ======================== -->
-  <div class="overlay" id="winOverlay">
+  <!-- WIN MODAL -->
+  <div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
     <div class="modal">
-      <h2>¡Resuelto! 🎉</h2>
+      <h2 id="winModalTitle">¡Resuelto!</h2>
       <p id="winStats"></p>
-      <button class="btn primary" id="winReplayBtn">Jugar otra partida</button>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="winNewBtn">Nueva Partida</button>
+        <button type="button" class="btn ghost" id="winMenuBtn">Menú Principal</button>
+      </div>
     </div>
   </div>
 
-  <!-- ======================== MODAL: ERRORES ======================== -->
-  <div class="overlay" id="errorModalOverlay">
+  <!-- ERROR MODAL -->
+  <div class="overlay" id="errorModalOverlay" role="dialog" aria-modal="true" aria-labelledby="errorModalTitle">
     <div class="modal">
       <h2 id="errorModalTitle">Solución Incorrecta</h2>
-      <p id="errorModalDesc">El tablero contiene X celdas incorrectas.</p>
-      <button class="btn primary" id="errorModalCloseBtn" style="width: 100%; margin-top: 15px; justify-content: center;">Aceptar</button>
+      <p id="errorModalDesc"></p>
+      <div class="modal-actions-row">
+        <button type="button" class="btn primary" id="errorModalCloseBtn">Aceptar</button>
+      </div>
     </div>
   </div>
 

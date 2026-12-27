@@ -955,14 +955,6 @@ setupModalBackdropClose(surrenderModal, () => {
 
 // Initialize
 createHeader({ showBackButton: true, title: 'Palabra del Día' });
-const themeToggleBtn = document.querySelector('.sp-theme-toggle') as HTMLButtonElement | null;
-if (themeToggleBtn) {
-  themeToggleBtn.addEventListener('click', (e) => {
-    if (e.detail > 0) {
-      themeToggleBtn.blur();
-    }
-  });
-}
 renderHelpExamples();
 setupInputHandlers();
 window.setTimeout(() => {
