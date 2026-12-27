@@ -1,263 +1,46 @@
 @import "@sourceplay/shared/style.css";
 
-/* ──────────────────────────────────────────────
-   Layout: no scrollbars on the game view
-   ────────────────────────────────────────────── */
-html, body {
-  height: 100%;
-  overflow: hidden;
+body.sp-game-page .app {
+  max-width: min(680px, 100vw);
 }
 
-body {
-  background:
-    repeating-linear-gradient(0deg, rgba(33,31,26,0.035) 0px, rgba(33,31,26,0.035) 1px, transparent 1px, transparent 28px),
-    repeating-linear-gradient(90deg, rgba(33,31,26,0.035) 0px, rgba(33,31,26,0.035) 1px, transparent 1px, transparent 28px),
-    var(--paper);
-  color: var(--ink);
-  transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-.app {
-  display: flex;
-  flex-direction: column;
-  height: calc(100dvh - 72px); /* Subtract header height */
-  overflow: hidden;
-}
-
-/* ──────────────────────────────────────────────
-   Views (start menu / game area)
-   ────────────────────────────────────────────── */
-.view {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  overflow: hidden;
-}
-.view.hidden { display: none; }
-
-/* ──────────────────────────────────────────────
-   START MENU
-   ────────────────────────────────────────────── */
-.game-local-header {
-  text-align: center;
-  padding: 24px 16px 8px;
-  flex-shrink: 0;
-}
-.game-local-header h1 {
-  font-family: 'Fraunces', serif;
-  font-weight: 900;
-  font-size: clamp(28px, 7vw, 48px);
-  margin: 0 0 4px;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  transition: color 0.25s ease;
-}
-.menu-subtitle {
-  font-size: 12.5px;
-  color: var(--ink-soft);
-  margin: 0;
-  transition: color 0.25s ease;
-}
-
-.menu-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  padding: 20px 16px 30px;
-  overflow-y: auto;
-  flex: 1;
-}
-
-/* Difficulty / size vertical grid */
-.diff-vertical-grid {
-  display: flex;
-  flex-direction: column;
+#gameArea {
   gap: 8px;
-  width: 100%;
-  max-width: 340px;
-}
-.diff-vertical-btn {
-  font-family: 'Space Mono', monospace;
-  font-weight: 700;
-  font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 12px 18px;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  cursor: pointer;
-  transition: background-color 0.12s, color 0.12s, border-color 0.12s, transform 0.05s;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.diff-vertical-btn:hover {
-  background: var(--paper-deep);
-}
-.diff-vertical-btn.active {
-  background: var(--ink);
-  color: var(--paper);
-}
-.diff-vertical-btn:active { transform: translateY(1px); }
-.size-hint {
-  font-size: 11px;
-  opacity: 0.7;
-  font-weight: 400;
 }
 
-/* Seed section */
-.seed-section {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  max-width: 340px;
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
 }
-.seed-label {
-  font-size: 11px;
-  color: var(--ink-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.seed-section input {
-  font-family: 'Space Mono', monospace;
-  font-size: 13px;
-  padding: 9px 12px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper-deep);
-  color: var(--ink);
-  outline: none;
-  transition: border-color 0.15s, background-color 0.25s;
-  width: 100%;
-}
-.seed-section input:focus { border-color: var(--teal); }
 
-/* ──────────────────────────────────────────────
-   Buttons (shared)
-   ────────────────────────────────────────────── */
-.btn {
-  font-family: 'Space Mono', monospace;
-  font-weight: 700;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 9px 16px;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  cursor: pointer;
-  transition: background-color 0.12s, color 0.12s, border-color 0.12s, transform 0.05s;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.btn:hover { background: var(--paper-deep); }
-.btn:active { transform: translateY(1px); }
-.btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-  transform: none;
-}
-.btn.primary {
-  background: var(--ink);
-  color: var(--paper);
-}
-.btn.primary:hover { background: var(--ink-soft); }
-.btn.ghost {
-  border-color: var(--line);
-  color: var(--ink-soft);
-}
-.btn.ghost:hover { border-color: var(--ink); color: var(--ink); }
-.btn.bold-btn {
-  width: 100%;
-  max-width: 340px;
+.tool-row,
+.icon-row {
   justify-content: center;
-  font-size: 14px;
-  padding: 13px;
 }
 
-/* Icon buttons */
-.icon-btn {
-  padding: 9px;
-  flex-shrink: 0;
-}
-.icon-btn svg {
-  width: 18px;
-  height: 18px;
-  display: block;
-}
-
-/* Tool buttons */
-.tool-btn {
-  flex: 1;
-  justify-content: center;
-  font-size: 12px;
-}
 .tool-btn.active {
   background: var(--teal-deep);
   border-color: var(--teal-deep);
   color: var(--paper);
 }
 
-/* ──────────────────────────────────────────────
-   Tooltip
-   ────────────────────────────────────────────── */
-.tooltip {
-  position: relative;
-}
-.tooltip::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--ink);
+.tool-btn.active:hover {
+  background: var(--teal);
+  border-color: var(--teal);
   color: var(--paper);
-  font-family: 'Space Mono', monospace;
-  font-size: 10px;
-  white-space: nowrap;
-  padding: 4px 8px;
-  border-radius: 4px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.15s;
-  z-index: 200;
-}
-.tooltip:hover::after { opacity: 1; }
-
-/* ──────────────────────────────────────────────
-   Ticket
-   ────────────────────────────────────────────── */
-.ticket {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  font-size: 11px;
-  color: var(--ink-soft);
-  padding: 4px 0 0;
-  flex-shrink: 0;
-}
-.size-tag {
-  font-family: 'Space Mono', monospace;
-  font-weight: 700;
-  font-size: 10px;
-  text-transform: uppercase;
-  background: var(--ink);
-  color: var(--paper);
-  padding: 2px 8px;
-  border-radius: 100px;
-  letter-spacing: 0.05em;
 }
 
-/* ──────────────────────────────────────────────
-   Nonogram Grid Layout
-   ────────────────────────────────────────────── */
+/* Outer framed board container matching other games' .board-wrap */
+.nonogram-outer {
+  width: fit-content;
+  max-width: 100%;
+  overflow: auto;
+  padding: 8px;
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: auto;
+}
+
 .nonogram-wrap {
   display: grid;
   grid-template-areas:
@@ -265,42 +48,37 @@ body {
     "row-clues board";
   grid-template-columns: auto auto;
   grid-template-rows: auto auto;
-  flex: 1;
-  min-height: 0;
-  padding: 4px 16px;
   gap: 0;
-  overflow: hidden;
   width: fit-content;
   margin: 0 auto;
-  align-self: center;
+  align-items: end;
 }
 
-/* Sizing of cells based on difficulty size class */
+/* Responsive cell sizes fitted cleanly to 375x667 mobile and desktop */
 .nonogram-wrap.size-facil {
-  --cell-size: min(10vw, 7vh);
+  --cell-size: clamp(28px, min(46px, calc((100dvh - 290px) / 7), calc((100vw - 84px) / 7)), 48px);
 }
 .nonogram-wrap.size-medio {
-  --cell-size: min(6.5vw, 4.5vh);
+  --cell-size: clamp(20px, min(32px, calc((100dvh - 290px) / 13), calc((100vw - 64px) / 13)), 34px);
 }
 .nonogram-wrap.size-dificil {
-  --cell-size: min(4.8vw, 3vh);
+  --cell-size: clamp(14px, min(24px, calc((100dvh - 290px) / 19), calc((100vw - 52px) / 19)), 24px);
 }
 .nonogram-wrap.size-experto {
-  --cell-size: min(3.5vw, 2.2vh);
+  --cell-size: clamp(11px, min(20px, calc((100dvh - 290px) / 25), calc((100vw - 44px) / 25)), 20px);
 }
 
 .clue-corner {
   grid-area: corner;
-  background: transparent;
 }
 
-/* Column clues (above each column) */
 .col-clues {
   grid-area: col-clues;
   display: grid;
   align-items: end;
   justify-self: start;
 }
+
 .col-clue-cell {
   width: var(--cell-size);
   display: flex;
@@ -308,10 +86,9 @@ body {
   align-items: center;
   justify-content: flex-end;
   gap: 2px;
-  padding: 4px 1px;
+  padding: 2px 0 5px;
 }
 
-/* Row clues (left of each row) */
 .row-clues {
   grid-area: row-clues;
   display: grid;
@@ -319,6 +96,7 @@ body {
   align-self: start;
   justify-self: end;
 }
+
 .row-clue-cell {
   height: var(--cell-size);
   display: flex;
@@ -326,63 +104,101 @@ body {
   align-items: center;
   justify-content: flex-end;
   gap: 4px;
-  padding: 1px 8px 1px 4px;
+  padding: 0 6px 0 2px;
 }
 
-/* Clue numbers */
+.nonogram-wrap.size-dificil .row-clue-cell,
+.nonogram-wrap.size-experto .row-clue-cell {
+  gap: 2.5px;
+  padding-right: 4px;
+}
+
+.nonogram-wrap.size-dificil .col-clue-cell,
+.nonogram-wrap.size-experto .col-clue-cell {
+  gap: 1px;
+  padding-bottom: 3px;
+}
+
+.clue-cell {
+  min-width: 0;
+  min-height: 0;
+}
+
 .clue-cell span {
   font-family: 'Space Mono', monospace;
   font-weight: 700;
-  font-size: clamp(8px, calc(var(--cell-size) * 0.35), 14px); /* Scale cleanly relative to cell size */
+  font-size: clamp(7.5px, calc(var(--cell-size) * 0.44), 13px);
   color: var(--ink);
   line-height: 1;
-  transition: color 0.25s ease;
-}
-.clue-cell span.completed {
-  color: var(--ink-soft);
-  opacity: 0.45;
-  transition: opacity 0.2s ease, color 0.2s ease;
+  transition: color 0.2s ease, opacity 0.2s ease;
 }
 
-/* ──────────────────────────────────────────────
-   The actual Nonogram board
-   ────────────────────────────────────────────── */
+.nonogram-wrap.size-experto .clue-cell span {
+  font-size: clamp(7px, calc(var(--cell-size) * 0.46), 11px);
+  letter-spacing: -0.04em;
+}
+
+.clue-cell span.completed {
+  color: var(--ink-soft);
+  opacity: 0.62;
+  text-decoration: line-through;
+}
+
+/* box-shadow outer frame takes 0 layout pixels -> exact alignment with row/col clues */
 .ng-board {
   grid-area: board;
   display: grid;
-  border: 2px solid var(--ink);
-  border-radius: 3px;
-  overflow: hidden;
   align-self: start;
   justify-self: start;
+  box-shadow: 0 0 0 2px var(--ink);
+  border-radius: 1px;
+  background: var(--paper);
+  touch-action: none;
+  overflow: hidden;
 }
 
 .ng-cell {
   width: var(--cell-size);
   height: var(--cell-size);
   background: var(--paper);
-  border: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   cursor: pointer;
-  transition: background-color 0.1s ease;
   position: relative;
   user-select: none;
   -webkit-user-select: none;
-  container-type: inline-size; /* Establish container query context for children */
+  transition: background-color 0.08s ease;
 }
 
-/* Bold separators every 5 columns/rows (for larger grids) */
-.ng-cell.border-left-bold { border-left: 2px solid var(--ink-soft); }
-.ng-cell.border-top-bold  { border-top:  2px solid var(--ink-soft); }
+.ng-cell.edge-right {
+  border-right: none;
+}
 
-/* Filled cell */
+.ng-cell.edge-bottom {
+  border-bottom: none;
+}
+
+/* Bold 5-cell group guides */
+.ng-cell.border-left-bold {
+  border-left: 2px solid var(--line-strong);
+}
+
+.ng-cell.border-top-bold {
+  border-top: 2px solid var(--line-strong);
+}
+
+.ng-cell:hover:not(.filled) {
+  background: var(--paper-deep);
+}
+
 .ng-cell.filled {
   background: var(--ink);
 }
 
-/* Cross cell */
 .ng-cell.crossed {
   background: var(--paper-deep);
 }
+
 .ng-cell.crossed::after {
   content: '✕';
   position: absolute;
@@ -390,189 +206,15 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 65cqw; /* 65% of cell width */
+  font-size: calc(var(--cell-size) * 0.62);
+  font-weight: 700;
   line-height: 1;
   color: var(--ink-soft);
   pointer-events: none;
 }
 
-/* ──────────────────────────────────────────────
-   Controls row
-   ────────────────────────────────────────────── */
-.controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 16px 10px;
-  flex-shrink: 0;
-}
-.row-line {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-width: 380px;
-}
-.tool-row {
-  max-width: 280px;
-}
-.status-row {
-  display: flex;
-  gap: 20px;
-  font-size: 11px;
-  color: var(--ink-soft);
-  font-family: 'Space Mono', monospace;
-}
-
-/* ──────────────────────────────────────────────
-   Modals & Overlays
-   ────────────────────────────────────────────── */
-.overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(33,31,26,0.55);
-  z-index: 500;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  backdrop-filter: blur(2px);
-}
-.overlay.show { display: flex; }
-
-.modal {
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  border-radius: var(--radius);
-  padding: 28px 24px 22px;
-  max-width: 360px;
-  width: 100%;
-  box-shadow: 0 8px 0 var(--ink);
-  animation: modalSlideIn 0.18s ease;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
-}
-@keyframes modalSlideIn {
-  from { opacity: 0; transform: translateY(-10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.modal h2 {
-  font-family: 'Fraunces', serif;
-  font-weight: 900;
-  font-size: 22px;
-  margin: 0 0 10px;
-  color: var(--ink);
-}
-.modal p {
-  font-size: 12.5px;
-  color: var(--ink-soft);
-  margin: 0 0 10px;
-  line-height: 1.55;
-}
-.modal input {
-  font-family: 'Space Mono', monospace;
-  font-size: 13px;
-  padding: 9px 12px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper-deep);
-  color: var(--ink);
-  outline: none;
-  width: 100%;
-  margin-top: 6px;
-  transition: border-color 0.15s, background-color 0.25s;
-}
-.modal input:focus { border-color: var(--teal); }
-
-/* Checkpoint cards */
-.checkpoint-card {
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  padding: 12px;
-  margin-bottom: 10px;
-  background: var(--paper-deep);
-  transition: background-color 0.25s, border-color 0.25s;
-}
-.checkpoint-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 5px;
-}
-.checkpoint-card-name {
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--ink);
-}
-.checkpoint-card-date {
-  font-size: 10px;
-  color: var(--ink-soft);
-}
-.checkpoint-card-details {
-  font-size: 11px;
-  color: var(--ink-soft);
-  margin-bottom: 10px;
-}
-.checkpoint-card-actions {
-  display: flex;
-  gap: 8px;
-}
-.checkpoint-btn {
-  font-family: 'Space Mono', monospace;
-  font-weight: 700;
-  font-size: 11px;
-  text-transform: uppercase;
-  padding: 6px 12px;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  cursor: pointer;
-  transition: background-color 0.12s, color 0.12s, transform 0.05s;
-  flex: 1;
-}
-.checkpoint-btn:hover { background: var(--paper-deep); }
-.checkpoint-btn.primary { background: var(--ink); color: var(--paper); }
-.checkpoint-btn:active { transform: translateY(1px); }
-
-/* ──────────────────────────────────────────────
-   Toast
-   ────────────────────────────────────────────── */
-.toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  background: var(--ink);
-  color: var(--paper);
-  font-family: 'Space Mono', monospace;
-  font-size: 12px;
-  padding: 10px 18px;
-  border-radius: 100px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 600;
-  transition: opacity 0.25s, transform 0.25s;
-}
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-/* ──────────────────────────────────────────────
-   Cross cell font size fix using cqw via container on ng-cell
-   We use a different approach since cqw requires container-type on the parent
-   ────────────────────────────────────────────── */
-.ng-board {
-  container-type: inline-size;
-}
-
-/* ──────────────────────────────────────────────
-   Clue cells: slightly highlighted if correct
-   ────────────────────────────────────────────── */
-.clue-cell {
-  min-width: 0;
-  min-height: 0;
+.ng-cell.kb-focus {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
+  z-index: 2;
 }

@@ -1,9387 +1,5452 @@
-export const SPANISH_WORDS = [
-  "PARA",
-  "ESTAR",
-  "PERO",
-  "COMO",
-  "ESTE",
-  "HABER",
-  "BIEN",
-  "TODO",
-  "TENER",
-  "CUANDO",
-  "SOLO",
-  "PODER",
-  "ESTO",
-  "QUERER",
-  "AQUI",
-  "AHORA",
-  "ALGO",
-  "SABER",
-  "BUENO",
-  "CREER",
-  "PORQUE",
-  "DONDE",
-  "HACER",
-  "QUIEN",
-  "NUNCA",
-  "NADA",
-  "HACE",
-  "ELLA",
-  "HASTA",
-  "SEÑOR",
-  "ENTONCES",
-  "DIOS",
-  "SOBRE",
-  "USTED",
-  "MEJOR",
-  "MUCHO",
-  "GRACIAS",
-  "HOLA",
-  "SENTIR",
-  "ALGUIEN",
-  "OTRO",
-  "SIEMPRE",
-  "HOMBRE",
-  "PARECER",
-  "ANTES",
-  "MIRAR",
-  "DECIR",
-  "POCO",
-  "NADIE",
-  "DESDE",
-  "TAMBIEN",
-  "TIEMPO",
-  "GRANDE",
-  "FAVOR",
-  "CASA",
-  "GENTE",
-  "COSA",
-  "DEBER",
-  "NECESITAR",
-  "DESPUES",
-  "HECHO",
-  "NUESTRO",
-  "VIDA",
-  "HABLAR",
-  "ELLOS",
-  "TIPO",
-  "FUERA",
-  "ESTADO",
-  "MENOS",
-  "TRES",
-  "CADA",
-  "PADRE",
-  "HIJO",
-  "NOSOTROS",
-  "CLARO",
-  "SEGURO",
-  "GUSTAR",
-  "ESPERAR",
-  "TRABAJO",
-  "LUGAR",
-  "VERDAD",
-  "PASAR",
-  "ALGUNO",
-  "UNOS",
-  "LUEGO",
-  "QUIZA",
-  "MISMO",
-  "ALGUN",
-  "NOCHE",
-  "MUNDO",
-  "VISTO",
-  "NOMBRE",
-  "REALMENTE",
-  "ENTRE",
-  "BUENAS",
-  "PARTE",
-  "PUES",
-  "CASI",
-  "AMIGO",
-  "HORA",
-  "QUIZAS",
-  "DINERO",
-  "HACIA",
-  "DEMASIADO",
-  "PENSAR",
-  "MADRE",
-  "DEJAR",
-  "CONTRA",
-  "PRIMERA",
-  "MIENTRAS",
-  "CUALQUIER",
-  "NUEVO",
-  "TODAVIA",
-  "TANTO",
-  "SALIR",
-  "MUJER",
-  "NUEVA",
-  "MOMENTO",
-  "PAPA",
-  "IMPORTAR",
-  "CUANTO",
-  "CUAL",
-  "MAÑANA",
-  "MAMA",
-  "NINGUNO",
-  "DOCTOR",
-  "DURANTE",
-  "MIERDA",
-  "FORMA",
-  "ALLI",
-  "UNICO",
-  "SEGUIR",
-  "BAJO",
-  "ACUERDO",
-  "VOLVER",
-  "SUPONER",
-  "TOMA",
-  "SIQUIERA",
-  "CHICA",
-  "AUNQUE",
-  "IDEA",
-  "DICHO",
-  "VENIR",
-  "ALLA",
-  "SIGNIFICAR",
-  "TOMAR",
-  "SEÑORA",
-  "DENTRO",
-  "PRIMERO",
-  "LLAMAR",
-  "DIABLO",
-  "MALDITO",
-  "HABLA",
-  "POLICIA",
-  "ULTIMO",
-  "LADO",
-  "RAZON",
-  "CUENTA",
-  "AMOR",
-  "JUSTO",
-  "CHICO",
-  "LLEGAR",
-  "CINCO",
-  "VALER",
-  "PROBLEMA",
-  "FAMILIA",
-  "VIEJO",
-  "ESCUCHAR",
-  "PASADO",
-  "CUIDADO",
-  "PERSONA",
-  "TARDE",
-  "CASO",
-  "ADONDE",
-  "CERCA",
-  "PEQUEÑO",
-  "MANO",
-  "ENCONTRAR",
-  "QUEDAR",
-  "HISTORIA",
-  "NUMERO",
-  "SUERTE",
-  "FELIZ",
-  "PRONTO",
-  "IGUAL",
-  "CUATRO",
-  "CLASE",
-  "TRATAR",
-  "CAPITAN",
-  "CIERTO",
-  "SEÑORITA",
-  "HERMANO",
-  "MANERA",
-  "PUERTA",
-  "BASTANTE",
-  "CIUDAD",
-  "MATAR",
-  "ESPOSA",
-  "CAMINO",
-  "CABEZA",
-  "CONOCER",
-  "NIÑO",
-  "CARIÑO",
-  "VINO",
-  "JEFE",
-  "MIEDO",
-  "MEDIO",
-  "EQUIPO",
-  "ENTRAR",
-  "MUERTE",
-  "ACERCA",
-  "PUNTO",
-  "VIVIR",
-  "REALIDAD",
-  "LLEVAR",
-  "GUERRA",
-  "SANGRE",
-  "CONMIGO",
-  "RAPIDO",
-  "SEIS",
-  "ADEMAS",
-  "LISTO",
-  "ADIOS",
-  "ENTENDER",
-  "MINUTO",
-  "MAYOR",
-  "SEMANA",
-  "AGUA",
-  "HIJA",
-  "AYUDA",
-  "AUTO",
-  "JAMAS",
-  "INCLUSO",
-  "DIFICIL",
-  "CONTIGO",
-  "PASO",
-  "JUEGO",
-  "CUERPO",
-  "DEMONIO",
-  "AGENTE",
-  "COMIDA",
-  "BUSCAR",
-  "MUERTO",
-  "CARA",
-  "FALTA",
-  "ACABAR",
-  "DETRAS",
-  "TAMPOCO",
-  "PEQUEÑA",
-  "SINO",
-  "COMER",
-  "RECUERDO",
-  "MALO",
-  "TRABAJAR",
-  "SEGUNDO",
-  "FINAL",
-  "JUGAR",
-  "PONER",
-  "IMPORTANTE",
-  "DADO",
-  "ODIO",
-  "SONAR",
-  "SUFICIENTE",
-  "USAR",
-  "SUPUESTO",
-  "SERIO",
-  "MORIR",
-  "LOCO",
-  "CORAZON",
-  "TIERRA",
-  "DIEZ",
-  "RESTO",
-  "VUELTA",
-  "TRAS",
-  "ALTO",
-  "CULPA",
-  "LAMENTO",
-  "PREOCUPAR",
-  "ARRIBA",
-  "FIESTA",
-  "JOVEN",
-  "CUARTO",
-  "FACIL",
-  "LLAMADO",
-  "PERDER",
-  "BASTAR",
-  "PREGUNTA",
-  "TRATO",
-  "RECORDAR",
-  "OIDO",
-  "ARMA",
-  "PERRO",
-  "PROPIO",
-  "TEMER",
-  "ADELANTE",
-  "LISTA",
-  "PROXIMO",
-  "ABRIR",
-  "FUERTE",
-  "LEJOS",
-  "PUTA",
-  "PEOR",
-  "GENERAL",
-  "ANDAR",
-  "FRENTE",
-  "GUSTO",
-  "USTEDES",
-  "HERMANA",
-  "MILLON",
-  "POBRE",
-  "PALABRA",
-  "ESCUELA",
-  "SEGURIDAD",
-  "SISTEMA",
-  "DISCULPAR",
-  "ASUNTO",
-  "NAVE",
-  "PLAN",
-  "TRAJE",
-  "SENTIDO",
-  "CONTROL",
-  "CAMBIAR",
-  "TRAER",
-  "PRESIDENTE",
-  "GRUPO",
-  "GENIAL",
-  "PRUEBA",
-  "JUNTO",
-  "PERDIDO",
-  "CONSEGUIR",
-  "PUEBLO",
-  "VERAS",
-  "PUESTO",
-  "ORDEN",
-  "CAMBIO",
-  "PERDON",
-  "ATRAS",
-  "TRAVES",
-  "MITAD",
-  "FUERZA",
-  "ANTE",
-  "CARAJO",
-  "LIBRO",
-  "ROPA",
-  "QUERIDO",
-  "ABAJO",
-  "CAMPO",
-  "SEGUN",
-  "DERECHO",
-  "CALLE",
-  "CALLAR",
-  "ENCANTAR",
-  "AYUDAR",
-  "ASESINO",
-  "CENTRO",
-  "PAGAR",
-  "VIAJE",
-  "OFICIAL",
-  "POSIBLE",
-  "BAJA",
-  "OFICINA",
-  "MODO",
-  "DORMIR",
-  "MEDIA",
-  "SALVAR",
-  "PROFESOR",
-  "EXCEPTO",
-  "FUEGO",
-  "OJALA",
-  "LARGO",
-  "LINEA",
-  "VERDADERO",
-  "SIETE",
-  "GANAR",
-  "JAMES",
-  "SITIO",
-  "COMPRAR",
-  "EJERCITO",
-  "PAIS",
-  "EXTRAÑO",
-  "NIÑA",
-  "DOLAR",
-  "PLACER",
-  "DOLOR",
-  "SALA",
-  "CABALLERO",
-  "SUEÑO",
-  "TOTALMENTE",
-  "COCHE",
-  "AFUERA",
-  "ENCIMA",
-  "LLAMADA",
-  "BEBE",
-  "REGRESAR",
-  "BIENVENIDO",
-  "EMPEZAR",
-  "TERMINAR",
-  "TELEFONO",
-  "COMPAÑIA",
-  "PENA",
-  "SACAR",
-  "ATAQUE",
-  "APENAS",
-  "CAJA",
-  "SUCEDER",
-  "CIELO",
-  "PROGRAMA",
-  "DURO",
-  "NEGOCIO",
-  "AMBOS",
-  "NOTICIA",
-  "FOTO",
-  "CERRAR",
-  "LINDO",
-  "HOSPITAL",
-  "ACASO",
-  "DESEO",
-  "PREGUNTAR",
-  "SERVICIO",
-  "AIRE",
-  "TRANQUILO",
-  "AVION",
-  "MENTE",
-  "ALREDEDOR",
-  "LIBRE",
-  "MUCHACHO",
-  "APOSTAR",
-  "ESPECIAL",
-  "CAFE",
-  "MENSAJE",
-  "ANOCHE",
-  "JURAR",
-  "DEBAJO",
-  "SANTO",
-  "MAESTRO",
-  "HABITACION",
-  "ALEGRAR",
-  "DEJADO",
-  "RESPUESTA",
-  "MUSICA",
-  "INTENTO",
-  "SEXO",
-  "MARIDO",
-  "OCURRIR",
-  "SEÑAL",
-  "FUTURO",
-  "PERMISO",
-  "SITUACION",
-  "EDAD",
-  "ATENCION",
-  "AQUEL",
-  "CAMA",
-  "AMIGA",
-  "DEMAS",
-  "DAMA",
-  "CLUB",
-  "NIVEL",
-  "BLANCO",
-  "NEGRO",
-  "TONTO",
-  "MANTENER",
-  "CAUSA",
-  "RARO",
-  "BOCA",
-  "FINALMENTE",
-  "PELICULA",
-  "BASE",
-  "LUNA",
-  "OCHO",
-  "MAYORIA",
-  "PEDIR",
-  "SOLER",
-  "DAÑO",
-  "DOCTORA",
-  "PELO",
-  "GOBIERNO",
-  "CORRER",
-  "SIGUIENTE",
-  "MISION",
-  "REGRESO",
-  "EXISTIR",
-  "SECRETO",
-  "BONITO",
-  "MONTON",
-  "BARCO",
-  "MALDICION",
-  "TENIENTE",
-  "CARNE",
-  "REAL",
-  "REGALO",
-  "DISCULPA",
-  "SALVO",
-  "DETECTIVE",
-  "TOCAR",
-  "LLENO",
-  "CUALQUIERA",
-  "ZONA",
-  "INCREIBLE",
-  "VUELO",
-  "IDIOTA",
-  "PELEA",
-  "ENCUENTRO",
-  "HOTEL",
-  "TRASERO",
-  "PREFERIR",
-  "AYER",
-  "PERFECTO",
-  "CORONEL",
-  "HONOR",
-  "CAPAZ",
-  "CONTACTO",
-  "CONFIAR",
-  "TREN",
-  "ESTACION",
-  "CORRECTO",
-  "MISTER",
-  "ESPOSO",
-  "RELACION",
-  "LEER",
-  "CEREBRO",
-  "SARGENTO",
-  "COMANDANTE",
-  "JESUS",
-  "MEDICO",
-  "DULCE",
-  "CARTA",
-  "VISTA",
-  "PISO",
-  "SENTAR",
-  "CAMARA",
-  "NOVIO",
-  "RAYO",
-  "ESTUPIDO",
-  "EXCELENTE",
-  "CULO",
-  "CODIGO",
-  "ERROR",
-  "INTENTAR",
-  "HERMOSO",
-  "FUNCIONAR",
-  "TIENDA",
-  "BANCO",
-  "DEPENDER",
-  "CITA",
-  "MESA",
-  "UNIDAD",
-  "ESPECIE",
-  "EMBARGO",
-  "PEDAZO",
-  "ABOGADO",
-  "CONTAR",
-  "CENA",
-  "IMPOSIBLE",
-  "REUNION",
-  "DOBLE",
-  "CARGO",
-  "PRINCIPE",
-  "PERSONAL",
-  "ESPIRITU",
-  "PAPEL",
-  "DECISION",
-  "ALMA",
-  "GATO",
-  "ESTRELLA",
-  "ESCRIBIR",
-  "EDIFICIO",
-  "OBRA",
-  "CORTE",
-  "ACCIDENTE",
-  "DELANTE",
-  "CUESTION",
-  "GUARDIA",
-  "CARRERA",
-  "MATA",
-  "SOLDADO",
-  "BAÑO",
-  "POSICION",
-  "PROBAR",
-  "ESPADA",
-  "HUMANO",
-  "CALMA",
-  "GANA",
-  "DOLER",
-  "LIBERTAD",
-  "APRENDER",
-  "VARIOS",
-  "DIRECCION",
-  "PELEAR",
-  "PROMETER",
-  "DIRECTOR",
-  "SUBIR",
-  "CUMPLEAÑOS",
-  "PERRA",
-  "CAER",
-  "LLAVE",
-  "SIMPLE",
-  "NORTE",
-  "ESPACIO",
-  "DIFERENTE",
-  "ROBOT",
-  "SOLAMENTE",
-  "COLOR",
-  "ISLA",
-  "PLANETA",
-  "PARAR",
-  "ENERGIA",
-  "TERRIBLE",
-  "SERVIR",
-  "LLENAR",
-  "REINA",
-  "CONSEJO",
-  "INTERESAR",
-  "DESTINO",
-  "VOLAR",
-  "BASURA",
-  "BAILE",
-  "RESPETO",
-  "ENSEGUIDA",
-  "PESAR",
-  "GOLPE",
-  "NORMAL",
-  "PACIENTE",
-  "IGLESIA",
-  "BOMBA",
-  "DERECHA",
-  "EVITAR",
-  "LARGAR",
-  "ALTA",
-  "PROTEGER",
-  "NAVIDAD",
-  "INFORME",
-  "IZQUIERDA",
-  "GRACIOSO",
-  "SILENCIO",
-  "CUENTO",
-  "ABUELO",
-  "PRINCESA",
-  "AMABLE",
-  "BOLSA",
-  "TUYO",
-  "VESTIDO",
-  "ENEMIGO",
-  "ARREGLAR",
-  "BAJAR",
-  "VERA",
-  "CRIMEN",
-  "AREA",
-  "ADENTRO",
-  "NENA",
-  "MAQUINA",
-  "CABALLO",
-  "PELIGRO",
-  "PARTIR",
-  "DUDA",
-  "BATALLA",
-  "NOTA",
-  "ROJO",
-  "ACORDAR",
-  "COSTAR",
-  "NUEVE",
-  "BRAZO",
-  "DESTRUIR",
-  "ESTILO",
-  "OLER",
-  "LOCA",
-  "ENTRADA",
-  "RADIO",
-  "BIENVENIDA",
-  "VALOR",
-  "MUESTRA",
-  "ASESINATO",
-  "MANDO",
-  "FRIO",
-  "REGLA",
-  "DESEAR",
-  "ABUELA",
-  "TARJETA",
-  "PRESENTAR",
-  "ACCESO",
-  "FONDO",
-  "ANILLO",
-  "DIVERTIDO",
-  "DETENER",
-  "PISTOLA",
-  "TIRO",
-  "COMENZAR",
-  "VELOCIDAD",
-  "PARTIDO",
-  "CUIDAR",
-  "CALMAR",
-  "OBVIAMENTE",
-  "ESCENA",
-  "DESPERTAR",
-  "PRESION",
-  "TERCER",
-  "ECHAR",
-  "DIRECTO",
-  "CANCION",
-  "ROMA",
-  "IMAGINAR",
-  "BEBER",
-  "ENVIAR",
-  "CENAR",
-  "HORRIBLE",
-  "ANIMAL",
-  "SECCION",
-  "SUELO",
-  "BELLA",
-  "PIEL",
-  "PERDONAR",
-  "PAGO",
-  "PROYECTO",
-  "DEFENSA",
-  "ACCION",
-  "PRINCIPIO",
-  "ORGULLOSO",
-  "METRO",
-  "PRECIO",
-  "MOVER",
-  "PATIR",
-  "BAILAR",
-  "ALEJAR",
-  "PROPOSITO",
-  "PEDIDO",
-  "VENDER",
-  "NECESARIO",
-  "MOLESTAR",
-  "CHARLES",
-  "OPERACION",
-  "LORD",
-  "BANDA",
-  "RESULTAR",
-  "MIEMBRO",
-  "RICO",
-  "PERMITIR",
-  "DIFERENCIA",
-  "SALIDA",
-  "JODER",
-  "TRISTE",
-  "AZUL",
-  "ROBAR",
-  "HOGAR",
-  "DUEÑO",
-  "PISTA",
-  "PUTO",
-  "MEMORIA",
-  "PUENTE",
-  "COMPAÑERO",
-  "LUCHA",
-  "CABO",
-  "VIENTO",
-  "CAMION",
-  "BALA",
-  "IMAGEN",
-  "TOQUE",
-  "SONIDO",
-  "TERCERA",
-  "BROMA",
-  "DROGA",
-  "TAMAÑO",
-  "CARGA",
-  "TEMPRANO",
-  "OLVIDAR",
-  "AGRADECER",
-  "PESO",
-  "COGER",
-  "PAREJA",
-  "LIDER",
-  "PUBLICO",
-  "CIEN",
-  "CALOR",
-  "RECIBIR",
-  "VOSOTROS",
-  "ARTE",
-  "LUCHAR",
-  "RESPECTO",
-  "INFIERNO",
-  "TEMA",
-  "RECIEN",
-  "HEROE",
-  "MARCA",
-  "GUARDAR",
-  "ENFERMO",
-  "COÑO",
-  "QUITAR",
-  "SUJETO",
-  "EJEMPLO",
-  "CIENTO",
-  "SUGERIR",
-  "REPENTE",
-  "LANA",
-  "OPINION",
-  "BOLA",
-  "COSTA",
-  "SERIE",
-  "ELLO",
-  "ACEPTAR",
-  "OBTENER",
-  "VUESTRO",
-  "RELOJ",
-  "VENTANA",
-  "TORRE",
-  "PRISION",
-  "PAPI",
-  "BOSQUE",
-  "CENTRAL",
-  "CANSAR",
-  "RATO",
-  "OBJETIVO",
-  "REFERIR",
-  "ASIENTO",
-  "ROBO",
-  "TROPA",
-  "ENORME",
-  "SIGLO",
-  "MANEJAR",
-  "CANTIDAD",
-  "FUENTE",
-  "DEDO",
-  "MERECER",
-  "CINTA",
-  "SOCIO",
-  "SORPRESA",
-  "RIESGO",
-  "RECOGER",
-  "TIRAR",
-  "MILLA",
-  "AVERIGUAR",
-  "PELIGROSO",
-  "CREAR",
-  "CLIENTE",
-  "ROMPER",
-  "PRISA",
-  "CAMINAR",
-  "DECIDIR",
-  "ZAPATO",
-  "GANADO",
-  "LIMPIAR",
-  "GORDO",
-  "RECUPERAR",
-  "VIRUS",
-  "ACTUAR",
-  "VERANO",
-  "DUDAR",
-  "PREMIO",
-  "FALTAR",
-  "MAMI",
-  "TAXI",
-  "LASTIMA",
-  "OCUPAR",
-  "ACTO",
-  "CARAY",
-  "VISITA",
-  "CONTROLAR",
-  "CANAL",
-  "VERDE",
-  "DISCUTIR",
-  "UNIDO",
-  "SALUD",
-  "LISO",
-  "AGRADABLE",
-  "CALIENTE",
-  "AGUANTAR",
-  "METER",
-  "ESCAPAR",
-  "PREPARAR",
-  "LEVANTAR",
-  "JUEZ",
-  "HUELLA",
-  "MENOR",
-  "ARBOL",
-  "HERIDA",
-  "HAMBRE",
-  "ENAMORAR",
-  "PILOTO",
-  "TORMENTA",
-  "PRINCIPAL",
-  "PIERNA",
-  "SHOW",
-  "PULSO",
-  "PRIMO",
-  "SHERIFF",
-  "CORTAR",
-  "CERVEZA",
-  "JUICIO",
-  "BRILLANTE",
-  "AGARRAR",
-  "BODA",
-  "MONSTRUO",
-  "SOLTAR",
-  "CABELLO",
-  "SILLA",
-  "LOCURA",
-  "PROPIEDAD",
-  "CARCEL",
-  "AMENAZA",
-  "PRENSA",
-  "VOLUNTAD",
-  "MEDICINA",
-  "OPCION",
-  "EPOCA",
-  "TAZA",
-  "MAPA",
-  "CUAN",
-  "HIELO",
-  "DISPONER",
-  "BOTELLA",
-  "TRATADO",
-  "LECHE",
-  "VIDEO",
-  "INSPECTOR",
-  "TOTAL",
-  "LENGUA",
-  "MODELO",
-  "HUEVO",
-  "COCINA",
-  "ASEGURAR",
-  "ESTUDIO",
-  "EFECTO",
-  "MOTIVO",
-  "DURAR",
-  "CONVERTIR",
-  "VICTIMA",
-  "RESOLVER",
-  "VICTORIA",
-  "TRUCO",
-  "MENUDO",
-  "DATO",
-  "APARTE",
-  "PURO",
-  "ENFERMEDAD",
-  "COMPLETO",
-  "VACACIONES",
-  "TENSION",
-  "CARRO",
-  "OESTE",
-  "FLOR",
-  "EXITO",
-  "REVISAR",
-  "BESO",
-  "LAGO",
-  "VEINTE",
-  "PREOCUPADO",
-  "ESPERANZA",
-  "INGLES",
-  "FLOTA",
-  "FIRMA",
-  "CINE",
-  "MINISTRO",
-  "REINO",
-  "RAZA",
-  "EXAMEN",
-  "ALERTA",
-  "NATURALEZA",
-  "MATRIMONIO",
-  "PERDIDA",
-  "FAMOSO",
-  "REVISTA",
-  "COMPRA",
-  "ASPECTO",
-  "EXPLICAR",
-  "CABRON",
-  "NECESIDAD",
-  "CRIATURA",
-  "ADORAR",
-  "EXACTO",
-  "CONTRATO",
-  "EVIDENCIA",
-  "JUSTICIA",
-  "CUELLO",
-  "CONSTRUIR",
-  "CURSO",
-  "CURA",
-  "ANALISIS",
-  "AEROPUERTO",
-  "CADENA",
-  "ATRAPAR",
-  "APOYO",
-  "ANTIGUO",
-  "OLOR",
-  "CULPABLE",
-  "SENADOR",
-  "DOCE",
-  "MOVIMIENTO",
-  "PARQUE",
-  "INTERES",
-  "ROTO",
-  "VISITAR",
-  "PIEDRA",
-  "INTENCION",
-  "AGENCIA",
-  "ENFERMERO",
-  "OSCURO",
-  "NARIZ",
-  "ENVIADO",
-  "VASO",
-  "MARCHA",
-  "CONFIANZA",
-  "MIRADA",
-  "CAMPEON",
-  "REPETIR",
-  "MERCADO",
-  "CORTO",
-  "PERTENECER",
-  "BELLEZA",
-  "CLAVE",
-  "BUSQUEDA",
-  "DIRIGIR",
-  "TESTIGO",
-  "CIENCIA",
-  "SOCIEDAD",
-  "COPA",
-  "BOTE",
-  "APARECER",
-  "SALON",
-  "NACER",
-  "PROFUNDO",
-  "CASTILLO",
-  "LEYENDA",
-  "AMERICA",
-  "PASTEL",
-  "PANTALON",
-  "ESPALDA",
-  "DESCUBRIR",
-  "VIERNES",
-  "SUPER",
-  "GRANDIOSO",
-  "RESULTADO",
-  "DIARIO",
-  "ROCK",
-  "ESTUDIANTE",
-  "ANGEL",
-  "HALLAR",
-  "VALIENTE",
-  "COLEGIO",
-  "CRUZAR",
-  "META",
-  "AMERICANO",
-  "FECHA",
-  "DESPACIO",
-  "PROCESO",
-  "HERIR",
-  "ADIVINAR",
-  "OFERTA",
-  "CUMPLIR",
-  "RUIDO",
-  "RESPONDER",
-  "PODEROSO",
-  "SACO",
-  "BARRIO",
-  "TUMBA",
-  "GIRA",
-  "RESPIRAR",
-  "CONTINUAR",
-  "COMUN",
-  "DIENTE",
-  "DISPARAR",
-  "SUYO",
-  "SUBTITULO",
-  "COMPARTIR",
-  "ELEGIR",
-  "ABIERTO",
-  "SORPRENDER",
-  "PARED",
-  "LIMPIO",
-  "FANTASTICO",
-  "FANTASMA",
-  "EMERGENCIA",
-  "RUTA",
-  "MANDAR",
-  "PARADA",
-  "TURNO",
-  "POLITICA",
-  "MAGIA",
-  "VISTAZO",
-  "TRAGO",
-  "LICENCIA",
-  "ESTUPENDO",
-  "TEORIA",
-  "ROSTRO",
-  "PRESENCIA",
-  "COPIA",
-  "MUCHACHA",
-  "INTERIOR",
-  "GRAVE",
-  "CONDE",
-  "ODIAR",
-  "MAJESTAD",
-  "MENTIRA",
-  "LLUVIA",
-  "CASADO",
-  "ATACAR",
-  "FIRME",
-  "CABLE",
-  "MATERIAL",
-  "FUMAR",
-  "RELAJAR",
-  "LUCIR",
-  "CANTAR",
-  "HARTO",
-  "ENSEÑAR",
-  "CONTENTO",
-  "PASADA",
-  "TREINTA",
-  "DISTANCIA",
-  "DISPARO",
-  "APURAR",
-  "PELOTA",
-  "CAMISA",
-  "PARIS",
-  "RUMBO",
-  "ENTERO",
-  "TRAFICO",
-  "EMPERADOR",
-  "COMPRENDER",
-  "PATA",
-  "ENFRENTE",
-  "DEBIL",
-  "CUCHILLO",
-  "PLANTA",
-  "PLAYA",
-  "PERMANECER",
-  "GANADOR",
-  "CERDO",
-  "TESORO",
-  "MONTAÑA",
-  "IMBECIL",
-  "CONTADO",
-  "BROMEAR",
-  "APAGAR",
-  "SABADO",
-  "TEMPORADA",
-  "CAMPAMENTO",
-  "AUTOBUS",
-  "MINA",
-  "JUEVES",
-  "PROTECCION",
-  "PAQUETE",
-  "ALCANCE",
-  "ESQUINA",
-  "POLVO",
-  "ABANDONAR",
-  "SOSPECHOSO",
-  "PASEO",
-  "NIEVE",
-  "NACIONAL",
-  "IMPERIO",
-  "LADRON",
-  "JARDIN",
-  "CONDUCIR",
-  "UNIR",
-  "EQUIVOCADO",
-  "POLLO",
-  "ARAÑA",
-  "JUGADOR",
-  "GRADO",
-  "DETALLE",
-  "CANCER",
-  "ASISTENTE",
-  "TALENTO",
-  "GRANJA",
-  "VIAJAR",
-  "MOTOR",
-  "CIRUGIA",
-  "TONTERIA",
-  "CONSIDERAR",
-  "ACTOR",
-  "RIDICULO",
-  "ALEMAN",
-  "VIOLENCIA",
-  "NINGUN",
-  "CHEQUE",
-  "PAGINA",
-  "MOSTRAR",
-  "MARTES",
-  "FELICIDAD",
-  "CURIOSO",
-  "SECTOR",
-  "EMPRESA",
-  "DESCANSO",
-  "ATRAPADO",
-  "DESASTRE",
-  "VISION",
-  "CONTRARIO",
-  "DISCO",
-  "MILITAR",
-  "INGLATERRA",
-  "ENTREGA",
-  "COMBATE",
-  "TAREA",
-  "HUIR",
-  "CORRIENTE",
-  "CAPACIDAD",
-  "BASTARDO",
-  "MONO",
-  "EUROPA",
-  "ROGAR",
-  "ORGULLO",
-  "HABILIDAD",
-  "GLORIA",
-  "JUNTA",
-  "PERIODICO",
-  "NACION",
-  "CONEXION",
-  "CRISTO",
-  "TRAMPA",
-  "SOBREVIVIR",
-  "LLORAR",
-  "FIRMAR",
-  "ELECCION",
-  "CADAVER",
-  "LIBRA",
-  "GUIA",
-  "CUBIERTO",
-  "CONDADO",
-  "BRAVO",
-  "TRAUMA",
-  "OSCURIDAD",
-  "LOGRAR",
-  "FORTUNA",
-  "SUCIO",
-  "KILOMETRO",
-  "EXPERTO",
-  "SOMBRERO",
-  "QUIETO",
-  "CONSEGUIDO",
-  "PLATA",
-  "DESCANSAR",
-  "TECHO",
-  "REACCION",
-  "PECHO",
-  "QUESO",
-  "LOGRO",
-  "EXPLOSION",
-  "COLEGA",
-  "VEHICULO",
-  "GENIO",
-  "REPORTE",
-  "FIJAR",
-  "PAJARO",
-  "COLA",
-  "INVITADO",
-  "ENTRENADOR",
-  "EMPLEO",
-  "INCLUIR",
-  "MUSEO",
-  "INOCENTE",
-  "SENSACION",
-  "NOBLE",
-  "TEMPLO",
-  "CLIMA",
-  "ROSE",
-  "BRUJA",
-  "AGUJERO",
-  "MATE",
-  "ENCARGO",
-  "SEGUIDO",
-  "LUNES",
-  "ENCARGAR",
-  "DEFENDER",
-  "SONRISA",
-  "PINTURA",
-  "CLARAMENTE",
-  "CERRADO",
-  "CAMIONETA",
-  "AMAR",
-  "ACTITUD",
-  "JURADO",
-  "FISCAL",
-  "PUNTA",
-  "SABOR",
-  "LOCAL",
-  "ESTUDIAR",
-  "TELEVISION",
-  "TUBO",
-  "CARRETERA",
-  "ROSA",
-  "RATA",
-  "PLATO",
-  "FRONTERA",
-  "CORREO",
-  "HUESO",
-  "VENGANZA",
-  "PIEZA",
-  "FUTBOL",
-  "CHINA",
-  "VIVO",
-  "RITMO",
-  "GOBERNADOR",
-  "ENOJADO",
-  "PARECIDO",
-  "ARTICULO",
-  "REGISTRO",
-  "HELADO",
-  "COMITE",
-  "APRECIO",
-  "SECUENCIA",
-  "VENENO",
-  "TROZO",
-  "SUFRIR",
-  "SALTAR",
-  "PLACA",
-  "CARGAR",
-  "AMANTE",
-  "CRIMINAL",
-  "PROBABLE",
-  "NERVIOSO",
-  "CONTESTAR",
-  "AUTORIDAD",
-  "ALMIRANTE",
-  "SALSA",
-  "BESTIA",
-  "ACTIVIDAD",
-  "ESTOMAGO",
-  "FALLA",
-  "UNIVERSO",
-  "TEATRO",
-  "PRESENTE",
-  "ARCHIVO",
-  "SOPA",
-  "PALACIO",
-  "SOPORTAR",
-  "BORDO",
-  "JULIO",
-  "CREMA",
-  "CAPITULO",
-  "SALVAJE",
-  "ESFUERZO",
-  "ARENA",
-  "GUERRERO",
-  "ENCENDER",
-  "CONDICION",
-  "SOLUCION",
-  "MUNDIAL",
-  "PRECIOSO",
-  "JUGO",
-  "FRANCES",
-  "INSTITUTO",
-  "COMA",
-  "APUESTA",
-  "SOMBRA",
-  "NATURAL",
-  "EXTRA",
-  "DISCURSO",
-  "QUINCE",
-  "HONESTO",
-  "ESPERADO",
-  "VERSION",
-  "ENTREGAR",
-  "TECNOLOGIA",
-  "DOCUMENTO",
-  "CASAR",
-  "VIGILANCIA",
-  "CONDUCTOR",
-  "ALCALDE",
-  "INUTIL",
-  "CANSADO",
-  "INTERESADO",
-  "IMPRESION",
-  "ENAMORADO",
-  "CAIDO",
-  "AZUCAR",
-  "ASUSTADO",
-  "RESCATE",
-  "RECIBO",
-  "LABIO",
-  "CRUZ",
-  "CRISIS",
-  "CELDA",
-  "OBJETO",
-  "CAZA",
-  "REQUERIR",
-  "MONTAR",
-  "CUYO",
-  "AVISO",
-  "PRISIONERO",
-  "VIGILAR",
-  "UNION",
-  "OBVIO",
-  "EDUCACION",
-  "DESAYUNO",
-  "CAMARADA",
-  "CREDITO",
-  "CAMPAÑA",
-  "NACIDO",
-  "DRAGON",
-  "COMETIDO",
-  "ACUSADO",
-  "LOBO",
-  "MAXIMO",
-  "ASESINADO",
-  "ALCANZAR",
-  "PUERTO",
-  "LECCION",
-  "ESCUADRON",
-  "TRANSPORTE",
-  "TITULO",
-  "BORRACHO",
-  "SUPERIOR",
-  "ADMITIR",
-  "PERSONAJE",
-  "ENTREVISTA",
-  "COMUNIDAD",
-  "AUXILIO",
-  "APUNTAR",
-  "SIMBOLO",
-  "DIVISION",
-  "ALARMA",
-  "TERRITORIO",
-  "HUMOR",
-  "EMBAJADOR",
-  "CELEBRAR",
-  "INDICAR",
-  "PENE",
-  "PATRULLA",
-  "GRACIA",
-  "CHISTE",
-  "GLOBO",
-  "SUAVE",
-  "BIBLIOTECA",
-  "EXCUSA",
-  "AQUELLO",
-  "TUNEL",
-  "TANQUE",
-  "PAGADO",
-  "OCEANO",
-  "FABRICA",
-  "DISFRUTAR",
-  "CUARTEL",
-  "VERGUENZA",
-  "PESCADO",
-  "ESCUDO",
-  "DRACULA",
-  "TEXAS",
-  "PROMESA",
-  "CAUSAR",
-  "ALMUERZO",
-  "VENTA",
-  "UTIL",
-  "POZO",
-  "TALVEZ",
-  "CONEJO",
-  "TERRORISTA",
-  "FRECUENCIA",
-  "EXPEDIENTE",
-  "BELLO",
-  "SUFRIDO",
-  "NAPOLEON",
-  "FUNERAL",
-  "CRISTAL",
-  "VOLER",
-  "MURO",
-  "COMETER",
-  "CHOCOLATE",
-  "BORDE",
-  "VAMPIRO",
-  "OXIGENO",
-  "MILAGRO",
-  "RUEDA",
-  "RASTRO",
-  "MEXICO",
-  "LOGRADO",
-  "FAVORITO",
-  "CIEGO",
-  "TERAPIA",
-  "INDUSTRIA",
-  "INCIDENTE",
-  "ELIMINAR",
-  "DOMINGO",
-  "MISTERIO",
-  "EMPLEADO",
-  "GUAPO",
-  "FIEBRE",
-  "AMBIENTE",
-  "QUINTO",
-  "MEJORAR",
-  "VIRGEN",
-  "DISEÑO",
-  "PREPARADO",
-  "NEGATIVO",
-  "COMPRADO",
-  "COCA",
-  "BEBIDA",
-  "TOCADO",
-  "MONTE",
-  "INCENDIO",
-  "FUNCION",
-  "EMOCION",
-  "CIUDADANO",
-  "SALUDO",
-  "GOLPEAR",
-  "CELULA",
-  "BOTON",
-  "ALCOHOL",
-  "GRATIS",
-  "DESIERTO",
-  "BOTA",
-  "BANDERA",
-  "SENTADO",
-  "OPINAR",
-  "CONDENADO",
-  "CARAMBA",
-  "PATRON",
-  "PACIENCIA",
-  "MUÑECA",
-  "MARINO",
-  "IDENTIDAD",
-  "ECHADO",
-  "DEVOLVER",
-  "SECRETARIO",
-  "ESPOSAS",
-  "AYUDANTE",
-  "SALVADO",
-  "FORMAR",
-  "FAMILIAR",
-  "ALEGRIA",
-  "PROHIBIDO",
-  "PRECISO",
-  "FASE",
-  "ORIGINAL",
-  "CONTENER",
-  "CERO",
-  "AGRADAR",
-  "BURRO",
-  "TIRADO",
-  "TETA",
-  "FILA",
-  "CASTIGO",
-  "SACERDOTE",
-  "FRANCIA",
-  "CELULAR",
-  "ASUSTAR",
-  "ENCARGADO",
-  "EPISODIO",
-  "DEUDA",
-  "TRADUCCION",
-  "TECNICA",
-  "APETECER",
-  "LANZA",
-  "ELEGIDO",
-  "BOLSO",
-  "ATRAVESAR",
-  "UNIFORME",
-  "NUEVAMENTE",
-  "LIMITE",
-  "INVITAR",
-  "ENCANTADOR",
-  "BENDECIR",
-  "HUMO",
-  "CAPA",
-  "CRUEL",
-  "ARTISTA",
-  "SATELITE",
-  "LEGAL",
-  "SOBRINO",
-  "RUSO",
-  "COMODO",
-  "COBRA",
-  "CALIFORNIA",
-  "ATREVER",
-  "SALTO",
-  "CAZADOR",
-  "ADMIRAR",
-  "SUICIDIO",
-  "MORTAL",
-  "LATA",
-  "EFECTIVO",
-  "COMANDO",
-  "ACERO",
-  "DEMOSTRAR",
-  "CIENTIFICO",
-  "CHINO",
-  "PINTA",
-  "ROCA",
-  "MUCHISIMO",
-  "MARCO",
-  "MADERA",
-  "GALLETA",
-  "ESCALERA",
-  "SALUDAR",
-  "FISICA",
-  "DISPARADO",
-  "AMISTAD",
-  "REALIZAR",
-  "DEPOSITO",
-  "ALTURA",
-  "SEÑORIA",
-  "RECONOCER",
-  "OFRECER",
-  "DESPIERTO",
-  "ARRUINAR",
-  "PRIVADO",
-  "PASION",
-  "OKAY",
-  "ENCANTADO",
-  "EMBARAZADO",
-  "CONCIENCIA",
-  "CINCUENTA",
-  "CARTERA",
-  "ABRIGO",
-  "PIZZA",
-  "OLVIDO",
-  "OCUPADO",
-  "MIRANDA",
-  "ARRESTO",
-  "SEPTIEMBRE",
-  "CHARLA",
-  "CAZAR",
-  "ACADEMIA",
-  "TIBURON",
-  "SOCORRO",
-  "PASILLO",
-  "LETRA",
-  "LAVAR",
-  "HIERBA",
-  "DOSIS",
-  "CABINA",
-  "VEGA",
-  "REPUTACION",
-  "CUERDA",
-  "PLAZA",
-  "NADAR",
-  "ABANDONADO",
-  "LENTO",
-  "COREA",
-  "RUBIO",
-  "LLEGADA",
-  "DIVERSION",
-  "LANZAR",
-  "INVIERNO",
-  "CUBRIR",
-  "TRADUCIDO",
-  "SEXUAL",
-  "SERPIENTE",
-  "RECOMPENSA",
-  "NEGAR",
-  "MEDALLA",
-  "LEALTAD",
-  "ASALTO",
-  "VALLE",
-  "PECADO",
-  "PALO",
-  "KILO",
-  "DESGRACIA",
-  "RESIDENCIA",
-  "EXTRAÑAR",
-  "ESPEJO",
-  "MEDIDA",
-  "CIRUJANO",
-  "TIGRE",
-  "TERRENO",
-  "SOSTEN",
-  "PRIORATO",
-  "ESTRUCTURA",
-  "VENTAJA",
-  "MOTO",
-  "INFECCION",
-  "ENCERRAR",
-  "CAIDA",
-  "ARREGLO",
-  "TIPICO",
-  "SEMEJANTE",
-  "DETESTAR",
-  "CLINICA",
-  "SAGRADO",
-  "HOJA",
-  "HIGADO",
-  "DUCHA",
-  "DEPRISA",
-  "CRECER",
-  "CONQUE",
-  "ALTEZA",
-  "ALDEA",
-  "UTILIZAR",
-  "PARTIDA",
-  "FIGURA",
-  "COMPAÑERA",
-  "CASINO",
-  "PRODUCTO",
-  "PISCINA",
-  "OCTUBRE",
-  "COBARDE",
-  "MAGO",
-  "DOCENA",
-  "CORTADO",
-  "CASCO",
-  "RUMOR",
-  "MOLESTO",
-  "MENCIONAR",
-  "HUMANIDAD",
-  "GRITAR",
-  "ESCONDER",
-  "ENFRENTAR",
-  "AMADO",
-  "ACEITE",
-  "GUAU",
-  "CINTURON",
-  "CHAQUETA",
-  "BESAR",
-  "VECINO",
-  "DISTINTO",
-  "PRIMA",
-  "PESA",
-  "ARMADA",
-  "VACA",
-  "QUEMAR",
-  "PANTALLA",
-  "HADA",
-  "ESCONDIDO",
-  "CONGRESO",
-  "SESION",
-  "ONDA",
-  "ESPACIAL",
-  "COLECCION",
-  "BEIN",
-  "METAL",
-  "IMPACTO",
-  "CORAJE",
-  "HOYO",
-  "ESCAPE",
-  "ASOCIACION",
-  "JUGUETE",
-  "FINGIR",
-  "ENTERRADO",
-  "SUCEDIDO",
-  "SENADO",
-  "PASAPORTE",
-  "PANICO",
-  "MENTIROSO",
-  "GANANDO",
-  "ARCO",
-  "TELE",
-  "GIMNASIO",
-  "EJERCICIO",
-  "CUADRO",
-  "CONSCIENTE",
-  "VENDEDOR",
-  "RENUNCIAR",
-  "DIAMANTE",
-  "CIMA",
-  "AFECTAR",
-  "LENGUAJE",
-  "COMISARIO",
-  "ABRIL",
-  "TONO",
-  "PARO",
-  "INVESTIGAR",
-  "FALSA",
-  "CAMPEONATO",
-  "CONCEPTO",
-  "CARACTER",
-  "TRIBUNAL",
-  "PLANEADO",
-  "JUNIO",
-  "GERENTE",
-  "ESCOGER",
-  "ELLE",
-  "ALEJADO",
-  "TRADICION",
-  "MOVIL",
-  "CIGARRILLO",
-  "ORDENAR",
-  "JUDIO",
-  "DIGNO",
-  "CULTURA",
-  "CONDUCTA",
-  "ABURRIDO",
-  "TERCERO",
-  "LOGICA",
-  "ESCALA",
-  "CAUSADO",
-  "PATIO",
-  "FEDERAL",
-  "DELTA",
-  "COSTADO",
-  "AEREO",
-  "ADVERTIR",
-  "ABSOLUTO",
-  "SECUNDARIO",
-  "ROLLO",
-  "PASAJE",
-  "ONCE",
-  "LIBERAR",
-  "ANUNCIO",
-  "ALIANZA",
-  "ROMANO",
-  "PLENO",
-  "PERFIL",
-  "MISERABLE",
-  "FALLO",
-  "CONCURSO",
-  "COMERCIAL",
-  "ALEMANIA",
-  "ORIGEN",
-  "LIGA",
-  "GARGANTA",
-  "BARRA",
-  "AVENTURA",
-  "VILLA",
-  "PERIODO",
-  "IZQUIERDO",
-  "CHOFER",
-  "AFRICA",
-  "TINA",
-  "RANGO",
-  "PRIMAVERA",
-  "OBISPO",
-  "CURIOSIDAD",
-  "COLLAR",
-  "CEMENTERIO",
-  "ANTERIOR",
-  "VOTO",
-  "PORQUERIA",
-  "PIEDAD",
-  "MAGNIFICO",
-  "FALSO",
-  "CABAÑA",
-  "MISIL",
-  "INCAPAZ",
-  "FURIA",
-  "FRASE",
-  "CIRCULO",
-  "ATENDER",
-  "POCION",
-  "PARAISO",
-  "BILLETE",
-  "APELLIDO",
-  "SIGNO",
-  "SECUESTRO",
-  "POTENCIA",
-  "PEGAR",
-  "PEGA",
-  "MENTIR",
-  "AFORTUNADO",
-  "VENCER",
-  "PLANEAR",
-  "OCASION",
-  "FIEL",
-  "BOSTON",
-  "APARATO",
-  "BIBLIA",
-  "FRESCO",
-  "CIVIL",
-  "SOCIAL",
-  "JAPON",
-  "EXISTENCIA",
-  "VACIO",
-  "TRABAJADOR",
-  "SABIO",
-  "MEDIR",
-  "LAVADO",
-  "ESCENARIO",
-  "CAÑON",
-  "VELA",
-  "GIGANTE",
-  "DESNUDO",
-  "POPULAR",
-  "NACIMIENTO",
-  "JOYA",
-  "HOMICIDIO",
-  "AGUJA",
-  "QUIMICA",
-  "DIETA",
-  "CONOCIDO",
-  "UBICACION",
-  "SOÑAR",
-  "SINCERO",
-  "PRODUCTOR",
-  "PRACTICAR",
-  "POLI",
-  "POBLACION",
-  "MALETA",
-  "LECTURA",
-  "ILEGAL",
-  "HORARIO",
-  "GRAVEDAD",
-  "GASOLINA",
-  "DIOSA",
-  "CARLA",
-  "ASUMIR",
-  "TERROR",
-  "PRESTAR",
-  "OCULTAR",
-  "ESTELAR",
-  "AYUDADO",
-  "SOSPECHA",
-  "SENCILLO",
-  "RONDA",
-  "RIFLE",
-  "POSESION",
-  "PESADILLA",
-  "CUERO",
-  "CONCIERTO",
-  "COLE",
-  "ARABIA",
-  "TRAGEDIA",
-  "PASTA",
-  "HIERRO",
-  "DESPACHO",
-  "CLARA",
-  "CERCANO",
-  "CASUALIDAD",
-  "AUDIENCIA",
-  "REVOLUCION",
-  "PROFESORA",
-  "PLATAFORMA",
-  "INMEDIATO",
-  "EXPOSICION",
-  "COLUMNA",
-  "CAOS",
-  "RETIRO",
-  "RECURSO",
-  "MODA",
-  "MINISTERIO",
-  "EVENTO",
-  "ESTATUA",
-  "DISTRITO",
-  "DEDICADO",
-  "AMBULANCIA",
-  "AMANECER",
-  "USUALMENTE",
-  "HELENO",
-  "EXCELENCIA",
-  "ESCRITORIO",
-  "COHETE",
-  "BREVE",
-  "BENDITO",
-  "AFUERAS",
-  "ACTUACION",
-  "SANO",
-  "PATO",
-  "MONEDA",
-  "MINIMO",
-  "FLORIDO",
-  "ENVIO",
-  "CONVENCER",
-  "BRIGADA",
-  "ACTRIZ",
-  "PLANO",
-  "CENTAVO",
-  "ZORRA",
-  "TREMENDO",
-  "MANEJO",
-  "CONCENTRAR",
-  "CALIDAD",
-  "ACTUAL",
-  "SACRIFICIO",
-  "REPARAR",
-  "MIEL",
-  "LIMPIEZA",
-  "INFLUENCIA",
-  "HISTORIAL",
-  "HEREDERO",
-  "EXPRESION",
-  "ESENCIA",
-  "ADULTO",
-  "VIOLACION",
-  "RODILLA",
-  "OBJECION",
-  "MANUAL",
-  "JUNIOR",
-  "JUGADO",
-  "IGUALMENTE",
-  "ESPIA",
-  "ESCRITOR",
-  "CEREMONIA",
-  "ATERRIZAR",
-  "ASESINAR",
-  "ACERCAR",
-  "TALLA",
-  "SUPERAR",
-  "MAYO",
-  "FENOMENO",
-  "EXTREMO",
-  "DETENIDO",
-  "DESCUIDAR",
-  "CONTRATAR",
-  "COGIDO",
-  "SUMA",
-  "LAGRIMA",
-  "GASTAR",
-  "DIBUJO",
-  "DESPEDIDA",
-  "CONFLICTO",
-  "RITA",
-  "QUITADO",
-  "PERIODISTA",
-  "OREJA",
-  "HERIDO",
-  "CUARENTA",
-  "COMPROMISO",
-  "COMPLICADO",
-  "BASADO",
-  "TAPA",
-  "PRESTADO",
-  "PETROLEO",
-  "INDIO",
-  "CABER",
-  "AVENIDA",
-  "RODEADO",
-  "ORGANO",
-  "LASTIMAR",
-  "FAMA",
-  "ENGAÑAR",
-  "ALFA",
-  "ACLARAR",
-  "SUPERFICIE",
-  "PROPONER",
-  "PASEAR",
-  "DATA",
-  "PRODUCCION",
-  "MEDIANOCHE",
-  "HACHO",
-  "GRITO",
-  "DESARROLLO",
-  "CARO",
-  "TARDAR",
-  "MUELLE",
-  "INSTINTO",
-  "HECHIZO",
-  "EMBAJADA",
-  "COLINA",
-  "CARTEL",
-  "BOLSILLO",
-  "APESTAR",
-  "ACEPTADO",
-  "REZAR",
-  "ENSALADA",
-  "DEPORTE",
-  "CUEVA",
-  "CONVERSAR",
-  "BOLETO",
-  "ASOMBROSO",
-  "ARMARIO",
-  "SEXTO",
-  "PRODUCIR",
-  "MONJE",
-  "IDEAL",
-  "ARRIESGAR",
-  "TORNEO",
-  "TEMOR",
-  "MASCARA",
-  "JESUCRISTO",
-  "HEMORRAGIA",
-  "ENFADADO",
-  "DICIEMBRE",
-  "BRITANICO",
-  "ASCENSOR",
-  "MASAJE",
-  "MASA",
-  "HUMILDE",
-  "AUMENTAR",
-  "ALGUACIL",
-  "TERMINO",
-  "PATADA",
-  "MUTANTE",
-  "INSTANTE",
-  "GIRO",
-  "ENANO",
-  "BERLIN",
-  "SUMAMENTE",
-  "RANCHO",
-  "PANDILLA",
-  "PALMA",
-  "MALVADO",
-  "DISFRAZ",
-  "BATE",
-  "OCULTO",
-  "NOTADO",
-  "MORAL",
-  "CORREDOR",
-  "CERTEZA",
-  "APRETAR",
-  "SINDROME",
-  "RUSIA",
-  "REFUGIO",
-  "GESTO",
-  "GARANTIZAR",
-  "ARRESTADO",
-  "ARMADO",
-  "HUECO",
-  "FLECHA",
-  "CUSTODIA",
-  "CIRCO",
-  "ADICTO",
-  "PIRAMIDE",
-  "PASTOR",
-  "MIERCOLES",
-  "METODO",
-  "MANZANA",
-  "HOMBRO",
-  "GLOBAL",
-  "ENCANTO",
-  "COMPLEJO",
-  "PERMITIDO",
-  "MANCHA",
-  "ESCLAVO",
-  "ELEGANTE",
-  "DISPUESTO",
-  "CULPAR",
-  "AVISAR",
-  "VENDIDO",
-  "REVERENDO",
-  "RESCATAR",
-  "JUZGAR",
-  "INVITACION",
-  "GUANTE",
-  "FOTOGRAFIA",
-  "AUTOPISTA",
-  "REPUBLICA",
-  "REBELDE",
-  "JEFA",
-  "CRECIDO",
-  "COMISION",
-  "MANDADO",
-  "INFORMADO",
-  "GRANO",
-  "BEBIDO",
-  "MISA",
-  "FRACTURA",
-  "ENGAÑO",
-  "DESHACER",
-  "CONECTADO",
-  "CANTANTE",
-  "CANDIDATO",
-  "ASISTENCIA",
-  "AGOSTO",
-  "RESERVA",
-  "NUCLEAR",
-  "NIDO",
-  "GRIEGO",
-  "CHANCE",
-  "PORTAR",
-  "MOTEL",
-  "EXTERIOR",
-  "CONFIRMAR",
-  "CAPITAL",
-  "BAHIA",
-  "AFGANISTAN",
-  "REGRESADO",
-  "PETICION",
-  "ORGANIZAR",
-  "MENTAL",
-  "ALIENTO",
-  "PERLA",
-  "MARIHUANA",
-  "ESTRATEGIA",
-  "COMPARADO",
-  "BARBARO",
-  "TRIBU",
-  "SOLAR",
-  "COCINAR",
-  "ALTAMENTE",
-  "OBSERVAR",
-  "APARTAR",
-  "ADORABLE",
-  "SELLO",
-  "PESADO",
-  "PERSEGUIR",
-  "MUNICION",
-  "JAPONES",
-  "ENSAYO",
-  "DESPEDIDO",
-  "DEMANDA",
-  "CONQUISTAR",
-  "LIDIAR",
-  "ENTERADO",
-  "SATURACION",
-  "MIAMI",
-  "LEAL",
-  "JAULA",
-  "GUARDIAN",
-  "EQUIVOCAR",
-  "DERROTAR",
-  "CURAR",
-  "CONSEJERO",
-  "BENEFICIO",
-  "TESTIMONIO",
-  "SECRETARIA",
-  "REUNIR",
-  "PROMETIDO",
-  "PORTAL",
-  "PAYASO",
-  "PASTILLA",
-  "MODULO",
-  "MATERIA",
-  "AUMENTO",
-  "ACCEDER",
-  "PINTAR",
-  "OBLIGADO",
-  "NOVIEMBRE",
-  "DISPONIBLE",
-  "CONTINUO",
-  "CALIBRE",
-  "URGENCIA",
-  "SUBIDO",
-  "PEGADO",
-  "PANEL",
-  "DORMITORIO",
-  "DOBLAR",
-  "CORTINA",
-  "ARRUINADO",
-  "POEMA",
-  "PICO",
-  "MECANISMO",
-  "COSTO",
-  "COBRAR",
-  "CELOSO",
-  "PALIZA",
-  "GRIS",
-  "CRUCE",
-  "CORONA",
-  "COORDENADO",
-  "CESAR",
-  "BICICLETA",
-  "ATRAER",
-  "TINTA",
-  "NEGOCIAR",
-  "MALDAD",
-  "LITRO",
-  "FORTALEZA",
-  "CONSTRUIDO",
-  "ALIMENTAR",
-  "PROSTITUTA",
-  "PATEAR",
-  "GOTA",
-  "EXPLOTAR",
-  "ENTERAR",
-  "DESTRUIDO",
-  "CRIAR",
-  "CONSERVAR",
-  "BORRAR",
-  "ABRAZAR",
-  "TIRA",
-  "TABACO",
-  "RESPETAR",
-  "QUINTA",
-  "PRACTICA",
-  "IMPEDIR",
-  "GUSANO",
-  "GRASA",
-  "GOLF",
-  "CANCELAR",
-  "REFUERZO",
-  "RECOMENDAR",
-  "RECEPCION",
-  "MORAR",
-  "GRECIA",
-  "ESPAÑOL",
-  "ENTERRAR",
-  "CONVENIR",
-  "BECA",
-  "SUELDO",
-  "SOLITARIO",
-  "MASACRE",
-  "DECENTE",
-  "BALBOA",
-  "ALFOMBRA",
-  "URGENTE",
-  "PROPUESTA",
-  "PERDEDOR",
-  "MANSION",
-  "LOCALIZAR",
-  "FUSION",
-  "ENTRENAR",
-  "ASQUEROSO",
-  "ARREGLADO",
-  "ANIMO",
-  "ANCIANO",
-  "RUTINA",
-  "RADAR",
-  "POTENCIAL",
-  "POLO",
-  "MONA",
-  "COLGAR",
-  "CICATRIZ",
-  "ASESINA",
-  "VODKA",
-  "PROTEGIDO",
-  "PASAJERO",
-  "BARON",
-  "BAJADO",
-  "ATACADO",
-  "SOLUCIONAR",
-  "NENE",
-  "IMPUESTO",
-  "DECLARAR",
-  "MEDICA",
-  "HEROINA",
-  "FIRMADO",
-  "DESFILE",
-  "CUMPLIDO",
-  "COMPROBAR",
-  "ATERRIZAJE",
-  "PRESO",
-  "POSEER",
-  "PIANO",
-  "MEZCLA",
-  "MARAVILLA",
-  "JUGADA",
-  "JINETE",
-  "GASTO",
-  "ESTUPIDEZ",
-  "CORTESIA",
-  "COMETA",
-  "ALUMNO",
-  "MULTIPLE",
-  "MARZO",
-  "JODIDO",
-  "INVENTAR",
-  "INICIAR",
-  "GUION",
-  "CENIZA",
-  "ACOSTADO",
-  "VATICANO",
-  "LANCE",
-  "JUSTAMENTE",
-  "GENERACION",
-  "FRACASO",
-  "FABULOSO",
-  "DEBILIDAD",
-  "CONTACTAR",
-  "SOFA",
-  "PLUS",
-  "NUCLEO",
-  "MAFIA",
-  "HONORABLE",
-  "ENTREGADO",
-  "COMENTARIO",
-  "COLOCAR",
-  "CANCILLER",
-  "BILLON",
-  "SABLE",
-  "PUÑO",
-  "LENTE",
-  "ENLACE",
-  "ELEMENTO",
-  "CONFIRMADO",
-  "CLAN",
-  "AUTOR",
-  "AMARILLO",
-  "RESIDENTE",
-  "POSITIVO",
-  "NUBE",
-  "INFORMAR",
-  "CORBATA",
-  "CONFUNDIDO",
-  "AGENDA",
-  "SENTENCIA",
-  "MORDER",
-  "MERCANCIA",
-  "FLUJO",
-  "ENSEÑADO",
-  "ALQUILAR",
-  "TERMINAL",
-  "POLITICO",
-  "NOTAR",
-  "NORMA",
-  "CRIADO",
-  "COSECHA",
-  "CAMISETA",
-  "PAVO",
-  "LAPIZ",
-  "JUVENTUD",
-  "ENTRENADO",
-  "CONVENCIDO",
-  "VIDRIO",
-  "SYDNEY",
-  "SINTOMA",
-  "HILO",
-  "DERROTA",
-  "TEJIDO",
-  "RELIGION",
-  "METIDO",
-  "LENTAMENTE",
-  "ITALIA",
-  "FISICO",
-  "FANTASIA",
-  "DESPEDIR",
-  "ANGULO",
-  "RESISTIR",
-  "PROGRESO",
-  "LEON",
-  "ENCAJAR",
-  "DESORDEN",
-  "COMPASION",
-  "CARGADO",
-  "BRINDAR",
-  "ATMOSFERA",
-  "ABUSO",
-  "INVASION",
-  "FORMACION",
-  "DANZA",
-  "CHIP",
-  "ATADO",
-  "PATATA",
-  "PACTO",
-  "HALLADO",
-  "COMPLACER",
-  "AVANZAR",
-  "ALCANZADO",
-  "PERFUME",
-  "PELOTON",
-  "NIÑERA",
-  "LAVA",
-  "GAFAS",
-  "ENERO",
-  "TRONO",
-  "SOSPECHAR",
-  "SERIAMENTE",
-  "MULTITUD",
-  "FRUTA",
-  "CRETINO",
-  "RECETA",
-  "RATON",
-  "PROTECTOR",
-  "DISCUSION",
-  "DESPEJAR",
-  "CRUZADO",
-  "COSMOS",
-  "COJO",
-  "COCAINA",
-  "CANTO",
-  "ASESOR",
-  "APROPIADO",
-  "ALMORZAR",
-  "SOLICITAR",
-  "RISA",
-  "MUSCULO",
-  "MARCAR",
-  "IDIOMA",
-  "EXAMINAR",
-  "EMPUJAR",
-  "EDITOR",
-  "BRINDIS",
-  "ARRANCAR",
-  "PULMON",
-  "MIRADO",
-  "INFELIZ",
-  "INDIVIDUO",
-  "GOBERNAR",
-  "FACTOR",
-  "DIVORCIO",
-  "CRITICA",
-  "CONSULTA",
-  "BATERIA",
-  "TRAIDOR",
-  "SUBMARINO",
-  "SERVIDO",
-  "PROVOCAR",
-  "PARTICULAR",
-  "INVERTIR",
-  "ENGAÑADO",
-  "COLONIA",
-  "AUTENTICO",
-  "SOTANO",
-  "SENSOR",
-  "QUEJA",
-  "PARIENTE",
-  "CREACION",
-  "AVANCE",
-  "ARQUITECTO",
-  "ANSIOSO",
-  "ROMANCE",
-  "REUNIDO",
-  "PENDEJO",
-  "GARAJE",
-  "CIRCUITO",
-  "ALMACEN",
-  "TRAICION",
-  "SIERRA",
-  "SANGRAR",
-  "NERVIO",
-  "MUÑECO",
-  "GIRAR",
-  "FLANCO",
-  "FIANZA",
-  "ETERNO",
-  "ESCAPADO",
-  "CRUCERO",
-  "ARRESTAR",
-  "PROVENIR",
-  "IMPULSO",
-  "CONFESION",
-  "SOBRA",
-  "JUNTAR",
-  "GENERADOR",
-  "EQUIPAJE",
-  "DESPEJADO",
-  "COMPLETAR",
-  "COMPETIR",
-  "ACENTO",
-  "RETROCEDER",
-  "NIEBLA",
-  "DAÑAR",
-  "ASIA",
-  "ACOSTAR",
-  "ACOSO",
-  "VITO",
-  "TENIS",
-  "REIR",
-  "PRIORIDAD",
-  "PARTICIPAR",
-  "OBEDECER",
-  "MASCOTA",
-  "MAIZ",
-  "GOMA",
-  "ESTIMADO",
-  "ATRACTIVO",
-  "VISA",
-  "VIAJADO",
-  "RETIRADO",
-  "PITA",
-  "PIRATA",
-  "PATETICO",
-  "LEJANO",
-  "CARIDAD",
-  "CALLEJON",
-  "AUSENCIA",
-  "APOYAR",
-  "APARIENCIA",
-  "AGUARDAR",
-  "VOLUMEN",
-  "VITAL",
-  "TONELADA",
-  "SEDA",
-  "FURIOSO",
-  "EXPLOSIVO",
-  "EVIDENTE",
-  "ESCRITO",
-  "BOMBERO",
-  "BALON",
-  "TABLA",
-  "SAMURAI",
-  "RETIRAR",
-  "PRESIONAR",
-  "POST",
-  "PESCAR",
-  "NIÑITA",
-  "ILUSION",
-  "FASCINANTE",
-  "DELITO",
-  "DEFINIR",
-  "ALEGRE",
-  "SUSTANCIA",
-  "ORDENADOR",
-  "HERMANDAD",
-  "GRABAR",
-  "FOTOGRAFO",
-  "EVACUAR",
-  "CONDESA",
-  "BRILLO",
-  "BARATO",
-  "BABE",
-  "AUSTIN",
-  "ALQUILER",
-  "ACIDO",
-  "VENCIDO",
-  "SABIDURIA",
-  "RUDO",
-  "REMEDIO",
-  "PENTAGONO",
-  "JERSEY",
-  "CONDENA",
-  "COLGADO",
-  "TRISTEZA",
-  "SONREIR",
-  "RETO",
-  "PUBLICIDAD",
-  "MACHO",
-  "HURACAN",
-  "FESTIVAL",
-  "ESTABLECER",
-  "COMBATIR",
-  "TIROTEO",
-  "PSIQUIATRA",
-  "JUDAS",
-  "INTERNET",
-  "FACILMENTE",
-  "EXIGIR",
-  "CREIDO",
-  "COSTUMBRE",
-  "CONTRATADO",
-  "BENDICION",
-  "TERESA",
-  "SUSTO",
-  "SIRVIENTE",
-  "RADIACION",
-  "MUEBLE",
-  "MORDIDO",
-  "FERIA",
-  "CONVENCION",
-  "CLAUDIA",
-  "CHOQUE",
-  "CAMPANA",
-  "TIMAR",
-  "ROMANTICO",
-  "LICOR",
-  "IMPORTE",
-  "FUNDACION",
-  "BEISBOL",
-  "APROVECHAR",
-  "VERIFICAR",
-  "TRECE",
-  "SOPORTE",
-  "SIMON",
-  "PROTOCOLO",
-  "PROGRAMADO",
-  "PAMELA",
-  "MUSICAL",
-  "MISMISIMO",
-  "DISCIPLINA",
-  "DEDICAR",
-  "ATRACCION",
-  "ACTIVO",
-  "YACER",
-  "TOALLA",
-  "SELVA",
-  "SANTUARIO",
-  "SABANA",
-  "REVISION",
-  "PRETENDER",
-  "PITO",
-  "ORDENADO",
-  "INGENIERO",
-  "DESEADO",
-  "CALZON",
-  "AGARRE",
-  "AGALLA",
-  "SALARIO",
-  "PLUMA",
-  "NIETO",
-  "LILA",
-  "DRAMA",
-  "CHOCAR",
-  "BLOQUE",
-  "VECINDARIO",
-  "VALIOSO",
-  "TRAFICANTE",
-  "RETRATO",
-  "RECUPERADO",
-  "GUITARRA",
-  "FILOSOFIA",
-  "CRANEO",
-  "CONECTAR",
-  "ASCO",
-  "ALIVIO",
-  "TIMON",
-  "SOÑADO",
-  "RECIENTE",
-  "QUEMADO",
-  "PRIVILEGIO",
-  "MOLESTIA",
-  "LUJO",
-  "DISEÑADO",
-  "CLASICO",
-  "VIOLAR",
-  "SECO",
-  "LOCALIZADO",
-  "JAZZ",
-  "JABON",
-  "INTERNO",
-  "INICIO",
-  "FELICITAR",
-  "CONTENIDO",
-  "COMPUTADOR",
-  "BICHO",
-  "ARMAR",
-  "ACONSEJAR",
-  "SURGIR",
-  "SUELTO",
-  "SOLICITUD",
-  "RENTA",
-  "RAMERA",
-  "PORTADA",
-  "GRANJERO",
-  "ECONOMIA",
-  "DUEÑA",
-  "ACUSACION",
-  "TELA",
-  "SOSTENER",
-  "REHEN",
-  "PLAGA",
-  "PERIMETRO",
-  "MARICON",
-  "GALERIA",
-  "FORENSE",
-  "BOXEADOR",
-  "BARRERA",
-  "APLAUSO",
-  "AMENAZAR",
-  "AGUILA",
-  "TALLER",
-  "SATISFECHO",
-  "RODAR",
-  "RECORD",
-  "GENEROSO",
-  "FALLAR",
-  "FACULTAD",
-  "ETAPA",
-  "EGOISTA",
-  "DUELO",
-  "CUADRA",
-  "CAJON",
-  "CAGAR",
-  "VAGON",
-  "TOTENKOPF",
-  "TATUAJE",
-  "TARTA",
-  "ROJA",
-  "REMOTO",
-  "MARGEN",
-  "GATILLO",
-  "GANANCIA",
-  "FATAL",
-  "ELEFANTE",
-  "BOXEO",
-  "BONDAD",
-  "BATALLON",
-  "TUMOR",
-  "RINCON",
-  "REDUCIR",
-  "PROFESION",
-  "MALETIN",
-  "INYECCION",
-  "ENVUELTO",
-  "EDICION",
-  "DETERMINAR",
-  "CABALLERIA",
-  "BARBA",
-  "SINDICATO",
-  "SEPTIMO",
-  "SENSIBLE",
-  "MAMITA",
-  "FILETE",
-  "DIANA",
-  "COMUNICAR",
-  "PUÑADO",
-  "POLICIAL",
-  "LESION",
-  "JOVENCITA",
-  "EXTRANJERO",
-  "EXCEPCION",
-  "DOLOROSO",
-  "DESTINADO",
-  "COMEDOR",
-  "CAVAR",
-  "BANDEJA",
-  "ALIMENTO",
-  "ACTIVAR",
-  "TACO",
-  "REVELAR",
-  "PLASTICO",
-  "OBLIGAR",
-  "MARINE",
-  "LITERATURA",
-  "FRAUDE",
-  "CHEF",
-  "CEREBRAL",
-  "CELO",
-  "APRECIAR",
-  "MANTENIDO",
-  "FILMAR",
-  "ESTADIO",
-  "ENCENDIDO",
-  "CONCLUSION",
-  "AUDICION",
-  "ASISTIR",
-  "ARDER",
-  "VIETNAM",
-  "VELOZ",
-  "SIMILAR",
-  "QUEMADURA",
-  "NAZI",
-  "MARCHAR",
-  "LUCHADO",
-  "EXCESO",
-  "DIRECTORA",
-  "DELICIOSO",
-  "CONSTANTE",
-  "ARTILLERIA",
-  "ALGODON",
-  "ABISMO",
-  "TECNICO",
-  "SEMILLA",
-  "RIQUEZA",
-  "REVISADO",
-  "RASTREAR",
-  "PRESENTADO",
-  "ORINA",
-  "OPERAR",
-  "NAVEGAR",
-  "MODAL",
-  "IMPLICAR",
-  "RECLAMAR",
-  "PILDORA",
-  "PILA",
-  "JAMON",
-  "ITALIANO",
-  "GARRA",
-  "FRANCO",
-  "ARROZ",
-  "ORBITA",
-  "NARANJA",
-  "MUDAR",
-  "MARISCAL",
-  "BAILARINA",
-  "ARTERIA",
-  "ARMADURA",
-  "AHORRAR",
-  "REGION",
-  "PREFERIDO",
-  "NOVELA",
-  "LINO",
-  "HEMBRA",
-  "EQUILIBRIO",
-  "DESAYUNAR",
-  "DENTISTA",
-  "CONJUNTO",
-  "COBERTURA",
-  "CATORCE",
-  "SONDA",
-  "SOBRINA",
-  "LETRERO",
-  "GUARDADO",
-  "GRABADO",
-  "GENTIL",
-  "GALAXIA",
-  "FLOTAR",
-  "EVOLUCION",
-  "ARRIESGADO",
-  "VISPERA",
-  "VIOLENTO",
-  "VENGAR",
-  "SIDNEY",
-  "RAYA",
-  "OFENDER",
-  "MOSCU",
-  "MINI",
-  "INCLUSIVE",
-  "COMISARIA",
-  "COJON",
-  "CHAMPAÑA",
-  "CAPTURADO",
-  "ALIADO",
-  "AGRADECIDO",
-  "VIUDA",
-  "VERONICA",
-  "VAGO",
-  "PENDIENTE",
-  "MARIPOSA",
-  "FUGA",
-  "ENFERMERA",
-  "CAPILLA",
-  "CAFETERIA",
-  "MISTERIOSO",
-  "HORROR",
-  "FALDA",
-  "ENRIQUE",
-  "EJECUCION",
-  "DESCARGA",
-  "BATA",
-  "AUTOPSIA",
-  "ANIMAR",
-  "VAQUERO",
-  "SOGA",
-  "REFLEJO",
-  "PELEADO",
-  "INSISTIR",
-  "INCLUIDO",
-  "FILM",
-  "DUQUE",
-  "DECLARADO",
-  "ASTUTO",
-  "ARROJAR",
-  "AFIRMATIVO",
-  "VENDA",
-  "SORDO",
-  "SANDWICH",
-  "REGISTRAR",
-  "PESCA",
-  "OBSESION",
-  "MENSAJERO",
-  "HUESPED",
-  "ESTATAL",
-  "DERRIBAR",
-  "CONTROLADO",
-  "VIENTRE",
-  "TRANSMISOR",
-  "SENDERO",
-  "REZO",
-  "REPORTERO",
-  "OBLIGACION",
-  "MONITOR",
-  "MENU",
-  "MARICA",
-  "LIGERO",
-  "LASER",
-  "LABOR",
-  "FEBRERO",
-  "CALLADO",
-  "CACERIA",
-  "CACA",
-  "ALABADO",
-  "VOLANTE",
-  "TORTURA",
-  "SOLTERO",
-  "REGIMIENTO",
-  "RECORRER",
-  "MENTIDO",
-  "LIQUIDO",
-  "INFANTERIA",
-  "ESPAÑA",
-  "EQUIVOCO",
-  "ENOJAR",
-  "EJECUTIVO",
-  "BOVEDA",
-  "AFECTO",
-  "VOLADO",
-  "TURISTA",
-  "TIMIDO",
-  "SENADORA",
-  "SACRIFICAR",
-  "RELIQUIA",
-  "REACTOR",
-  "PADRINO",
-  "ORILLA",
-  "OFRECIDO",
-  "LEVE",
-  "IGNORAR",
-  "DOSCIENTOS",
-  "DOMINAR",
-  "CRITICO",
-  "ASILO",
-  "TESTAMENTO",
-  "TERRORISMO",
-  "SOPLAR",
-  "SOFTWARE",
-  "ROMAN",
-  "REALIZADO",
-  "POSTAL",
-  "POESIA",
-  "PACIFICO",
-  "ORCO",
-  "MURALLA",
-  "MENELAO",
-  "LUCHADOR",
-  "INGENIERIA",
-  "GUARIDA",
-  "GINEBRA",
-  "GEMELO",
-  "GARANTIA",
-  "FEDERACION",
-  "EXPRESAR",
-  "DOMINIO",
-  "DESPEGUE",
-  "CUBO",
-  "BONO",
-  "BANDAR",
-  "TEMPORAL",
-  "SAJON",
-  "RETRASADO",
-  "POLIZA",
-  "PASTO",
-  "PANTANO",
-  "OBTENIDO",
-  "LOGICO",
-  "INVERSION",
-  "GRAMO",
-  "FIJADO",
-  "ESFERA",
-  "EJECUTAR",
-  "DIFUNTO",
-  "COSITA",
-  "CONTADOR",
-  "ARTEFACTO",
-  "ARROGANTE",
-  "ANAKIN",
-  "VOTAR",
-  "PENSION",
-  "ORGANIZADO",
-  "MITO",
-  "INFARTO",
-  "GANCHO",
-  "GALLINA",
-  "EXPEDICION",
-  "ESPIRITUAL",
-  "DIGNIDAD",
-  "DEFINICION",
-  "CONFIADO",
-  "TORPEDO",
-  "TORO",
-  "SALCHICHA",
-  "REVES",
-  "MORFINA",
-  "MICROFONO",
-  "MEDIANTE",
-  "MAGNETO",
-  "LIBERADO",
-  "HORNO",
-  "ESCANDALO",
-  "CUERNO",
-  "CARTUCHO",
-  "APESTOSO",
-  "AGRESION",
-  "ABORTAR",
-  "VESTIR",
-  "RESUELTO",
-  "RECORRIDO",
-  "NATE",
-  "LAMPARA",
-  "INFANCIA",
-  "INDICADO",
-  "EVALUACION",
-  "CANADA",
-  "SUPLICAR",
-  "SEPARADO",
-  "PORCENTAJE",
-  "PICNIC",
-  "PESTE",
-  "NONO",
-  "MOSTRADO",
-  "MECANICA",
-  "MAQUILLAJE",
-  "MANIOBRA",
-  "GRABACION",
-  "GENETICA",
-  "COMPARAR",
-  "CAPULLO",
-  "ANUNCIAR",
-  "ANTENA",
-  "VISUAL",
-  "TRAIDO",
-  "TRAICIONAR",
-  "RAIZ",
-  "POBREZA",
-  "OGRO",
-  "MATRICULA",
-  "LIBERACION",
-  "JADE",
-  "IRIS",
-  "ESTRELLAR",
-  "ESTACAR",
-  "DETENCION",
-  "DAÑADO",
-  "CORRUPCION",
-  "CAPTURAR",
-  "BOTAR",
-  "ALBUM",
-  "TORTA",
-  "TOKIO",
-  "SUPERVISOR",
-  "PRUDENTE",
-  "ORINAR",
-  "MARCADOR",
-  "LASTIMADO",
-  "JURAMENTO",
-  "HUEVON",
-  "HALCON",
-  "FUHRER",
-  "DIVINO",
-  "DESPERTADO",
-  "CONFESAR",
-  "CHUPAR",
-  "BRILLAR",
-  "BLOQUEAR",
-  "BASAR",
-  "ABUELITA",
-  "VARON",
-  "TEXTO",
-  "RENO",
-  "REBELION",
-  "RAZONABLE",
-  "PROCURAR",
-  "PORNO",
-  "PABELLON",
-  "METROPOLIS",
-  "GENE",
-  "CORREGIR",
-  "CEPILLO",
-  "CARBON",
-  "AVANZADO",
-  "ALAMBRE",
-  "ACOMPAÑAR",
-  "VELO",
-  "SEMENTAL",
-  "QUIROFANO",
-  "OVEJA",
-  "NOVATO",
-  "MUDO",
-  "MEAR",
-  "MARTILLO",
-  "JUZGADO",
-  "DOCUMENTAL",
-  "DIVERTIR",
-  "CULTO",
-  "CALCULO",
-  "ABEJA",
-  "TORAX",
-  "RUPTURA",
-  "REFERENCIA",
-  "RECHAZAR",
-  "PROMEDIO",
-  "NOVENTA",
-  "MELODIA",
-  "HUELGA",
-  "HABIL",
-  "EVACUACION",
-  "DESCIFRAR",
-  "DEBATE",
-  "CAROLINO",
-  "CARGAMENTO",
-  "CAMARERO",
-  "ALIAS",
-  "AJUSTAR",
-  "ADMIRADOR",
-  "SALUDABLE",
-  "RIVAL",
-  "RESPIRO",
-  "PLASMA",
-  "OTOÑO",
-  "NOVIA",
-  "INFANTIL",
-  "ESCOGIDO",
-  "DONCELLA",
-  "CRISTIANO",
-  "COMERCIO",
-  "COFRE",
-  "COCINERO",
-  "CHAMPAN",
-  "BELL",
-  "BAUL",
-  "ANUAL",
-  "ALERGICO",
-  "ABSURDO",
-  "ZEUS",
-  "SUPREMO",
-  "POLIS",
-  "LAZO",
-  "DESCRIBIR",
-  "CONTEO",
-  "CONSISTIR",
-  "CIFRA",
-  "CICLO",
-  "BROOKLYN",
-  "ASIGNADO",
-  "ACTA",
-  "YEGUA",
-  "TRIPLE",
-  "SIDA",
-  "SAUDITA",
-  "RITUAL",
-  "OCTAVO",
-  "MILO",
-  "HERENCIA",
-  "HALLOWEEN",
-  "FANATICO",
-  "EXTENDER",
-  "EXPLORAR",
-  "ETERNIDAD",
-  "ESTIRAR",
-  "ESTABLE",
-  "ENVIDIA",
-  "CLERIGO",
-  "BOBO",
-  "BANQUETE",
-  "ATLANTICO",
-  "ABORDAR",
-  "SEGUIDOR",
-  "REPORTAR",
-  "NIGEL",
-  "NAVAJA",
-  "MAGICO",
-  "LEVANTADO",
-  "HONRADO",
-  "FIBRA",
-  "ESTUDIADO",
-  "ESTRES",
-  "CARAVANA",
-  "BURLA",
-  "BANDIDO",
-  "AUSTRALIA",
-  "ATAUD",
-  "ARAR",
-  "ABDOMEN",
-  "VOMITAR",
-  "SESENTA",
-  "REPORTERA",
-  "RENUNCIA",
-  "RABIA",
-  "PUDRIR",
-  "PREVENIR",
-  "INVENTO",
-  "INTEGRIDAD",
-  "INSPECCION",
-  "GASTADO",
-  "ESCOLTA",
-  "DIBUJAR",
-  "DESAFIO",
-  "DEMORAR",
-  "DEFECTO",
-  "DALLAS",
-  "ADECUADO",
-  "UNICAMENTE",
-  "PERCEPCION",
-  "MOSCA",
-  "MEJORADO",
-  "LLAMA",
-  "FORMULA",
-  "ESTALLAR",
-  "ESCOPETA",
-  "EPIDEMIA",
-  "DEMOSTRADO",
-  "DEMOCRACIA",
-  "DELICADO",
-  "COSTILLA",
-  "CORTEZA",
-  "CONSULADO",
-  "CONFORME",
-  "ALTERAR",
-  "AFECTADO",
-  "ABOGADA",
-  "TORPE",
-  "SURF",
-  "PRINCE",
-  "PLAZO",
-  "MARINERO",
-  "LINAJE",
-  "INSECTO",
-  "FICHA",
-  "CHARLAR",
-  "TOBILLO",
-  "PATRICIO",
-  "FRITO",
-  "EINSTEIN",
-  "DIRIGIDO",
-  "DETECTOR",
-  "DAGA",
-  "CRIA",
-  "CORREGIDO",
-  "CARAMELO",
-  "BUQUE",
-  "AUTOMOVIL",
-  "ATLANTIC",
-  "ZORRO",
-  "VOSOTRAS",
-  "SALVADOR",
-  "QUEEN",
-  "PRENDER",
-  "POETA",
-  "PAÑUELO",
-  "MIGAJA",
-  "MARTIN",
-  "LANZADO",
-  "JALA",
-  "IRLANDES",
-  "INDICIO",
-  "IMITACION",
-  "ESCONDITE",
-  "CRIADA",
-  "COMEDIA",
-  "ARCA",
-  "TRIANGULO",
-  "TARDADO",
-  "SEPARAR",
-  "MULTA",
-  "MANTA",
-  "JUSTIFICAR",
-  "GRADUACION",
-  "FALLADO",
-  "EMBARAZO",
-  "DISEÑAR",
-  "COALICION",
-  "BURLAR",
-  "TRIPA",
-  "ROMEO",
-  "PEINADO",
-  "MEDIODIA",
-  "MASIVO",
-  "LOBULO",
-  "INFERIOR",
-  "GOLFO",
-  "FINO",
-  "DEPRESION",
-  "CESPED",
-  "CAPTURA",
-  "BINGO",
-  "AVISADO",
-  "AUTORIZADO",
-  "UTILIZADO",
-  "RECADO",
-  "PUPILA",
-  "PSICOPATA",
-  "PARADO",
-  "ORIENTE",
-  "LUCIO",
-  "GRANDEZA",
-  "ESTROPEAR",
-  "ESCOCIA",
-  "DETECTAR",
-  "DESTROZADO",
-  "CURVA",
-  "ATENTO",
-  "ASCENSO",
-  "VICE",
-  "VIBORA",
-  "SUMAR",
-  "RECTO",
-  "PALOMITA",
-  "JUNGLA",
-  "GRANADO",
-  "EMAIL",
-  "CALVO",
-  "APRENDIZ",
-  "ANALIZAR",
-  "ANALITICO",
-  "ALIVIAR",
-  "YARDA",
-  "TORNO",
-  "SUJETAR",
-  "QUIMICO",
-  "PRESIDENTA",
-  "OBSERVADOR",
-  "MOLINO",
-  "MOJADO",
-  "ENOJO",
-  "DIVIDIR",
-  "DETROIT",
-  "CAPSULA",
-  "BASTON",
-  "BARRIL",
-  "ZAPATILLA",
-  "VESTUARIO",
-  "TIERNO",
-  "SEDE",
-  "RESUMEN",
-  "RELIGIOSO",
-  "RASTREO",
-  "PREDECIR",
-  "OPERADORA",
-  "MICHIGAN",
-  "MADRINA",
-  "HONRA",
-  "GROSERO",
-  "EXQUISITO",
-  "EXPERTA",
-  "ETIQUETAR",
-  "AFICIONADO",
-  "VACIAR",
-  "TUBERIA",
-  "TANGO",
-  "SOLTERA",
-  "RUINA",
-  "PUERCO",
-  "PORTADO",
-  "PESE",
-  "MORFEO",
-  "MOBILE",
-  "MARCADO",
-  "LIBRAR",
-  "EXPULSADO",
-  "ESENCIAL",
-  "EDUCADO",
-  "DORMIDO",
-  "DEMANDAR",
-  "CONDUCTO",
-  "ARRECIFE",
-  "APROXIMAR",
-  "USADO",
-  "TRAGAR",
-  "TELEGRAMA",
-  "REVIVIR",
-  "PIZCA",
-  "PARACAIDAS",
-  "OFICIO",
-  "MOCHILA",
-  "LIMOSINA",
-  "INMENSO",
-  "INGRESO",
-  "HECTOR",
-  "FRAGIL",
-  "ELECTRICA",
-  "EBRIO",
-  "DEVUELTO",
-  "DESAFIAR",
-  "CALENDARIO",
-  "APRESURAR",
-  "ALGUNA",
-  "ACUSA",
-  "VULGAR",
-  "VELADA",
-  "TENDER",
-  "TACTICA",
-  "SUMINISTRO",
-  "RESERVADO",
-  "RAMA",
-  "PROFECIA",
-  "PAPITO",
-  "MANDATO",
-  "FACTURA",
-  "EXHIBICION",
-  "DIFICULTAD",
-  "DESCENSO",
-  "CONSUELO",
-  "CONFUSION",
-  "CHAVAL",
-  "CHAU",
-  "CENTIMETRO",
-  "CALCETIN",
-  "CABRA",
-  "BILLAR",
-  "AMBICION",
-  "ALUMNA",
-  "YOYO",
-  "YATE",
-  "VISITANTE",
-  "TIRADOR",
-  "REPORTAJE",
-  "REPARTIR",
-  "PROVISION",
-  "POSTURA",
-  "MENCIONADO",
-  "MAREA",
-  "LOTE",
-  "LLOVER",
-  "INVITADA",
-  "INVERTIDO",
-  "INDICE",
-  "HARTAR",
-  "FRENO",
-  "FRAGMENTO",
-  "ESCRITURA",
-  "DROGADO",
-  "DESPIDO",
-  "DEFENSOR",
-  "COCO",
-  "CHALECO",
-  "CAMARERA",
-  "BANG",
-  "ASEGURADO",
-  "AÑADIR",
-  "ACUSAR",
-  "VESTIBULO",
-  "SIRENA",
-  "PORTERO",
-  "ORGANISMO",
-  "OBSTANTE",
-  "NUDO",
-  "NINA",
-  "NEGADO",
-  "NAVAL",
-  "LINTERNA",
-  "HACHA",
-  "FORZADO",
-  "ETICO",
-  "CUADRANTE",
-  "CUADERNO",
-  "CORO",
-  "COLAPSO",
-  "CALORIA",
-  "CACHORRO",
-  "BOMBARDERO",
-  "APARECIDO",
-  "ACUDIR",
-  "ZERO",
-  "SUERO",
-  "SETENTA",
-  "REPOSAR",
-  "REEMPLAZAR",
-  "PRODUCIDO",
-  "PRESTAMO",
-  "PERMANENTE",
-  "IRLANDA",
-  "INVENTADO",
-  "INSIGNIA",
-  "HABITANTE",
-  "GUIAR",
-  "GRANADA",
-  "EXPLORADOR",
-  "EURO",
-  "ESPANTOSO",
-  "ENTIDAD",
-  "EMOCIONAL",
-  "EMOCIONAR",
-  "DEPRIMIDO",
-  "COINCIDIR",
-  "APLICAR",
-  "AGUANTE",
-  "AGACHAR",
-  "VAPOR",
-  "TRIUNFO",
-  "TRAMAR",
-  "TIMBRE",
-  "SESO",
-  "RETRASO",
-  "QUINIENTOS",
-  "PAÑAL",
-  "MATON",
-  "LANGOSTA",
-  "HACIENDA",
-  "GRANERO",
-  "GLORIOSO",
-  "ENTIERRO",
-  "CREENCIA",
-  "ATASCAR",
-  "ARSENIO",
-  "ARQUERO",
-  "ACERA",
-  "VIRTUD",
-  "TRONCO",
-  "TORTUGA",
-  "TASA",
-  "SUCESO",
-  "SEPARACION",
-  "SENO",
-  "SALMON",
-  "REGISTRADO",
-  "POTENTE",
-  "POSTRE",
-  "PEDO",
-  "INVADIR",
-  "HABITO",
-  "ESCOCES",
-  "ENFOQUE",
-  "DERROTADO",
-  "CONSERVA",
-  "CIGARRO",
-  "CHIMENEA",
-  "CANALLA",
-  "VALVULA",
-  "SUICIDA",
-  "SALVACION",
-  "PATRIA",
-  "MERCED",
-  "MATRIZ",
-  "MARQUES",
-  "HAMBRIENTO",
-  "ESPINA",
-  "CUERVO",
-  "COSMO",
-  "CARMEN",
-  "CANCHA",
-  "BOLETIN",
-  "BIGOTE",
-  "ARDILLA",
-  "APROBACION",
-  "ANTIDOTO",
-  "TRAGICO",
-  "TELEFONICO",
-  "SAUDITO",
-  "RODEAR",
-  "RIÑON",
-  "OPERA",
-  "MISERIA",
-  "MARTE",
-  "LATIR",
-  "KELVIN",
-  "JEQUE",
-  "INGRESAR",
-  "FRASCO",
-  "FRACASADO",
-  "ESCANER",
-  "CUÑADO",
-  "CUBA",
-  "CONQUISTA",
-  "CONGELADO",
-  "CONCILIO",
-  "CASTIGADO",
-  "BORG",
-  "BLOQUEO",
-  "ARTIFICIAL",
-  "VENA",
-  "TENTACION",
-  "SUGERENCIA",
-  "SIMPATICO",
-  "PRIMARIO",
-  "LINUX",
-  "LATIN",
-  "INSULTO",
-  "INICIAL",
-  "GALA",
-  "ESTANCIA",
-  "ESCALAR",
-  "ENCERRADO",
-  "EMPUJE",
-  "DISTINGUIR",
-  "DISEÑADOR",
-  "COMPLICE",
-  "AROMA",
-  "APOYADO",
-  "ANCESTRO",
-  "VALLA",
-  "SIESTA",
-  "SATISFACER",
-  "SAGA",
-  "REGALAR",
-  "PRONOSTICO",
-  "PORTADOR",
-  "ORBE",
-  "MANDA",
-  "INSULTAR",
-  "INEVITABLE",
-  "FALLECER",
-  "DESACTIVAR",
-  "CUNA",
-  "CIERRE",
-  "ATAJO",
-  "ASADO",
-  "APROBAR",
-  "ALIENIGENO",
-  "ADICCION",
-  "WILD",
-  "VOLUNTARIO",
-  "VARA",
-  "SANGUINEO",
-  "REVOLVER",
-  "REFLEJAR",
-  "PROPINA",
-  "NOMBRAR",
-  "MARGE",
-  "INUSUAL",
-  "IMAGINADO",
-  "HABITUAL",
-  "FRIJOL",
-  "EXCITANTE",
-  "EMPACAR",
-  "COMICO",
-  "BILLETERA",
-  "APRISA",
-  "APETITO",
-  "ALMOHADA",
-  "UMBRELLA",
-  "TERMINADO",
-  "TARADO",
-  "SOPLON",
-  "ROBLE",
-  "REVENTAR",
-  "MONUMENTO",
-  "MODERNO",
-  "LUNAR",
-  "LECHO",
-  "JAQUE",
-  "INJUSTO",
-  "FUGITIVO",
-  "ESCOTILLA",
-  "ESCOLAR",
-  "CUALIDAD",
-  "CODO",
-  "BRUTO",
-  "BRISA",
-  "ATERRADOR",
-  "ARMAMENTO",
-  "AMIGUITO",
-  "AMENAZADO",
-  "TRINEO",
-  "SUDOR",
-  "RESTAURAR",
-  "RENUNCIO",
-  "RECHAZADO",
-  "OCCIDENTAL",
-  "OBSEQUIO",
-  "MATEMATICA",
-  "MANIPULAR",
-  "LEGION",
-  "LEGALMENTE",
-  "INCOMODO",
-  "HIPOTECA",
-  "HEMISFERIO",
-  "GORILA",
-  "FUNDAR",
-  "EXTRAER",
-  "DESTROZAR",
-  "CARDIACO",
-  "VIOLADO",
-  "TOMADO",
-  "TABLERO",
-  "SUSPENDIDO",
-  "SELECCION",
-  "RINGO",
-  "REGIMEN",
-  "RECHAZO",
-  "RASTREADOR",
-  "PLANTAR",
-  "PALANCA",
-  "MANI",
-  "LUNATICO",
-  "LEVANTE",
-  "JOVENCITO",
-  "INVISIBLE",
-  "HAWAI",
-  "GRIPE",
-  "ENCONTRADO",
-  "DESPLIEGUE",
-  "CRIO",
-  "CORDERO",
-  "COLORADO",
-  "BOMBARDEAR",
-  "BILBO",
-  "ZUMO",
-  "VEREDICTO",
-  "TOMOGRAFIA",
-  "TAXISTA",
-  "SIRVIENTA",
-  "RABINO",
-  "POPE",
-  "PARTICULA",
-  "OBRERO",
-  "MOVIDA",
-  "MONTADO",
-  "HONRAR",
-  "FORMULARIO",
-  "FASTIDIAR",
-  "ESCORIA",
-  "EGIPTO",
-  "DISFRUTADO",
-  "DEVON",
-  "DEDUCIR",
-  "CATETER",
-  "BARRO",
-  "BALANCE",
-  "ARIZONA",
-  "ARDIENTE",
-  "AFIRMAR",
-  "ZOOLOGICO",
-  "YANKEE",
-  "VIVIENTE",
-  "VECINA",
-  "TEQUILA",
-  "SUPERHEROE",
-  "SIMULACION",
-  "SEMESTRE",
-  "PROF",
-  "PIPA",
-  "OPONENTE",
-  "NATIONAL",
-  "MORGUE",
-  "MILICIA",
-  "JEEP",
-  "HOMOSEXUAL",
-  "FLUIDO",
-  "FIJO",
-  "FARO",
-  "EXTENSION",
-  "ELIMINADO",
-  "DUENDE",
-  "DINOSAURIO",
-  "CONCERNIR",
-  "COMUNICADO",
-  "BIENESTAR",
-  "ARGUMENTO",
-  "AMBER",
-  "ALTITUD",
-  "AGOTADO",
-  "VETERANO",
-  "SOLEDAD",
-  "SERMON",
-  "REGULAR",
-  "REEMPLAZO",
-  "PALA",
-  "LEMA",
-  "INTRODUCIR",
-  "INFECTADO",
-  "GUERRERA",
-  "CRUZADA",
-  "CORRECCION",
-  "CORDON",
-  "COLUMBINE",
-  "CALIDO",
-  "CADERA",
-  "BRUTAL",
-  "BRECHA",
-  "ATRAIDO",
-  "VINCULO",
-  "VAGABUNDO",
-  "TRANSMITE",
-  "SUPON",
-  "RENDIR",
-  "RELATO",
-  "RECONOCIDO",
-  "RAMON",
-  "PATAN",
-  "PARANOIA",
-  "ORACION",
-  "NOBEL",
-  "NASA",
-  "INOCENCIA",
-  "IMPLANTE",
-  "IDOLO",
-  "HOCKEY",
-  "FICCION",
-  "ELFO",
-  "DIAZ",
-  "DESCUENTO",
-  "CUOTA",
-  "COPIADO",
-  "CONFUSO",
-  "CANGREJO",
-  "BRISTOL",
-  "BOYA",
-  "BOCADILLO",
-  "APERTURA",
-  "ANULAR",
-  "ANFITRION",
-  "TOLERAR",
-  "TIRADA",
-  "RANA",
-  "PROFETA",
-  "OCUPACION",
-  "NOVEDAD",
-  "NINJA",
-  "MUTACION",
-  "MENTAR",
-  "MADAM",
-  "LEÑA",
-  "JUPITER",
-  "INESPERADO",
-  "GORRA",
-  "FEMENINO",
-  "ESQUELETO",
-  "DORADO",
-  "DONACION",
-  "DISCIPULO",
-  "DIECISIETE",
-  "CHISTOSO",
-  "CAVIAR",
-  "CATEGORIA",
-  "CAJERO",
-  "BREAR",
-  "BALAZO",
-  "APARTADO",
-  "ACTIVADO",
-  "TRIO",
-  "TRAMA",
-  "TEMPLARIO",
-  "SOBREDOSIS",
-  "SAKE",
-  "PUJAR",
-  "MURCIELAGO",
-  "MECANICO",
-  "MARTINI",
-  "MANADA",
-  "LEGITIMO",
-  "HONDO",
-  "FISCALIA",
-  "DESPEGAR",
-  "CUESTIONAR",
-  "COLCHON",
-  "CLASICA",
-  "CAVIDAD",
-  "CALMADO",
-  "BATIDO",
-  "BASICO",
-  "ARRASTRAR",
-  "YANG",
-  "TOCINO",
-  "TENDENCIA",
-  "SOBRETODO",
-  "SERVIDOR",
-  "REPUGNANTE",
-  "QUEBRAR",
-  "PROCEDER",
-  "PROA",
-  "PRIVADOS",
-  "OFENDA",
-  "GRANDOTE",
-  "GABINETE",
-  "FRUTO",
-  "FORZAR",
-  "ESCUADRA",
-  "DESCARTAR",
-  "CUANTICO",
-  "COTTON",
-  "CANASTA",
-  "BOLO",
-  "BAILARIN",
-  "APURO",
-  "APAGADO",
-  "AFRONTAR",
-  "ACELERAR",
-  "ULTRA",
-  "TEAM",
-  "SUICIDAR",
-  "RETORNO",
-  "RESIDIR",
-  "PEGUE",
-  "OPUESTO",
-  "MOISES",
-  "MATANZA",
-  "MARRON",
-  "LANZANDO",
-  "INTIMIDAD",
-  "GRATITUD",
-  "EXCAVACION",
-  "ELECTRICO",
-  "DISTURBIO",
-  "DECIMO",
-  "DECENA",
-  "COUNTY",
-  "CORLEONE",
-  "COOPERAR",
-  "CONTRASEÑA",
-  "CEREAL",
-  "CAZADO",
-  "BOMBARDEO",
-  "BISTEC",
-  "BALLENA",
-  "APUNTE",
-  "ACTUADO",
-  "VARIEDAD",
-  "VANO",
-  "REFRESCO",
-  "PARADERO",
-  "ODISEA",
-  "OBSERVADO",
-  "MOVIDO",
-  "MOSTAZA",
-  "INVOLUCRAR",
-  "HERMANITO",
-  "FINANCIERA",
-  "DOÑA",
-  "DIABLOS",
-  "CREADOS",
-  "CREADOR",
-  "COMUNISTA",
-  "COMPUESTO",
-  "COARTADA",
-  "CIENTIFICA",
-  "CHICLE",
-  "CERRADURA",
-  "CERA",
-  "BURGER",
-  "ANOTAR",
-  "AGREGAR",
-  "VIGILANTE",
-  "TROYANO",
-  "TELEVISOR",
-  "REFUGIADO",
-  "POSADA",
-  "PESIMO",
-  "NOMBRADO",
-  "NECESITADO",
-  "MONJA",
-  "MOLESTADO",
-  "MERITO",
-  "MANTECA",
-  "MADURO",
-  "LUCA",
-  "LIBRETA",
-  "JARDINERO",
-  "ESCLAVA",
-  "ELEVAR",
-  "DIRECTIVA",
-  "COMPORTAR",
-  "COMPENSAR",
-  "CHISME",
-  "CAPITANA",
-  "BURBUJA",
-  "BODEGA",
-  "AVARICIA",
-  "ATRASADO",
-  "ANALISTA",
-  "ALBA",
-  "TRANSMITIR",
-  "SUETER",
-  "SECUESTRAR",
-  "REVELADO",
-  "RESPETADO",
-  "RARAMENTE",
-  "PRECISION",
-  "PRECAUCION",
-  "PANZA",
-  "NOCTURNO",
-  "NOCION",
-  "IMPERIAL",
-  "HAYES",
-  "GASEOSA",
-  "FRONTAL",
-  "FORMADO",
-  "FARSA",
-  "ESTAFA",
-  "ESPARTAR",
-  "EMPEORAR",
-  "DIPUTADO",
-  "DEVOCION",
-  "CONVOY",
-  "COMPUERTA",
-  "CHEQUEAR",
-  "BUZON",
-  "BOTIN",
-  "ASALTAR",
-  "ARREPENTIR",
-  "APODO",
-  "AJEDREZ",
-  "ADJUNTO",
-  "ABUSAR",
-  "VOLADOR",
-  "VAINILLA",
-  "TRASLADO",
-  "SUSPENSION",
-  "SUPERADO",
-  "SODA",
-  "SATO",
-  "REPARTO",
-  "RELLENAR",
-  "RECOGIDO",
-  "PRIVACIDAD",
-  "PEREGRIN",
-  "NUMEROSO",
-  "MOCOSO",
-  "MEXICANO",
-  "MARLA",
-  "IRONICO",
-  "INTERFERIR",
-  "INTENSO",
-  "HUNDIR",
-  "HORIZONTE",
-  "HOMO",
-  "GILIPOLLAS",
-  "FEROZ",
-  "ESTIMAR",
-  "ESPECTRO",
-  "EMPLEADA",
-  "EMPIRE",
-  "DOMINA",
-  "COCTEL",
-  "CARVER",
-  "CARDENAL",
-  "AZAR",
-  "AUTOGRAFO",
-  "ATENTADO",
-  "ARZOBISPO",
-  "ANIMA",
-  "ABANDONO",
-  "VUDU",
-  "VILLANO",
-  "TRIBUTO",
-  "TEMBLAR",
-  "REPASAR",
-  "REINADO",
-  "PROVOCADO",
-  "PINCHE",
-  "PICAR",
-  "PERVERTIDO",
-  "PARLAMENTO",
-  "OLLA",
-  "MUSICO",
-  "MONGO",
-  "MANDIBULA",
-  "LEGADO",
-  "INSTRUCTOR",
-  "GENERAR",
-  "FORO",
-  "ENFERMERIA",
-  "CONSUMAR",
-  "CONCEDER",
-  "CLON",
-  "CESTA",
-  "CEDAR",
-  "BLOQUEADO",
-  "BITACORA",
-  "BASURERO",
-  "AUMENTADO",
-  "APLASTAR",
-  "ANDROIDE",
-  "VIENA",
-  "TOPE",
-  "SUIZO",
-  "REALEZA",
-  "PUBLICAR",
-  "OPERADOR",
-  "NOTICIERO",
-  "MAYA",
-  "MARCIAL",
-  "MANCHESTER",
-  "INTERROGAR",
-  "HERMANITA",
-  "HALAR",
-  "GALO",
-  "FLAN",
-  "EXITOSO",
-  "EXISTIDO",
-  "EVADIR",
-  "ESTANQUE",
-  "ENTRAÑA",
-  "ENCUBIERTO",
-  "DISFRAZADO",
-  "CONCRETO",
-  "CLEMENTINA",
-  "CLAVO",
-  "CHISPA",
-  "CHESTER",
-  "AMPOLLA",
-  "AMABILIDAD",
-  "YODA",
-  "YANQUI",
-  "VIAJERO",
-  "VALENTIA",
-  "VAGAR",
-  "UNIVERSAL",
-  "TERREMOTO",
-  "SIERVO",
-  "SALTADO",
-  "ROTACION",
-  "REACCIONAR",
-  "PULGAR",
-  "PLOMO",
-  "PEGASO",
-  "PEGADOS",
-  "PAISAJE",
-  "PAGANO",
-  "OCHENTA",
-  "NIÑITO",
-  "MEDULA",
-  "LAMENTAR",
-  "LAMER",
-  "JARRA",
-  "INTESTINO",
-  "INTENSIDAD",
-  "FUMADO",
-  "FABRICAR",
-  "ESTRENO",
-  "EJECUTADO",
-  "DONANTE",
-  "DISPUTA",
-  "DIABETES",
-  "CURADO",
-  "CATOLICO",
-  "CASTIGAR",
-  "CAMPESINO",
-  "BURDEL",
-  "BRAZALETE",
-  "BANANA",
-  "AVERGONZAR",
-  "AULA",
-  "AMEN",
-  "AMARGO",
-  "AHORRO",
-  "AHOGAR",
-  "ADUANA",
-  "VERGONZOSO",
-  "VAGINA",
-  "SUSTITUTO",
-  "SUSPENDER",
-  "SUAVEMENTE",
-  "SELLAR",
-  "QUEBRADO",
-  "PROTESTA",
-  "PROMOCION",
-  "POSTE",
-  "PILLAR",
-  "ORDINARIO",
-  "MILIGRAMO",
-  "MEDICACION",
-  "MAYORMENTE",
-  "MAQUINARIA",
-  "MALETERO",
-  "IMITAR",
-  "HORMIGA",
-  "ESTRIBOR",
-  "ESCOBA",
-  "EMISION",
-  "EMBOSCADA",
-  "CRUCIAL",
-  "CONTACTADO",
-  "CHATARRA",
-  "BLUSA",
-  "AUMENTANDO",
-  "ATARDECER",
-  "ATAR",
-  "ASTRONAUTA",
-  "ASOCIADO",
-  "AMENAZANDO",
-  "AJUSTE",
-  "VITAMINA",
-  "TENSO",
-  "TACTO",
-  "PURE",
-  "PROCURADOR",
-  "PORCHE",
-  "MOZO",
-  "MANGA",
-  "LOCUS",
-  "HALEH",
-  "GIMNASIA",
-  "FLACO",
-  "EXCLUSIVA",
-  "ESQUIVAR",
-  "ESPLENDIDO",
-  "ELEVADOR",
-  "CUARENTENA",
-  "CRACK",
-  "CHAO",
-  "CARNADA",
-  "CARGADOR",
-  "CAMINATA",
-  "BLUES",
-  "BAILADO",
-  "ATLANTA",
-  "ARABE",
-  "ZANAHORIA",
-  "VULNERABLE",
-  "SUSHI",
-  "REGAR",
-  "RECORTE",
-  "PULGADA",
-  "PROTESTO",
-  "PISAR",
-  "PAPELEO",
-  "PACER",
-  "ORAR",
-  "OPERATIVO",
-  "OFENSIVA",
-  "MONASTERIO",
-  "MASON",
-  "KAPLAN",
-  "FILTRO",
-  "ESPONJA",
-  "ENTUSIASMO",
-  "DROIDE",
-  "DINAMITA",
-  "DESVIAR",
-  "CUIDADOSO",
-  "CARROZA",
-  "CAPTAR",
-  "CALENTAR",
-  "BABOR",
-  "AUSENTE",
-  "ARBUSTO",
-  "AHORRADO",
-  "ADRENALINA",
-  "VIOLADOR",
-  "VIGILADO",
-  "TESIS",
-  "TERAPEUTA",
-  "SUBASTA",
-  "SALDAR",
-  "PURAMENTE",
-  "PSICOLOGIA",
-  "PORCION",
-  "PINTOR",
-  "PILOTEAR",
-  "ORQUESTA",
-  "METEORITO",
-  "MERCENARIO",
-  "MARCHADO",
-  "LLANTA",
-  "INTERNADO",
-  "IGNORANCIA",
-  "HOSTIL",
-  "GUARDERIA",
-  "ESPIAR",
-  "DIVIDIDO",
-  "DELGADO",
-  "CONTINENTE",
-  "COMPROBADO",
-  "COLUMBIA",
-  "COLESTEROL",
-  "CENTINELA",
-  "BANCA",
-  "ALFEREZ",
-  "VERGA",
-  "TROFEO",
-  "SOLICITADO",
-  "RIPEAR",
-  "RECONTAR",
-  "PAUSA",
-  "PATRIOTA",
-  "MILLONARIO",
-  "LANCHA",
-  "LADRILLO",
-  "LABERINTO",
-  "INTRUSO",
-  "INSOLENTE",
-  "ILUMINAR",
-  "GRUA",
-  "GRAVEMENTE",
-  "GORRO",
-  "GATA",
-  "FARMACIA",
-  "EXPONER",
-  "ESTACIONAR",
-  "ENTORNO",
-  "ENSAYAR",
-  "DELANTERO",
-  "COMPRADOR",
-  "CLARIDAD",
-  "CARPA",
-  "CARNET",
-  "CALCULAR",
-  "BETA",
-  "AUDIO",
-  "ARSENAL",
-  "APARICION",
-  "ADQUIRIR",
-  "ACEPTABLE",
-  "TRAPO",
-  "TORTURADO",
-  "TICKET",
-  "TESTIFICAR",
-  "TERRESTRE",
-  "ROYAL",
-  "PROYECTIL",
-  "PRONUNCIAR",
-  "POPA",
-  "NUCA",
-  "NAVEGACION",
-  "MICRO",
-  "MANIACO",
-  "MANAR",
-  "GENESIS",
-  "ESTUFA",
-  "ESTROPEADO",
-  "ESPUMA",
-  "ESLABON",
-  "DESPRECIO",
-  "DERRAME",
-  "DELFIN",
-  "CUADRADO",
-  "COMIC",
-  "CARRUAJE",
-  "CAMILLA",
-  "CALIGRAFIA",
-  "BUFALO",
-  "BANQUERO",
-  "AUTOMATICO",
-  "ATRACO",
-  "ARRANQUE",
-  "AGRESIVO",
-  "AGITADO",
-  "ABORDO",
-  "TORNADO",
-  "SUCIEDAD",
-  "SOBERANO",
-  "PUNTERIA",
-  "PRESERVAR",
-  "PECADOR",
-  "PANQUEQUE",
-  "LIBRERIA",
-  "KHAN",
-  "JUDICIAL",
-  "INFORMANTE",
-  "HUERFANO",
-  "FINANCIERO",
-  "FILO",
-  "EXPLICADO",
-  "EDITORIAL",
-  "EDITORA",
-  "DROGADICTO",
-  "DIGITAL",
-  "DESCENDER",
-  "DEMENTE",
-  "COSER",
-  "CONDON",
-  "CHIVO",
-  "CASAMIENTO",
-  "CANCELADO",
-  "ASPIRAR",
-  "ALTAR",
-  "AISLADO",
-  "TRANSITO",
-  "RESPETABLE",
-  "RENCOR",
-  "RELLENO",
-  "PROVECHO",
-  "PRECRIMEN",
-  "POSEIDO",
-  "PILLADO",
-  "NATIVO",
-  "MITOLOGIA",
-  "MEZCLADO",
-  "MENDIGO",
-  "MEDALLON",
-  "MAFIOSO",
-  "LIMUSINA",
-  "LIMONADA",
-  "LEGENDARIO",
-  "INSTALAR",
-  "IMPLICADO",
-  "HONESTIDAD",
-  "GRADUADO",
-  "EXAGERAR",
-  "ESTEBAR",
-  "DRAMATICO",
-  "DETECTADO",
-  "COÑAC",
-  "COLOCADO",
-  "CEDER",
-  "CARRETA",
-  "APRETON",
-  "APRETADO",
-  "ANTRO",
-  "ADELANTADO",
-  "WHISKEY",
-  "VOLCAN",
-  "VISITADO",
-  "USUAL",
-  "TABERNA",
-  "SURGIDO",
-  "REMOVER",
-  "RECORDADO",
-  "PROVINCIA",
-  "PROVEEDOR",
-  "OPTIMISTA",
-  "OKEY",
-  "NALGA",
-  "MILORD",
-  "MEDIADO",
-  "LIQUIDAR",
-  "LECTOR",
-  "INTERPOL",
-  "HOLOGRAMA",
-  "HEREDAR",
-  "FUNDADOR",
-  "EVACUADO",
-  "ESTRECHO",
-  "ENFADAR",
-  "DONAR",
-  "CUMBRE",
-  "CONSUMO",
-  "CONCORDAR",
-  "CONCHA",
-  "CEBOLLA",
-  "CARTERO",
-  "BRAGA",
-  "BORRADO",
-  "BLEDO",
-  "BICI",
-  "BALLET",
-  "ATROPELLAR",
-  "ASAMBLEA",
-  "APUÑALAR",
-  "APODERAR",
-  "AMULETO",
-  "AMPLIO",
-  "ALTERADO",
-  "ABDOMINAL",
-  "WESTERN",
-  "VOLTEAR",
-  "TIJERAS",
-  "TALON",
-  "SARCOFAGO",
-  "SANGRIENTO",
-  "SACUDIR",
-  "RECLUTAR",
-  "PEON",
-  "PARANORMAL",
-  "OFRENDAR",
-  "MORETON",
-  "MAYORDOMO",
-  "LLANTO",
-  "HIMNO",
-  "HANGAR",
-  "FIRMEMENTE",
-  "ENVIDIAR",
-  "ENGENDRO",
-  "EMITIR",
-  "EMBARQUE",
-  "DINASTIA",
-  "DIMENSION",
-  "DIECISEIS",
-  "CULTURAL",
-  "COQUETEAR",
-  "CAMPUS",
-  "CALUROSO",
-  "BAGDAD",
-  "AZAFATA",
-  "ATREVIDO",
-  "ANTEOJOS",
-  "VOTANTE",
-  "VEGETAL",
-  "TEMIBLE",
-  "TAMPA",
-  "SIMIO",
-  "SEVERO",
-  "SECTA",
-  "RAMO",
-  "RACION",
-  "PUBLICISTA",
-  "PREVIO",
-  "POLVORA",
-  "ORFANATO",
-  "OPIO",
-  "OCCIDENTE",
-  "NIETA",
-  "MUSLO",
-  "LOTERIA",
-  "INMUNIDAD",
-  "IMPONER",
-  "EXTRACCION",
-  "EXTASIS",
-  "ESPIONAJE",
-  "ENVENENADO",
-  "DULZURA",
-  "DISMINUIR",
-  "DICTADOR",
-  "DESTELLAR",
-  "DESCORTES",
-  "DESCARGAR",
-  "DECADA",
-  "CULTIVO",
-  "CREADA",
-  "CEREZA",
-  "BULTO",
-  "BOLSON",
-  "BESADO",
-  "BAÑERA",
-  "ANGUSTIA",
-  "ALETA",
-  "ALCAIDE",
-  "VACUNA",
-  "TRASLADADO",
-  "TIBIO",
-  "TAHA",
-  "SUECO",
-  "SUDESTE",
-  "SELLADO",
-  "SADICO",
-  "RODAJE",
-  "RETRETE",
-  "REALISTA",
-  "PURPURA",
-  "PICADO",
-  "PESCADOR",
-  "PERFECCION",
-  "PANORAMA",
-  "PANDA",
-  "NUEZ",
-  "NOROESTE",
-  "NEVADA",
-  "MENTALIDAD",
-  "MACEDONIO",
-  "LONGITUD",
-  "INGLE",
-  "IDENTICO",
-  "ESTATURA",
-  "ESTANTE",
-  "DERIVA",
-  "DEPORTIVO",
-  "CULTIVAR",
-  "CONVENTO",
-  "CONTENEDOR",
-  "CONMOCION",
-  "COBRE",
-  "CELEBRIDAD",
-  "CARNICERO",
-  "CANADIENSE",
-  "BRETAÑA",
-  "ATUN",
-  "ARROGANCIA",
-  "ARBITRO",
-  "VECTOR",
-  "SEÑALAR",
-  "SELLA",
-  "RECLUTA",
-  "PSIQUICO",
-  "PROTOTIPO",
-  "PROPULSOR",
-  "PEZON",
-  "MAPACHE",
-  "MANICOMIO",
-  "LMPIAR",
-  "INTUICION",
-  "INTERPONER",
-  "INMORTAL",
-  "INGENIOSO",
-  "HONORAR",
-  "FUSIL",
-  "FRUSTRADO",
-  "FIAR",
-  "FINANCIAR",
-  "ESCUPIR",
-  "EMOCIONADO",
-  "DISTANTE",
-  "DECEPCION",
-  "DECANO",
-  "COMBINAR",
-  "BABILONIO",
-  "ARRODILLAR",
-  "ARMONIA",
-  "ANOMALIA",
-  "AMNESIA",
-  "AISLAR",
-  "ACUARIO",
-  "VIRGINIDAD",
-  "UMBRAL",
-  "TURCO",
-  "TITULAR",
-  "TARIFA",
-  "SUBURBIO",
-  "SILENCIOSO",
-  "SABOREAR",
-  "RENUNCIADO",
-  "RAMPA",
-  "PIONERO",
-  "PINGUINO",
-  "PERSA",
-  "ORIENTAL",
-  "NEUMATICO",
-  "MERO",
-  "MAYONESA",
-  "MANEJE",
-  "MAGNETICO",
-  "LATIDO",
-  "INFILTRADO",
-  "GELATINA",
-  "FRESNO",
-  "FABRICANTE",
-  "ELEVADO",
-  "ELECTRO",
-  "DENSIDAD",
-  "DEMOLICION",
-  "DEMENCIA",
-  "CARRIL",
-  "BALDE",
-  "BALCON",
-  "ANORMAL",
-  "AGARRADO",
-  "ACORDADO",
-  "TREGUA",
-  "TOAR",
-  "TACON",
-  "SPRAY",
-  "SIQUIATRA",
-  "SILO",
-  "SALOMON",
-  "REHACER",
-  "REDUCCION",
-  "RECTA",
-  "RECEPTOR",
-  "RACHA",
-  "QUEJAR",
-  "PRECISAR",
-  "POSTERIOR",
-  "PODRIDO",
-  "PELUCA",
-  "PELI",
-  "OMEGA",
-  "MERECIDO",
-  "MALDECIR",
-  "LISIAR",
-  "LAGUNA",
-  "IGNORANTE",
-  "HUMEDAD",
-  "GALACTICO",
-  "FOSO",
-  "FOSA",
-  "FOLLAR",
-  "FETO",
-  "FALLECIDO",
-  "EXCURSION",
-  "DEFENDIDO",
-  "DECENCIA",
-  "COSQUILLA",
-  "COMODIDAD",
-  "CHILE",
-  "CHARCO",
-  "CASILLA",
-  "CASERO",
-  "CABALGAR",
-  "BUFON",
-  "BRUTALIDAD",
-  "BANDO",
-  "ASOMBRAR",
-  "ANTEPASADO",
-  "ALQUILADO",
-  "ALERGIA",
-  "ALELUYA",
-  "VOMITO",
-  "TOLERANCIA",
-  "TARRO",
-  "SENDA",
-  "SATANAS",
-  "RESONANCIA",
-  "PROCESADOR",
-  "PREVISTO",
-  "PRESCINDIR",
-  "PRECIADO",
-  "PIMIENTA",
-  "PERSEGUIDO",
-  "PELUDO",
-  "OFENDIDO",
-  "NOVENO",
-  "NORESTE",
-  "NIÑEZ",
-  "MERLIN",
-  "MANTO",
-  "MAGDALENA",
-  "MAESE",
-  "LODO",
-  "LIMPIADO",
-  "LIMON",
-  "LIDERAZGO",
-  "IGUALDAD",
-  "HOMENAJE",
-  "GRABADORA",
-  "FUNDIDO",
-  "FRENAR",
-  "FLEXIBLE",
-  "FAVELA",
-  "EXPUESTO",
-  "ENTE",
-  "ENIGMA",
-  "ENFERMAR",
-  "ENCENDEDOR",
-  "ENCADENADO",
-  "ELEMENTAL",
-  "DETONAR",
-  "CRUELDAD",
-  "CONSULTAR",
-  "CONSUL",
-  "CONGELAR",
-  "COMODORO",
-  "CHULO",
-  "CALDERA",
-  "BUSCADOR",
-  "BURO",
-  "BATEAR",
-  "AURA",
-  "ATORADO",
-  "APOSTADO",
-  "ANTICIPO",
-  "ANTI",
-  "ANDEN",
-  "VISIBLE",
-  "VIRREY",
-  "TRACTOR",
-  "TORTURAR",
-  "TINIEBLA",
-  "TENDIDO",
-  "TALENTOSO",
-  "SUEGRA",
-  "SUDAR",
-  "SALINO",
-  "RETENER",
-  "RESIDUO",
-  "REANUDAR",
-  "RASGO",
-  "RADICAL",
-  "PROTEINA",
-  "POLLA",
-  "PERIODISMO",
-  "PERCIBIR",
-  "PEDIATRIA",
-  "PEDACITO",
-  "PARCE",
-  "PALOMA",
-  "OFENSA",
-  "NEMESIS",
-  "NARCOTICO",
-  "MERODEAR",
-  "MEDIANO",
-  "MANAGER",
-  "LUTO",
-  "LIGAR",
-  "LESBIANA",
-  "IRAQUI",
-  "INVENTARIO",
-  "FURGONETA",
-  "FRACCION",
-  "FINAR",
-  "EXPANSION",
-  "ESPECIFICO",
-  "DENUNCIAR",
-  "CORREA",
-  "CONVENCDO",
-  "CONTENCION",
-  "CONSERJE",
-  "CONFUNDIR",
-  "COMPLOT",
-  "CLAVAR",
-  "BOCADO",
-  "BASEBALL",
-  "ARRASAR",
-  "AORTA",
-  "ANCHO",
-  "ALEACION",
-  "ADOPCION",
-  "VENECIA",
-  "VANIDAD",
-  "VALIUM",
-  "TRUENO",
-  "TITAR",
-  "SUTIL",
-  "SIMULACRO",
-  "SEMEN",
-  "ROBADO",
-  "RESERVAR",
-  "PUNCION",
-  "PLUTONIO",
-  "PERGAMINO",
-  "PARANOICO",
-  "PARABRISAS",
-  "PALIDO",
-  "PADRASTRO",
-  "PADECER",
-  "MODUS",
-  "MEDIEVAL",
-  "MADRUGADA",
-  "LANDO",
-  "IRONIA",
-  "INTERVENIR",
-  "INSPIRAR",
-  "INODORO",
-  "INICIATIVA",
-  "INFINITO",
-  "HONGO",
-  "GRIETA",
-  "FLUIR",
-  "FENOMENAL",
-  "EMBARAZOSO",
-  "DIARREA",
-  "DESEMPLEO",
-  "CICLON",
-  "CRUDO",
-  "CRESTA",
-  "CONSTAR",
-  "CINTURA",
-  "CHIFLADO",
-  "CAMARON",
-  "CALCULADO",
-  "BROTE",
-  "BARRIGA",
-  "APURADO",
-  "AGUDO",
-  "ZURDO",
-  "VERSICULO",
-  "VALENTINA",
-  "TUTOR",
-  "TROMPETA",
-  "TREPAR",
-  "TOSTADA",
-  "TITERE",
-  "TIPA",
-  "TEMBLOR",
-  "TAILANDIA",
-  "REMOLQUE",
-  "REJA",
-  "REGALADO",
-  "RAZONAR",
-  "RAPIDEZ",
-  "PROYECCION",
-  "PENETRAR",
-  "PATINAR",
-  "OPOSICION",
-  "NATAL",
-  "NANA",
-  "MIGA",
-  "MARTIR",
-  "MARGARITA",
-  "MALDONADO",
-  "LIMITADO",
-  "IRAN",
-  "INFIEL",
-  "HUMEDO",
-  "GOZAR",
-  "GALAN",
-  "FUMADOR",
-  "DIALECTO",
-  "DESVIO",
-  "CRECIENTE",
-  "CORTES",
-  "COMPLETADO",
-  "COLOMBIA",
-  "CIMIENTO",
-  "CASTAÑO",
-  "CANTINERO",
-  "BRUJULA",
-  "BARBIE",
-  "ANSIEDAD",
-  "ALZAR",
-  "ALERGICA",
-  "ALBERGUE",
-  "ABORTO",
-  "VULCANO",
-  "VOTACION",
-  "VIOLETA",
-  "VIBRACION",
-  "TRINCHERA",
-  "TRAZAR",
-  "TENEDOR",
-  "TAZON",
-  "TALADRO",
-  "TACTICO",
-  "SOPORTADO",
-  "SINFONIA",
-  "SIMULAR",
-  "ROSADO",
-  "RENOVAR",
-  "REDUCIDO",
-  "RECOBRAR",
-  "RECINTO",
-  "PROVEER",
-  "PROPAGANDA",
-  "PROHIBIR",
-  "PLANCHA",
-  "PERFORAR",
-  "PARALELAR",
-  "MORTALIDAD",
-  "INVENCIBLE",
-  "INTIMO",
-  "INCISION",
-  "HIPPY",
-  "HELADA",
-  "HEDOR",
-  "FREIR",
-  "FILADELFIA",
-  "EXTREMIDAD",
-  "ESCALON",
-  "EMPRESARIO",
-  "EDEMA",
-  "DISCUTIDO",
-  "DENUNCIA",
-  "CUCHILLA",
-  "CONDUCIDO",
-  "COMBINADO",
-  "CHAMPAGNE",
-  "CASITA",
-  "CALAVERA",
-  "BATIR",
-  "AVERIGUADO",
-  "AUXILIAR",
-  "AUDAZ",
-  "ATRAVESADO",
-  "ALUMINIO",
-  "ALCE",
-  "AGONIA",
-  "ADOPTAR",
-  "ACTIVACION",
-  "VOLTIO",
-  "VERBAL",
-  "VALS",
-  "TAQUILLA",
-  "TAPAR",
-  "TAMAR",
-  "STATUS",
-  "ROBOTICA",
-  "RETOMAR",
-  "RESPONDIDO",
-  "REPLETO",
-  "PUÑETAZO",
-  "PRESENCIAR",
-  "PREJUICIO",
-  "PARALISIS",
-  "OPONER",
-  "OLIDO",
-  "NEUTRAL",
-  "MEZCLAR",
-  "LANZADOR",
-  "JARRON",
-  "JABA",
-  "IMPOSTOR",
-  "IDIOTEZ",
-  "HURRA",
-  "GRATO",
-  "FACILITAR",
-  "EXHAUSTO",
-  "EVITADO",
-  "DESTRUCTOR",
-  "DESARME",
-  "DENTAL",
-  "DEDICACION",
-  "CUCHARA",
-  "COSTERO",
-  "CORAZONADA",
-  "CONTEMPLAR",
-  "CONSOLAR",
-  "COLERA",
-  "COCINADO",
-  "CALDERO",
-  "BLINDADO",
-  "BALONCESTO",
-  "ARRANCADO",
-  "AMNISTIA",
-  "AMIGABLE",
-  "AFRODITA",
-  "ADAPTAR",
-  "ACELERADOR",
-  "VENCDO",
-  "TRANSFERIR",
-  "TERNERA",
-  "TEMIDO",
-  "SUPERVISAR",
-  "SALADO",
-  "RETARDADO",
-  "RASGUÑO",
-  "RANGER",
-  "PRADERA",
-  "PRACTICADO",
-  "POQUER",
-  "POKER",
-  "ORACULO",
-  "NAVIO",
-  "NAUSEA",
-  "MUTUAMENTE",
-  "MONTAJE",
-  "MINERO",
-  "LUCHE",
-  "LIMPIADOR",
-  "LIMA",
-  "INMUNE",
-  "INGENIO",
-  "INFAME",
-  "IGUALAR",
-  "HISTORICO",
-  "HALLAZGO",
-  "GRUÑON",
-  "FOSFORO",
-  "FINCA",
-  "FICUS",
-  "DURMIENTE",
-  "DIABOLICO",
-  "DESVENTAJA",
-  "DESARMAR",
-  "DELETREAR",
-  "DARDO",
-  "CRITERIO",
-  "COMPARTIDO",
-  "CELESTE",
-  "CASTRAR",
-  "CARPINTERO",
-  "CARNAVAL",
-  "CARECER",
-  "BALTIMORE",
-  "ARGENTINO",
-  "APUNTADO",
-  "APROBADO",
-  "APARENTAR",
-  "ANONIMO",
-  "ANESTESIA",
-  "AFRICANO",
-  "AEROLINEA",
-  "VINAGRE",
-  "UBICAR",
-  "TICKETS",
-  "TERCIO",
-  "SUBOFICIAL",
-  "SOBORNO",
-  "SOBORNAR",
-  "REPARTE",
-  "RECLAMO",
-  "POTRO",
-  "POSPONER",
-  "PISTOLERO",
-  "PINTADO",
-  "PECULIAR",
-  "PAJA",
-  "OSAR",
-  "NITROGENO",
-  "MULA",
-  "MONTO",
-  "MOLECULA",
-  "JORGE",
-  "INTERPRETE",
-  "INSENSIBLE",
-  "INDUSTRIAL",
-  "INDIANO",
-  "INCENDIAR",
-  "GRADUAR",
-  "GLOBULO",
-  "GESTAPO",
-  "GEMELA",
-  "EXCITAR",
-  "EXCESIVO",
-  "EVANGELIO",
-  "ENVEJECER",
-  "ENSEÑANZA",
-  "ECLIPSE",
-  "DISCRECION",
-  "DIQUE",
-  "DILEMA",
-  "DIECIOCHO",
-  "CONVICTO",
-  "CONSEJERA",
-  "COMPETENTE",
-  "CERDA",
-  "CELIA",
-  "CAÑA",
-  "CALCIO",
-  "BIOQUIMICO",
-  "ALUCINAR",
-  "BUEY",
-  "UTERO",
-  "TIRANO",
-  "TEJADO",
-  "SOLIDO",
-  "SOBRIO",
-  "SEÑA",
-  "SANGRADO",
-  "SALVAVIDAS",
-  "REPROBAR",
-  "REPORTADO",
-  "RELAMPAGO",
-  "PULGA",
-  "PROYECTOR",
-  "PERPETUO",
-  "PELVIS",
-  "PATIENCE",
-  "OREGON",
-  "OBSTACULO",
-  "MORO",
-  "MESERO",
-  "MASCULINO",
-  "MANEJADO",
-  "MANANTIAL",
-  "KARATE",
-  "JIRACHI",
-  "JAMAICA",
-  "INVERSOR",
-  "INMORAL",
-  "INMIGRANTE",
-  "INFANTE",
-  "INDICACION",
-  "IMAN",
-  "GOTEO",
-  "GIGANTESCO",
-  "GALLO",
-  "FRAN",
-  "FENIX",
-  "EVALUAR",
-  "ESTANDAR",
-  "EQUIPADO",
-  "ENTRETENER",
-  "ENLOQUECER",
-  "EMINENCIA",
-  "EJERCER",
-  "DIVERSO",
-  "DESACUERDO",
-  "DEFINITIVO",
-  "CRATER",
-  "CORRIDO",
-  "CONSTITUIR",
-  "CONCEDIDO",
-  "COMPONENTE",
-  "CEMENTO",
-  "CASTOR",
-  "CAPATAZ",
-  "BONDADOSO",
-  "BABA",
-  "AVENTON",
-  "ATRACAR",
-  "APIADAR",
-  "AMSTERDAM",
-  "ALTERACION",
-  "ALABAMA",
-  "ADMIRABLE",
-  "TRASTORNO",
-  "TRANVIA",
-  "TOMATE",
-  "SUPOSICION",
-  "SUCCION",
-  "SEMINARIO",
-  "SAPO",
-  "RODEO",
-  "RESACA",
-  "PUÑALADA",
-  "PERVERSION",
-  "PATROCLO",
-  "PASADENA",
-  "OPRIMIR",
-  "ODIADO",
-  "NOTABLE",
-  "MOSTRADOR",
-  "MALIGNO",
-  "LOCION",
-  "LLEVADO",
-  "LERO",
-  "LENO",
-  "LACERACION",
-  "JEANS",
-  "JARABE",
-  "ISRAEL",
-  "INSTALADO",
-  "INCURSION",
-  "HUIDO",
-  "HISTERIA",
-  "HARINA",
-  "HALAGAR",
-  "HACKER",
-  "GENETICO",
-  "FRAILE",
-  "FOLLETO",
-  "FARAON",
-  "ESCOMBRO",
-  "ENCARAR",
-  "DISMINUIDO",
-  "DETONACION",
-  "DESPEGA",
-  "DESACTIVO",
-  "DELIRIO",
-  "CONCEJAL",
-  "COBERTIZO",
-  "CITAR",
-  "CHOZA",
-  "CARGUERO",
-  "BRONX",
-  "APTO",
-  "ALFILER",
-  "ALBOROTO",
-  "AJUSTADO",
-  "AGUANTADO",
-  "ADVERSARIO",
-  "ADELENTAR",
-  "ADAPTADO",
-  "VERDURA",
-  "UTAH",
-  "SUPRIMIR",
-  "SUBDITO",
-  "SEÑUELO",
-  "SEDANTE",
-  "REPETICION",
-  "REBAÑO",
-  "RACIONAL",
-  "RABO",
-  "PSICOLOGO",
-  "PRIMITIVO",
-  "PRESA",
-  "POSE",
-  "PONCHE",
-  "PINO",
-  "PARCHE",
-  "PANTERA",
-  "NADADOR",
-  "MUSCULAR",
-  "MANUSCRITO",
-  "LAVANDERIA",
-  "LATERAL",
-  "LAPSO",
-  "LAMENTABLE",
-  "JUSTAR",
-  "INTACTO",
-  "INESTABLE",
-  "HOMICIDA",
-  "HEMATOMA",
-  "GASOLINERA",
-  "FOGATA",
-  "ENZIMA",
-  "EGIPCIO",
-  "DESHECHO",
-  "DERRAMAR",
-  "DENSO",
-  "DELEGACION",
-  "CUERDO",
-  "CORRAL",
-  "CONCEJO",
-  "COLON",
-  "CEJA",
-  "AUTORIZAR",
-  "ARRASTRADO",
-  "APASIONADO",
-  "ANSIAR",
-  "AMAZONA",
-  "ADAN",
-  "VOTADO",
-  "VOCACION",
-  "VIGESIMO",
-  "VICIO",
-  "VENTILADOR",
-  "TUMBADO",
-  "TROPEZAR",
-  "TRAGADO",
-  "SOBRAS",
-  "SEDUCIR",
-  "SANTIDAD",
-  "ROBOTIC",
-  "REPTIL",
-  "REPENTINO",
-  "REPARACION",
-  "RECAUDAR",
-  "PREDICADOR",
-  "PRACTICO",
-  "PONY",
-  "PISADO",
-  "PIJA",
-  "PELEADOR",
-  "OXFORD",
-  "MARMOL",
-  "MANGUERA",
-  "LOMBRIZ",
-  "JERUSALEN",
-  "INSPIRADO",
-  "INMERSION",
-  "INHALADOR",
-  "HOGUERA",
-  "GRUESO",
-  "FRAGATA",
-  "FIJAMENTE",
-  "FELIZMENTE",
-  "FALTADO",
-  "EXAMINADO",
-  "ESTEREO",
-  "ESTELA",
-  "ESCORPION",
-  "DRENAJE",
-  "DESHONRA",
-  "DESCARO",
-  "CURRICULUM",
-  "CUCARACHA",
-  "CORPORAL",
-  "CHIPS",
-  "CHEQUEO",
-  "CASILLERO",
-  "CARIÑOSO",
-  "CARBONO",
-  "CAMUFLAJE",
-  "BUSCADO",
-  "BUNKER",
-  "BRONCEADO",
-  "ATOMICO",
-  "ASCENDER",
-  "ARROYO",
-  "ACERTIJO",
-  "VALLAR",
-  "TRIGO",
-  "TRACCION",
-  "TORNILLO",
-  "TOPAR",
-  "TINTO",
-  "SOBRECARGA",
-  "SILLON",
-  "SASTRE",
-  "SALIVA",
-  "REMO",
-  "RECOLECTAR",
-  "PRESUMIR",
-  "PREFECTO",
-  "PIJAMA",
-  "PARRAFO",
-  "ORIFICIO",
-  "ORAL",
-  "OLFATO",
-  "NILO",
-  "MORENO",
-  "MONTANA",
-  "MOCO",
-  "MASAJISTA",
-  "JUGOSO",
-  "INYECTAR",
-  "IMPACIENTE",
-  "IDEAR",
-  "HEIL",
-  "HANZO",
-  "GUARNICION",
-  "GLUCOSA",
-  "GITANO",
-  "GARAGE",
-  "FUNDA",
-  "FORMIDABLE",
-  "FIDEO",
-  "FESTEJAR",
-  "FACILIDAD",
-  "EXCUSAR",
-  "EXCREMENTO",
-  "EXCAVAR",
-  "ESPECIMEN",
-  "ESGRIMA",
-  "ENVENENAR",
-  "ENTRETANTO",
-  "ELEGANCIA",
-  "EDUCAR",
-  "DISTORSION",
-  "DESMAYAR",
-  "DESCUIDADO",
-  "CRASO",
-  "CONVOCAR",
-  "CONTRIBUIR",
-  "CLOSET",
-  "CHANTAJE",
-  "CAMELLO",
-  "CALABOZO",
-  "CAGADO",
-  "BRASIL",
-  "BENEFACTOR",
-  "BAÑADO",
-  "ATLETA",
-  "APLICACION",
-  "ANIQUILAR",
-  "AMARRADO",
-  "ALMACENAR",
-  "ACOMPAÑADO",
-  "ABURRIR",
-  "YESO",
-  "VIRAR",
-  "VASTO",
-  "TRUCHA",
-  "TIRANIA",
-  "SUBIDA",
-  "RUGIR",
-  "RONDAR",
-  "RENAL",
-  "REGIONAL",
-  "RECLUTADO",
-  "RECIPIENTE",
-  "RADIOLOGIA",
-  "RADIANTE",
-  "PULSERA",
-  "PUBLICADO",
-  "PREFIJO",
-  "PILLO",
-  "PERDONADO",
-  "PEINE",
-  "PATRAÑA",
-  "PARASITO",
-  "NOVA",
-  "NEVERA",
-  "MILENIO",
-  "MESERA",
-  "MENTON",
-  "MADRID",
-  "JABALI",
-  "INCLINAR",
-  "HOBBY",
-  "HIDROGENO",
-  "FORJADO",
-  "ESTATUS",
-  "ESPECIA",
-  "EMPRENDER",
-  "EMPAREDADO",
-  "DOMICILIO",
-  "DEVOTO",
-  "DESCUIDO",
-  "DEMO",
-  "DECORACION",
-  "COSQUILLEO",
-  "CENICIENTA",
-  "CAÑO",
-  "BYPASS",
-  "BUFANDA",
-  "BORDAR",
-  "BIOLOGICO",
-  "BIOLOGIA",
-  "BIKINI",
-  "BARCA",
-  "ASNO",
-  "APLASTADO",
-  "ANOCHECER",
-  "ANATOMIA",
-  "ALDEANO",
-  "AHOGADO",
-  "ADVERTIDO",
-  "ABROCHAR",
-  "VELLO",
-  "TOTALIDAD",
-  "TORCER",
-  "TEMERARIO",
-  "SABUESO",
-  "RESFRIADO",
-  "RESBALAR",
-  "RENTAR",
-  "REDONDO",
-  "REDMOND",
-  "REDADA",
-  "PUREZA",
-  "PULPO",
-  "PRENDA",
-  "POSAR",
-  "PORRISTA",
-  "PINZA",
-  "PARTIDARIO",
-  "ONZA",
-  "NICOTINA",
-  "NEVAR",
-  "MUJERIEGO",
-  "MINERAL",
-  "MENTA",
-  "MEJILLA",
-  "MATEO",
-  "MALESTAR",
-  "LATINO",
-  "INFLUIR",
-  "HUMILLADO",
-  "HOLANDA",
-  "GRUTA",
-  "GREMIO",
-  "FRESA",
-  "FORMAL",
-  "FINANZA",
-  "FILOSOFO",
-  "FACHADA",
-  "ETIQUETA",
-  "ESTRICTO",
-  "ERECCION",
-  "DIRECTORIO",
-  "DESMAYO",
-  "CUPON",
-  "CORONACION",
-  "COMPLACIDO",
-  "COLMILLO",
-  "CODICIA",
-  "CIVILIZADO",
-  "CIERVO",
-  "CHAPA",
-  "CATEDRAL",
-  "CASUAL",
-  "BUFETE",
-  "BUCEO",
-  "BRUJO",
-  "BENJAMIN",
-  "BACTERIA",
-  "ASOMBRO",
-  "ARRIBAR",
-  "ARRE",
-  "APENADO",
-  "ADAMAR",
-  "ACERCADO",
-  "VORTICE",
-  "VENTANILLA",
-  "TROPICAL",
-  "SOLTADO",
-  "SINAPSIS",
-  "SENSUAL",
-  "ROTURA",
-  "REPARTIDOR",
-  "REPARADO",
-  "PREDICCION",
-  "POOL",
-  "PIÑA",
-  "PERSUADIR",
-  "PARALIZADO",
-  "OSEO",
-  "OBEDIENCIA",
-  "NORCOREANO",
-  "MOJAR",
-  "MOCION",
-  "METEORO",
-  "MANGO",
-  "LIDERAR",
-  "LIBREMENTE",
-  "INVADIDO",
-  "INSULTA",
-  "INCUMBIR",
-  "HUNDIDO",
-  "HORMONA",
-  "HERCULES",
-  "HARDWARE",
-  "GENOCIDIO",
-  "GALON",
-  "FEIIZ",
-  "EXPULSAR",
-  "ESTABLO",
-  "ENVEJECIDO",
-  "ENMENDAR",
-  "DOCTORADO",
-  "DIVINIDAD",
-  "DEVASTADO",
-  "DESECHO",
-  "DECRETO",
-  "DECORADO",
-  "CRIPTA",
-  "CONJURO",
-  "CONDENAR",
-  "COMPORTADO",
-  "CIRCULAR",
-  "CERRO",
-  "CANDIDATA",
-  "BRONCE",
-  "BARRACA",
-  "BARAJA",
-  "ATICO",
-  "ASTERIX",
-  "ASISTENTA",
-  "ARCILLA",
-  "ANEURISMA",
-  "AMBICIOSO",
-  "AFLOJAR",
-  "ACAMPAR",
-  "VIOLIN",
-  "TRADUCIR",
-  "TRABA",
-  "TERCO",
-  "SOVIETICO",
-  "RIENDA",
-  "RETORNAR",
-  "RESUCITAR",
-  "REFORMA",
-  "RECLUTO",
-  "PROCLAMA",
-  "PRIMAR",
-  "PLEGARIA",
-  "PERVERSO",
-  "PELLEJO",
-  "PARAGUAS",
-  "PALITO",
-  "ORQUIDEA",
-  "MOTIVACION",
-  "MORALIDAD",
-  "MIGRACION",
-  "LIMAR",
-  "LANZADA",
-  "INTRUSION",
-  "INFERNAL",
-  "IMPROBABLE",
-  "IMPLACABLE",
-  "IMPECABLE",
-  "HOSTIA",
-  "HELICE",
-  "HELADERO",
-  "GRAFICO",
-  "GAJE",
-  "ETCETERA",
-  "ESTALLIDO",
-  "EMPUJADO",
-  "EMPLEAR",
-  "EFICIENCIA",
-  "DUQUESA",
-  "DOPAMINA",
-  "DOCTRINA",
-  "DIPLOMA",
-  "DESVIADO",
-  "DESVIACION",
-  "DERRETIR",
-  "DELEGADO",
-  "CORRUPTO",
-  "CORCEL",
-  "CONSOLA",
-  "COMUNISMO",
-  "COMPADRE",
-  "COCODRILO",
-  "CLEMENCIA",
-  "CERROJO",
-  "CEBO",
-  "CANTINA",
-  "CAÑERIA",
-  "CAIRO",
-  "BANGKOK",
-  "ATUENDO",
-  "ANUNCIADO",
-  "ALGA",
-  "ALCOHOLICO",
-  "AGRADO",
-  "AGITAR",
-  "AFAN",
-  "ADELANTAR",
-  "VERTICAL",
-  "VERTEBRAL",
-  "TESTICULO",
-  "TERNURA",
-  "TENNESSEE",
-  "SUPRESION",
-  "SONORO",
-  "SATAN",
-  "SALINA",
-  "REZADO",
-  "RELACIONAR",
-  "PROYECTAR",
-  "PROVERBIO",
-  "PIZARRA",
-  "PERTURBADO",
-  "PEDAL",
-  "PASCUA",
-  "PASATIEMPO",
-  "OCULTADO",
-  "MUTUO",
-  "MORADA",
-  "MILAN",
-  "LORO",
-  "LITTLETON",
-  "LETAL",
-  "JALAR",
-  "IRRUMPIR",
-  "INSERTAR",
-  "INGENUO",
-  "INDEFENSO",
-  "IMPULSOR",
-  "IMPRIMIR",
-  "ILUSTRE",
-  "IGNORADO",
-  "GENTILEZA",
-  "FIDELIDAD",
-  "ESPERMA",
-  "ESCULTURA",
-  "ENFRENTADO",
-  "EMPAQUE",
-  "DESTREZA",
-  "DESPLEGAR",
-  "DESEMPEÑO",
-  "DEMOCRATA",
-  "CRASH",
-  "COYOTE",
-  "CONCLUIR",
-  "COMENTAR",
-  "CHACAL",
-  "CENTENAR",
-  "CASPASIAN",
-  "CARITA",
-  "CAPRICHO",
-  "CALIZ",
-  "CAGADA",
-  "BOTIQUIN",
-  "BLANDO",
-  "BIOPSIA",
-  "BARRER",
-  "BACON",
-  "ASPIRINA",
-  "ASAR",
-  "APRECIADO",
-  "APELACION",
-  "ANTORCHA",
-  "ANIMADO",
-  "ALEJANDRIA",
-  "ALBANIA",
-  "ALASKA",
-  "AFEITAR",
-  "AERONAVE",
-  "ADQUIRIDO",
-  "ADORADO",
-  "ACONTECER",
-  "WINCHESTER",
-  "VALORAR",
-  "TIFON",
-  "SUECIA",
-  "SUCESOR",
-  "SOPRANO",
-  "SIMBOLIZAR",
-  "SEXUALIDAD",
-  "SEGMENTO",
-  "SATURNO",
-  "SANDWICHES",
-  "RETORCIDO",
-  "REFERENTE",
-  "PROGRESADO",
-  "PRIOR",
-  "PRIETO",
-  "PRESIONADO",
-  "PORTATIL",
-  "POBLADO",
-  "PLENAMENTE",
-  "OZONO",
-  "ORGASMO",
-  "MOSQUITO",
-  "MENSUAL",
-  "LIGADO",
-  "LATITUD",
-  "LAGARTO",
-  "INSULINA",
-  "INSINUAR",
-  "HORRENDO",
-  "HOOVER",
-  "HIPOTESIS",
-  "HIBRIDO",
-  "HAZAÑA",
-  "GUINEO",
-  "GANSO",
-  "FORASTERO",
-  "FASCINAR",
-  "ESTUCHE",
-  "ESTEROIDE",
-  "ENVOLVER",
-  "ENREDO",
-  "ENCUBRIR",
-  "ENCORE",
-  "ELUDIR",
-  "EJECUTIVA",
-  "DETONADOR",
-  "CRITICAR",
-  "CORAL",
-  "CONSUMIDO",
-  "CONCUERDO",
-  "COMARCA",
-  "CLEMENTE",
-  "CLAVADO",
-  "CLAUSULA",
-  "CHUSMA",
-  "CERVICAL",
-  "CASPIO",
-  "CAJITA",
-  "CAFEINA",
-  "BOLIGRAFO",
-  "BOCINA",
-  "BISTURI",
-  "BAJADA",
-  "ASPIRADORA",
-  "ASCENDIDO",
-  "ARREBATO",
-  "ANHELAR",
-  "ALFIL",
-  "VICIOSO",
-  "VEJIGA",
-  "TRITIO",
-  "TOPADO",
-  "TERRAZA",
-  "TENISTA",
-  "SION",
-  "SINGAPUR",
-  "SERVILLETA",
-  "RESOLUCION",
-  "REJILLA",
-  "PROCESAR",
-  "PREVIA",
-  "PREFERIBLE",
-  "PRAGA",
-  "PORTE",
-  "POMPEYO",
-  "POLONIA",
-  "POLAR",
-  "POLACO",
-  "PLANTADO",
-  "PANADERIA",
-  "NEBLINA",
-  "MODIFICAR",
-  "METETE",
-  "METAFORA",
-  "MARIONETA",
-  "MARINA",
-  "MANCHADO",
-  "MALTA",
-  "MAINE",
-  "LOCAMENTE",
-  "LIMOSNA",
-  "LAMINA",
-  "LABIAL",
-  "JUVENIL",
-  "ISLANDIA",
-  "IRRACIONAL",
-  "IMPEDIDO",
-  "HECTAREA",
-  "GRANIZO",
-  "GOTICO",
-  "FULANO",
-  "FANGO",
-  "FALTO",
-  "FALSIFICAR",
-  "EXTORSION",
-  "EUROPEO",
-  "ESCANEO",
-  "EMISORA",
-  "EMBRUJAR",
-  "DESCARGADO",
-  "DERRIBADO",
-  "DEFECTUOSO",
-  "CURRY",
-  "CUPULA",
-  "COORDINAR",
-  "CONSUMIR",
-  "CONCEDERE",
-  "COMPADECER",
-  "CISTERNA",
-  "CIAO",
-  "CETRO",
-  "CESTO",
-  "CARNICERIA",
-  "BRUJERIA",
-  "BROMISTA",
-  "BRIGHTON",
-  "BALSA",
-  "AVIACION",
-  "ATERRIZADO",
-  "ASTRONAVE",
-  "ASTILLA",
-  "APARENTE",
-  "AMOROSO",
-  "AGUIJON",
-  "ADMIRACION",
-  "ZANJA",
-  "YAKUZA",
-  "TURQUIA",
-  "TUNICA",
-  "TRIUNFAR",
-  "TOXINA",
-  "TIRON",
-  "TELESCOPIO",
-  "TAMBOR",
-  "SUBESTIMAR",
-  "SIRIA",
-  "SERENA",
-  "SARCASMO",
-  "SAFARI",
-  "RUNA",
-  "REMERA",
-  "REMAR",
-  "REHUSAR",
-  "REGULACION",
-  "RECURRIR",
-  "RECARGAR",
-  "RABIOSO",
-  "PUNTUACION",
-  "PROTESTAR",
-  "PROPORCION",
-  "PRESTIGIO",
-  "POCILGA",
-  "PERSIA",
-  "PENOSO",
-  "PARRILLA",
-  "OFENSIVO",
-  "NOCHEBUENA",
-  "NEUMONIA",
-  "NECIO",
-  "MORDEDURA",
-  "MOLECULAR",
-  "MODESTO",
-  "METALICO",
-  "MECHA",
-  "MAZO",
-  "MARRUECOS",
-  "MARATON",
-  "MALGASTAR",
-  "LEVAR",
-  "LECHUGA",
-  "LASAÑA",
-  "GENERO",
-  "GARZA",
-  "FRANJA",
-  "FOCO",
-  "FILMACION",
-  "FATIGA",
-  "FACIAL",
-  "EXCITADO",
-  "ESTAFADOR",
-  "ESTADIA",
-  "EJEMPLAR",
-  "EFICIENTE",
-  "DIALOGO",
-  "DESCONOCER",
-  "DERECHAZO",
-  "DELANTAL",
-  "CUNDIR",
-  "CRANEAL",
-  "COSTAL",
-  "CITACION",
-  "CELEBRE",
-  "CASETA",
-  "CARACOL",
-  "BUCEAR",
-  "ATROCIDAD",
-  "ASIATICO",
-  "APAGON",
-  "ANIMADOR",
-  "ADORADOR",
-  "ACORDE",
-  "VOCERO",
-  "VIGOR",
-  "VAYAIS",
-  "VANGUARDIA",
-  "VALIOSOS",
-  "USABAS",
-  "TRAUMAS",
-  "TRANSCURSO",
-  "TORNAR",
-  "TITANIO",
-  "SOMETER",
-  "SOLEADO",
-  "SISTOLICO",
-  "SENSATO",
-  "SEDUCTOR",
-  "SARTEN",
-  "RITO",
-  "RIZAR",
-  "REVELACION",
-  "RECOGIDA",
-  "PREMATURO",
-  "PEPINILLO",
-  "PENIQUE",
-  "PENAL",
-  "ORDENANZA",
-  "ODIOSO",
-  "OBESIDAD",
-  "NEGACION",
-  "NAPALM",
-  "MANIA",
-  "MADRIGUERA",
-  "LLEVAD",
-  "LIZA",
-  "LIEBRE",
-  "INTUBACION",
-  "INTELECTO",
-  "INCOMODAR",
-  "HOLANDES",
-  "HISTERICO",
-  "GARFIO",
-  "EXPULSION",
-  "ESTORNUDO",
-  "ESTAMBUL",
-  "ESCASEZ",
-  "ENGANCHADO",
-  "ENFRIAR",
-  "DORAR",
-  "DISTRAER",
-  "DIRECTOS",
-  "DETECTANDO",
-  "DESTROZA",
-  "DESHONRADO",
-  "DESEARA",
-  "DERRUMBAR",
-  "DEPRIMENTE",
-  "DEFENSIVO",
-  "CORAZA",
-  "COPILOTO",
-  "CONGO",
-  "CONFORMAR",
-  "COLMO",
-  "CANGURO",
-  "CALIFICADO",
-  "BATERISTA",
-  "BAÑAR",
-  "AVERIA",
-  "ARTISTICO",
-  "APENAR",
-  "ANUARIO",
-  "ANTIVIRUS",
-  "ANTICIPADO",
-  "ANAL",
-  "ALAMO",
-  "AFIRMACION",
-  "ADORNO",
-  "VIRTUAL",
-  "VASIJA",
-  "VASCULAR",
-  "VARIACION",
-  "ULCERA",
-  "TRAZADO",
-  "TRAVIESO",
-  "TRADUCTOR",
-  "SUSTENTO",
-  "SECAR",
-  "SANAR",
-  "RESISTENTE",
-  "REQUISITO",
-  "REGRESIVO",
-  "REGLAMENTO",
-  "RECREO",
-  "PROGRAMAR",
-  "PRECINTO",
-  "PINOCHO",
-  "PENICILINA",
-  "PELUSA",
-  "OJEADA",
-  "OCASO",
-  "NOBLEZA",
-  "MORTERO",
-  "MOLDE",
-  "MERIENDA",
-  "MENTIROSOS",
-  "MEDIOCRE",
-  "MARIANA",
-  "MAQUINAS",
-  "MAGNATE",
-  "MADRASTRA",
-  "MACH",
-  "LOMO",
-  "LLEGARIAN",
-  "LEVANTARE",
-  "LAVARSE",
-  "LAVADORA",
-  "LANGOSTAS",
-  "LADRAR",
-  "KRYPTON",
-  "KETCHUP",
-  "JUNTE",
-  "JUNO",
-  "JORNADA",
-  "JALEA",
-  "JACUZZI",
-  "INDIGNO",
-  "HUNGARO",
-  "HIGIENE",
-  "GRITARE",
-  "GRITADO",
-  "GRAMA",
-  "GOLES",
-  "GLANDULAS",
-  "GANGSTER",
-  "GANABAN",
-  "FUSILES",
-  "FUMABA",
-  "FRIA",
-  "FRANCESAS",
-  "FLOJO",
-  "FAVORECE",
-  "FARSANTE",
-  "EXPLOTARA",
-  "EXISTIERA",
-  "ESTRESADO",
-  "ESTOFADO",
-  "ESPAÑOLES",
-  "ESCUCHARE",
-  "ESCRIBIRAN",
-  "ESCLAVITUD",
-  "ENTENDERE",
-  "ENSUCIAR",
-  "ENGAÑARTE",
-  "ENCUBIERTA",
-  "ECOGRAFIA",
-  "DIVORCIADO",
-  "DISTRAIDO",
-  "DIANTRES",
-  "DEVUELVEN",
-  "DESTROZADA",
-  "DESPIDAN",
-  "DESIERTOS",
-  "DESATA",
-  "DESALOJEN",
-  "DENOS",
-  "DECIROS",
-  "DARTELO",
-  "CUENTAMELO",
-  "CUBRANSE",
-  "CRUZADOS",
-  "CREATIVO",
-  "COSTE",
-  "CORRIDA",
-  "CONVIERTAN",
-  "CONTINUAS",
-  "CONTEXTO",
-  "CONTEMOS",
-  "COMUNION",
-  "COMPRARE",
-  "COCHINO",
-  "CLEITOS",
-  "CHUPO",
-  "CHULETAS",
-  "CHUCHA",
-  "CETI",
-  "CERREMOS",
-  "CERRAREMOS",
-  "CASARAS",
-  "CANSAS",
-  "CAMPEONA",
-  "CAERE",
-  "BURLAN",
-  "BUDIN",
-  "BOURBON",
-  "BORRON",
-  "BITS",
-  "BISABUELO",
-  "BAZO",
-  "BASTOCHE",
-  "BARIN",
-  "BAJITO",
-  "AUTORES",
-  "AUMENTARON",
-  "ATROZ",
-  "ATRAVESE",
-  "ATESTIGUAR",
-  "ASISTE",
-  "ASESINAS",
-  "ARRANCARON",
-  "ARRANCAN",
-  "ARME",
-  "APRUEBA",
-  "APROXIMAN",
-  "APRETE",
-  "APODERO",
-  "APAGO",
-  "ANFITRIONA",
-  "AMPLIAR",
-  "AMPLIA",
-  "ALMORZAMOS",
-  "ALEJENSE",
-  "ALDEAS",
-  "AHOGANDO",
-  "AGRADABA",
-  "ADMISION",
-  "ADMIRA",
-  "ACTIVAS",
-  "ACOMPAÑARA",
-  "ACEPTABA",
-  "ABSURDA",
-  "ABRIRLA",
-  "ABRAZOS",
-  "ABARCA",
-  "VOLVERAN",
-  "VISITABA",
-  "VIKINGOS",
-  "VIGILARLO",
-  "VIENDOLO",
-  "VESTIMENTA",
-  "VENDIMOS",
-  "VAYASE",
-  "UVAS",
-  "UTILIDAD",
-  "UTILICEN",
-  "USARSE",
-  "URBANA",
-  "UNIRE",
-  "TURBO",
-  "TURBINA",
-  "TRAILER",
-  "TOSTADORA",
-  "TIEMBLO",
-  "TERRESTRES",
-  "TENTADO",
-  "TENDRIAMOS",
-  "TABLETAS",
-  "SUSTITUIR",
-  "SUSPIRO",
-  "SUPUESTOS",
-  "SOSTENIDO",
-  "SINCEROS",
-  "SINCERIDAD",
-  "SERVISTE",
-  "SEPARO",
-  "SENTIA",
-  "SABRIAMOS",
-  "ROSQUILLAS",
-  "ROGAMOS",
-  "RIMA",
-  "RIERON",
-  "RIENDOSE",
-  "REVERTIR",
-  "RESUME",
-  "RESUELVEN",
-  "RESPALDO",
-  "RESISTIRA",
-  "REPETIRE",
-  "RENDIRME",
-  "RELAJADO",
-  "REIAN",
-  "REFORZAR",
-  "RECUESTATE",
-  "RECREAR",
-  "RECOGEMOS",
-  "RECADOS",
-  "RAMADA",
-  "QUITATEME",
-  "QUITATELO",
-  "QUIEBRA",
-  "QUERERME",
-  "PUEBLITO",
-  "PROVOCARON",
-  "PROBLEMITA",
-  "PRIMITIVA",
-  "PRESENTESE",
-  "PRECISAN",
-  "PORTON",
-  "PORRA",
-  "PONIENDOME",
-  "PLANEARON",
-  "PINCHO",
-  "PIANISTA",
-  "PERCIBI",
-  "PELEABAN",
-  "PATRIMONIO",
-  "PATEARE",
-  "PATEADO",
-  "PASAME",
-  "PARECIENDO",
-  "PARECEIS",
-  "PARADOJA",
-  "PANDILLERO",
-  "PANAMA",
-  "PAINE",
-  "PAGARIAN",
-  "OSTRAS",
-  "ORLEANS",
-  "ORGANIZO",
-  "ORDENARE",
-  "ORDENADA",
-  "OPRESION",
-  "OLVIDARAN",
-  "OLVIDARA",
-  "NORUEGOS",
-  "MOSTRARSE",
-  "MORIAN",
-  "MORDIDAS",
-  "MONTADA",
-  "MONDE",
-  "MOLA",
-  "MODESTIA",
-  "MICROPUNTO",
-  "METASE",
-  "MESIAS",
-  "MEMORIZAR",
-  "MANUALES",
-  "MANTUVIMOS",
-  "MANDES",
-  "MANDARAN",
-  "MAGISTRADO",
-  "MAGICOS",
-  "LUCHABA",
-  "LOBBY",
-  "LLAMARAN",
-  "LIDOCAINA",
-  "LIBERARME",
-  "LEYERON",
-  "LECHERO",
-  "LARGARSE",
-  "LANZAN",
-  "LANCHAS",
-  "JODERME",
-  "IQUE",
-  "INVENTAMOS",
-  "INTERVALO",
-  "INSTALO",
-  "INFELICES",
-  "IMPORTARIA",
-  "HUMILDAD",
-  "HIPOCRITA",
-  "HAMBRIENTA",
-  "HALA",
-  "GURU",
-  "GRIETAS",
-  "GOBERNADO",
-  "GHETTO",
-  "GENITALES",
-  "GASTE",
-  "GANGA",
-  "FUMASTE",
-  "FULANA",
-  "FRANQUEZA",
-  "FORMO",
-  "FINJAS",
-  "FAMOSAS",
-  "FALLARON",
-  "EXPRESS",
-  "EXPRESADO",
-  "EXORCISMO",
-  "EXISTO",
-  "EXCESIVA",
-  "EVACUANDO",
-  "EUROPEA",
-  "ESTACIONE",
-  "ESQUIAR",
-  "ESCUCHARA",
-  "ENTREGASTE",
-  "ENTREGANDO",
-  "ENTREGAN",
-  "ENTIERRA",
-  "ENFURECIO",
-  "ENCANTADOS",
-  "ENAMORANDO",
-  "ELECTRONES",
-  "ECHALO",
-  "DRAMATICA",
-  "DISTRIBUIR",
-  "DINAMICA",
-  "DETENERLA",
-  "DESTRUIRAN",
-  "DESPIDEN",
-  "DESPIADADO",
-  "DESCRIBA",
-  "DESAFIANTE",
-  "DEMOSLE",
-  "DEMOLER",
-  "DECLARARON",
-  "DECIDIDA",
-  "DANCE",
-  "DAÑA",
-  "CURO",
-  "CUÑADA",
-  "CUBANOS",
-  "CUBANO",
-  "CRUZAS",
-  "CREIBLE",
-  "CREADORES",
-  "CORRECTAS",
-  "CORRAMOS",
-  "CONTROLATE",
-  "CONOCERAN",
-  "CONGELANDO",
-  "CONECTE",
-  "CONDENO",
-  "COMPARTA",
-  "COCACOLA",
-  "CLUBS",
-  "CHILENA",
-  "CASINOS",
-  "CASARON",
-  "CAPTO",
-  "CANSASTE",
-  "CAMINES",
-  "CALMARME",
-  "CALLADOS",
-  "CALAMBRE",
-  "CAERME",
-  "CADETE",
-  "BUENISIMO",
-  "BRIBON",
-  "BOLLOS",
-  "BENEFICIA",
-  "BARBILLA",
-  "BARBACOA",
-  "BAJENSE",
-  "BAJARME",
-  "AVISARLES",
-  "AUTENTICOS",
-  "AURORA",
-  "AUGUSTO",
-  "ATRAPAS",
-  "ATACARE",
-  "ASUMIO",
-  "ASESORES",
-  "ASCENSORES",
-  "ARRUINAN",
-  "ARROJE",
-  "ARRIESGO",
-  "ARRANQUEN",
-  "APRIETES",
-  "APARECIERA",
-  "APAGANDO",
-  "ANIMADORA",
-  "ANDUVE",
-  "AMORES",
-  "AMENAZAN",
-  "AGOTA",
-  "AGARRALO",
-  "ADOPTADO",
-  "ACOSTARE",
-  "ACONSEJA",
-  "ABUNDANTE",
-  "ABRIRAN",
-  "ZOMBI",
-  "YACIA",
-  "VOLARTE",
-  "VISITARLO",
-  "VENDREMOS",
-  "VENADO",
-  "VARIAR",
-  "VAINA",
-  "TRUENOS",
-  "TRILLON",
-  "TRAICIONAN",
-  "TRAGEDIAS",
-  "TRAFICANDO",
-  "TRAELOS",
-  "TOCAREMOS",
-  "TOCARAS",
-  "TIRABAN",
-  "TARDARIA",
-  "TAPATE",
-  "TAMBORES",
-  "SUTURA",
-  "SUPUSO",
-  "SUPLENTE",
-  "SUPERAN",
-  "SUELTAME",
-  "SIRVEME",
-  "SERMONES",
-  "SERIEDAD",
-  "SEPAREN",
-  "SEMEJANTES",
-  "SEGUIRIAS",
-  "RUMOREA",
-  "REVISAN",
-  "REUNIERON",
-  "RETRASAR",
-  "RETIRARON",
-  "RESERVADA",
-  "RELEVO",
-  "REDONDA",
-  "RECUPEREN",
-  "RECTOR",
-  "RECIBIO",
-  "REBANADA",
-  "RATITO",
-  "QUEPA",
-  "PROTEGES",
-  "PROTEGERA",
-  "PRINCIPES",
-  "PRENDIDO",
-  "PRELIMINAR",
-  "PREJUICIOS",
-  "PREFIERA",
-  "PONERLES",
-  "POCIONES",
-  "PITTSBURGH",
-  "PITON",
-  "PIPI",
-  "PILOTAR",
-  "PESADAS",
-  "PERMITI",
-  "PENSAIS",
-  "PEGARA",
-  "PEGAJOSO",
-  "PATENTE",
-  "PATEE",
-  "PATEARLE",
-  "PASATE",
-  "PARTIRLE",
-  "PARARTE",
-  "PALMAS",
-  "PALETA",
-  "PAGUES",
-  "OPERADO",
-  "OFENDE",
-  "ODISEO",
-  "OCUPE",
-  "OCUPATE",
-  "OBSTRUYE",
-  "OBSERVAN",
-  "OBEDEZCA",
-  "NIEGUE",
-  "NEGANDO",
-  "NAPOLES",
-  "MUTACIONES",
-  "MUCHACHITO",
-  "MOTIN",
-  "MORALMENTE",
-  "MORADO",
-  "METEDLE",
-  "MERMELADA",
-  "MENCION",
-  "MARCHARE",
-  "MANOJO",
-  "MANEJARE",
-  "MANEJAMOS",
-  "LUCIENDO",
-  "LLANURA",
-  "LLAMAIS",
-  "LIQUIDOS",
-  "LIMPIARME",
-  "LATINA",
-  "LATIGO",
-  "LARGARME",
-  "JURAN",
-  "JUGADAS",
-  "INVOLUCRO",
-  "INVENTOR",
-  "INVADIO",
-  "INTRIGA",
-  "INTERRUMPA",
-  "INSTANCIA",
-  "INQUILINO",
-  "INMINENTE",
-  "INICIEN",
-  "INICIADO",
-  "INCORRECTO",
-  "HURACANES",
-  "HUMEDA",
-  "HOCICO",
-  "HERODES",
-  "HABLANOS",
-  "HABIAIS",
-  "GUISO",
-  "GUARDAME",
-  "GASEOSAS",
-  "FUERAMOS",
-  "FRACASA",
-  "FLOTE",
-  "FIRMANDO",
-  "FINGI",
-  "FINALIZAR",
-  "FILETES",
-  "FIJACION",
-  "FALLAN",
-  "FACCION",
-  "EXTRAÑE",
-  "EXTERNA",
-  "EXILIO",
-  "ESTUVIESEN",
-  "ESTUBO",
-  "ESTIMULO",
-  "ESTATALES",
-  "ESTANDARES",
-  "ESQUI",
-  "ESPERARAS",
-  "ESCOLTAS",
-  "ENVIALE",
-  "ENTABLAR",
-  "ENSAYANDO",
-  "ENCARGATE",
-  "ENCAJE",
-  "EMPLEA",
-  "ELITE",
-  "EDUCADA",
-  "DUDES",
-  "DOREN",
-  "DOMADOR",
-  "DISPONE",
-  "DISCOTECA",
-  "DIRIGI",
-  "DINAMARCA",
-  "DICTA",
-  "DEVINE",
-  "DETEN",
-  "DESPEDISTE",
-  "DESHAGA",
-  "DESCUBRIRE",
-  "DESCUBRIRA",
-  "DESCANSAN",
-  "DEJELE",
-  "DANDOSE",
-  "CUIDARLO",
-  "CUENTENOS",
-  "CORTAREMOS",
-  "CORTADAS",
-  "CORRIAN",
-  "COPIO",
-  "COOL",
-  "CONSIGUIO",
-  "CONFUNDAS",
-  "CONFIABLE",
-  "CONCIERTOS",
-  "CONCEPCION",
-  "COMENTA",
-  "COLOQUE",
-  "COJE",
-  "COBIJA",
-  "CHUPE",
-  "CHILI",
-  "CHEQUEANDO",
-  "CENARE",
-  "CATARATAS",
-  "CAPARAZON",
-  "CALMO",
-  "CAGASTE",
-  "CAERTE",
-  "BURLANDOSE",
-  "BRILLABA",
-  "BOXEAR",
-  "BLOQUEEN",
-  "BIOLOGICA",
-  "BESAMOS",
-  "BALISTICA",
-  "ATROPINA",
-  "ASUSTABA",
-  "ASIGNARON",
-  "ASEGURARON",
-  "ARRANCANDO",
-  "ARDOR",
-  "ARDEN",
-  "APENDICE",
-  "APAGUE",
-  "AMARRAR",
-  "AMARAS",
-  "AJUSTES",
-  "AJUSTEN",
-  "AGREGADO",
-  "ADORNADA",
-  "ADORABLES",
-  "ACUSAS",
-  "ACERTADO",
-  "ABRIRME",
-  "ABRAZAME",
-  "ABONO",
-  "ZUMBIDO",
-  "WISCONSIN",
-  "VIZCONDE",
-  "VIESE",
-  "VIAJAREMOS",
-  "VENDERLA",
-  "VENCERME",
-  "VALORA",
-  "VAJILLA",
-  "TRIBUNALES",
-  "TRATALO",
-  "TRAMPOSO",
-  "TRABAJARAS",
-  "TORSO",
-  "TALLAS",
-  "SURESTE",
-  "SUPONEN",
-  "SUPIERAMOS",
-  "SUPERO",
-  "SUELTAN",
-  "SUEGRO",
-  "SUAVIDAD",
-  "SRAS",
-  "SOSTENLO",
-  "SOMETIDO",
-  "SOLTARLO",
-  "SOLTAMOS",
-  "SODIO",
-  "SOCIA",
-  "SOBREVIVEN",
-  "SOBRAN",
-  "SINIESTRO",
-  "SIMULADOR",
-  "SIMPATIA",
-  "SEUL",
-  "SEÑORITO",
-  "SEGUNDAS",
-  "SECUESTRAN",
-  "SALTAS",
-  "SALONES",
-  "SABORES",
-  "ROMPIERA",
-  "ROMPERSE",
-  "RIÑA",
-  "REVERENCIA",
-  "RETIRESE",
-  "RESULTABA",
-  "RESPLANDOR",
-  "REINARA",
-  "REINAR",
-  "REFLEXION",
-  "REFIRIENDO",
-  "RECORRI",
-  "RECITAL",
-  "RECIBOS",
-  "RAPIDAS",
-  "RAFAGA",
-  "PURIFICAR",
-  "PROMETAME",
-  "PROHIBIDAS",
-  "PROBARON",
-  "PREFIRIO",
-  "PORTARE",
-  "PONDRIAS",
-  "PLATINO",
-  "PLATILLO",
-  "PINTAN",
-  "PIENSENLO",
-  "PETALOS",
-  "PESCADOS",
-  "PERMITIA",
-  "PERCIBEN",
-  "PELIRROJA",
-  "PARTIRIA",
-  "PARECERTE",
-  "OYEME",
-  "ORGANICO",
-  "OPORTUNO",
-  "OPONENTES",
-  "OLEADA",
-  "OJIVA",
-  "OFRECISTE",
-  "OCEANOS",
-  "OBTENIENDO",
-  "OBLIGAN",
-  "NOMBRARON",
-  "NEGATIVAS",
-  "NACIONALES",
-  "MUESTRENME",
-  "MOSTRARAN",
-  "MIRARA",
-  "MILLAR",
-  "MIENTA",
-  "MATERNIDAD",
-  "MATERNA",
-  "MATERIAS",
-  "MATABAN",
-  "MASCARILLA",
-  "MARCADOS",
-  "MANTENGAME",
-  "MANCHASTE",
-  "MADUREZ",
-  "MACARRONES",
-  "LOCALICE",
-  "LNTENTE",
-  "LLENE",
-  "LLAMENOS",
-  "LIGADA",
-  "LEOPARDO",
-  "LEERME",
-  "LEERLE",
-  "LAVABO",
-  "LADRONA",
-  "KOREA",
-  "JUGARAS",
-  "JUDIOS",
-  "JERGA",
-  "INTERROGUE",
-  "INTENTELO",
-  "INICIE",
-  "IMPERIOS",
-  "ILIMITADO",
-  "HECHICERA",
-  "HACES",
-  "GRANDIOSOS",
-  "GOZO",
-  "FUSIBLES",
-  "FUME",
-  "FOTOGRAFOS",
-  "FIRMARME",
-  "FINGIA",
-  "FINANCIA",
-  "FEMUR",
-  "FASTIDIA",
-  "FASCISTA",
-  "EXTRAÑADO",
-  "EXTENSA",
-  "EXPRIMIR",
-  "EXPONE",
-  "EXPLOTADO",
-  "EXPLICAMOS",
-  "EXCLUSIVO",
-  "ESTUDIAN",
-  "ESTROPEA",
-  "ESTALLA",
-  "ESPINAL",
-  "ESCUPIENDO",
-  "ESCRIBIO",
-  "ESCLUSA",
-  "ESCAPAS",
-  "EPINEFRINA",
-  "ENVIEMOS",
-  "ENTREGARME",
-  "ENSEÑANZAS",
-  "ENOJE",
-  "ENERGIAS",
-  "ENCIERREN",
-  "ENAMORA",
-  "EMPUJON",
-  "ELIGIENDO",
-  "ELEGIRIA",
-  "EJERCITAR",
-  "EJEMPLOS",
-  "EFECTIVOS",
-  "ECUACION",
-  "ECONOMICA",
-  "DIVIERTO",
-  "DISTINCION",
-  "DISFUNCION",
-  "DIJESE",
-  "DEVOLUCION",
-  "DESPRENDE",
-  "DESPIERTES",
-  "DESLIZA",
-  "DESEARTE",
-  "DESCOMPUSO",
-  "DESCARADO",
-  "DERRIBO",
-  "DEMANDANTE",
-  "DEMANDANDO",
-  "DELATO",
-  "DEFUNCION",
-  "DEFIENDEN",
-  "DEFENDIO",
-  "DEFENDERE",
-  "DEBIDA",
-  "CULPEN",
-  "CUIDALA",
-  "CUIDADOR",
-  "CUENTAME",
-  "CUBRIA",
-  "CUBRETE",
-  "CUBETA",
-  "CRUZASTE",
-  "CREZCAN",
-  "COYOTES",
-  "COPO",
-  "CONVERTIA",
-  "CONTESTAN",
-  "CONTARE",
-  "CONSTA",
-  "CONSERVEN",
-  "CONGELO",
-  "CONFIRMADA",
-  "CONFIESA",
-  "CONFIE",
-  "CONFESADO",
-  "COMPORTAN",
-  "COMPLEJA",
-  "COMPENSA",
-  "COMIENZOS",
-  "COCINARE",
-  "CMDTE",
-  "CIUDADANA",
-  "CIRUJANA",
-  "CILINDROS",
-  "CHIQUILLO",
-  "CELEBRARLO",
-  "CAVERNA",
-  "CARIBE",
-  "CARGUE",
-  "CAPTADO",
-  "CAMARAS",
-  "CALLEJERO",
-  "CAIFAS",
-  "CABECERA",
-  "CABALGANDO",
-  "BUSCAPE",
-  "BULEVAR",
-  "BUDISTA",
-  "BORRAMOS",
-  "BOMBON",
-  "BENDECIDO",
-  "AYUDALE",
-  "AVENA",
-  "AUTOMATICA",
-  "ATRAVIESAN",
-  "ATRAPARAN",
-  "ATENDIO",
-  "ATENDERA",
-  "ATENAS",
-  "ARROJASTE",
-  "ARRASTRA",
-  "ARRANCARME",
-  "ARRANCARLE",
-  "ARDILLAS",
-  "APUÑALARON",
-  "APRESURESE",
-  "APLAUSOS",
-  "APAGARLO",
-  "ANOTADO",
-  "ANGELITO",
-  "ALTERADA",
-  "ALAMEDA",
-  "AHOGO",
-  "ADMIRADORA",
-  "ADELANTATE",
-  "ACOSANDO",
-  "ACORAZADO",
-  "ACCESORIOS",
-  "ABURRES",
-  "ABRAZANDO",
-  "ZOOM",
-  "WIMBLEDON",
-  "VOMITOS",
-  "VIGILO",
-  "VIEJITA",
-  "VIAJARON",
-  "VENGADOR",
-  "VELAR",
-  "VANDALISMO",
-  "VALIJA",
-  "VALIDO",
-  "USADAS",
-  "TUVIESES",
-  "TRIBUNO",
-  "TRANQUILAS",
-  "TRAIGALO",
-  "TRAICIONAS",
-  "TRAFICAR",
-  "TRABAJEMOS",
-  "TRABAJARIA",
-  "TORTILLA",
-  "TIZA",
-  "TEXTURA",
-  "TEMPLE",
-  "TARDARAS",
-  "TAPO",
-  "SUROESTE",
-  "SUDADO",
-  "SUCEDIERON",
-  "SOMBRIO",
-  "SOLUCIONA",
-  "SOLEMNE",
-  "SIRVASE",
-  "SIBERIA",
-  "SAQUENNOS",
-  "SALIENTE",
-  "SACARAS",
-  "SACADA",
-  "RUIDOSO",
-  "RUDOS",
-  "ROMPERME",
-  "ROMPERAS",
-  "RINDIO",
-  "RIGE",
-  "RIESGOSO",
-  "RESUMIENDO",
-  "RESPETEN",
-  "RESISTAS",
-  "RESCATO",
-  "REPLETA",
-  "RENDICION",
-  "RELEVADO",
-  "REGULADOR",
-  "REGRESARTE",
-  "REGALARON",
-  "REDACTOR",
-  "RECOGES",
-  "RAPTO",
-  "RAFAGAS",
-  "QUERIDAS",
-  "QUEMARSE",
-  "PUNTAJE",
-  "PSICOSIS",
-  "PRUEBO",
-  "PROTEGEMOS",
-  "PROBARME",
-  "PRECIADA",
-  "PORTASTE",
-  "PORTAN",
-  "PORRISTAS",
-  "POLACOS",
-  "PODRIDOS",
-  "PINTORES",
-  "PINOS",
-  "PINCHAZO",
-  "PICADA",
-  "PERDERLOS",
-  "PEPINO",
-  "PENETRANDO",
-  "PELUQUERIA",
-  "PELIRROJO",
-  "PASTELERIA",
-  "PARATE",
-  "PAGARLO",
-  "OSEA",
-  "OSADO",
-  "OFRECIERA",
-  "OBTENDRAS",
-  "NENAS",
-  "NEGARSE",
-  "NEGARME",
-  "NACIO",
-  "MIRENME",
-  "MIRANDOTE",
-  "MINNESOTA",
-  "MILAGROSO",
-  "MICROONDAS",
-  "METIAN",
-  "MENDOZA",
-  "MEIDEROS",
-  "MASTICAR",
-  "MARCHAS",
-  "MARCHARON",
-  "MARCHAOS",
-  "MARCARON",
-  "MANTENTE",
-  "MANDARA",
-  "LUJURIA",
-  "LOTO",
-  "LLORAMOS",
-  "LLEVENOS",
-  "LLAMARNOS",
-  "LLAMANDOME",
-  "LEVANTAMOS",
-  "JURADOS",
-  "JOROBADO",
-  "JODEN",
-  "INVESTIGAN",
-  "INTRODUCE",
-  "INTERESARA",
-  "INSULTES",
-  "INHIBIDOR",
-  "INFALIBLE",
-  "INDICADA",
-  "IMPRESO",
-  "IGUALITO",
-  "HUYAS",
-  "HUISTE",
-  "HUIMOS",
-  "HONDA",
-  "HIEREN",
-  "HERVIR",
-  "HEROICO",
-  "HELIO",
-  "HACIAS",
-  "HABLAME",
-  "HABANA",
-  "GUIO",
-  "GREENWICH",
-  "GRANDULON",
-  "GIRAS",
-  "GERENCIA",
-  "FURIOSOS",
-  "FUMES",
-  "FUMAN",
-  "FORME",
-  "FIJANDO",
-  "FIERA",
-  "FALTARIA",
-  "FABULOSAS",
-  "EXTENDIO",
-  "EXPANDIR",
-  "EXAMINE",
-  "ESTAD",
-  "ESTABLEZCA",
-  "ESPIRITUS",
-  "ESPARCIR",
-  "ESPAGUETI",
-  "ESPADACHIN",
-  "ESCRIBIRAS",
-  "ESCONDERME",
-  "ESCOGERIA",
-  "ESCALO",
-  "EQUIVALE",
-  "ENTUSIASTA",
-  "ENTIERREN",
-  "ENGORDAR",
-  "ENFRENTO",
-  "ENAMORO",
-  "EMPERATRIZ",
-  "EMPAQUEN",
-  "EMAILS",
-  "ELOGIO",
-  "ELEVAN",
-  "EJECUTA",
-  "ECONOMICO",
-  "ECHATE",
-  "DOMO",
-  "DISPARARAN",
-  "DISFRUTALO",
-  "DISEÑADOS",
-  "DIRIGIRE",
-  "DETECTORES",
-  "DESTINOS",
-  "DESORDENES",
-  "DESILUSION",
-  "DESHAGASE",
-  "DERRIBA",
-  "DEPRIMIDA",
-  "DEPREDADOR",
-  "DEMOSLES",
-  "DEJEMELO",
-  "DEFIENDO",
-  "DEDICAN",
-  "DEDICABA",
-  "DECIDIERA",
-  "DECIAMOS",
-  "DAÑADA",
-  "CURE",
-  "CUADRILLA",
-  "CREES",
-  "CORRETE",
-  "COPIAR",
-  "CONVERTIDA",
-  "CONVENDRIA",
-  "CONTUSION",
-  "CONTACTARE",
-  "CONCLUYE",
-  "CONCESION",
-  "COMUNICATE",
-  "COMBUSTION",
-  "COMADREJA",
-  "COLLET",
-  "COLGARAN",
-  "COLECCIONO",
-  "CLICK",
-  "CLIC",
-  "CLAVA",
-  "CINETICA",
-  "CEROS",
-  "CAUSASTE",
-  "CAUSARTE",
-  "CARPAS",
-  "CARIÑOSA",
-  "CAPITULOS",
-  "CAPE",
-  "CAMPANADA",
-  "CAMIONERO",
-  "CALIFICA",
-  "CAIMAN",
-  "BURRITO",
-  "BACULO",
-  "AVANZAMOS",
-  "AUMENTEN",
-  "ATREVETE",
-  "ASMA",
-  "ASALTANTE",
-  "ARTIMAÑA",
-  "ARRUINARAS",
-  "ARRESTARLO",
-  "ARREGLADA",
-  "ARCOS",
-  "APROBE",
-  "APODERADO",
-  "APLICAN",
-  "ANOS",
-  "AMANDO",
-  "ALONSO",
-  "ALEJE",
-  "AGUANTARA",
-  "AGUANTANDO",
-  "AFRO",
-  "AFEITADO",
-  "ACUSARON",
-  "ACUDIDO",
-  "ACONTECE",
-  "ACELEREN",
-  "ACELERADO",
-  "ACCIDENTAL",
-  "ACANTILADO",
-  "ABURRIDAS",
-  "ABAD",
-  "ZOMBIS",
-  "VIOLADA",
-  "VIGILALO",
-  "VERDUGO",
-  "VENDRAN",
-  "VENDAJE",
-  "VALVULAS",
-  "USUARIOS",
-  "TRATARE",
-  "TRAGARSE",
-  "TORCIDO",
-  "TENME",
-  "SUPONEMOS",
-  "SUFRISTE",
-  "SUDAMERICA",
-  "SUBIRIA",
-  "SORPRENDA",
-  "SORDIDO",
-  "SOÑO",
-  "SOLES",
-  "SILBATO",
-  "SIENTANSE",
-  "SERVIRME",
-  "SERVIRAS",
-  "SEQUIA",
-  "SEPARES",
-  "SENTASTE",
-  "SENTAOS",
-  "SAUDI",
-  "SAQUELO",
-  "SANATORIO",
-  "SALDO",
-  "SABOTAJE",
-  "RULETA",
-  "ROSITA",
-  "ROBARA",
-  "REVUELO",
-  "REVELARSE",
-  "RETIRAN",
-  "RESTA",
-  "RESENTIDO",
-  "REPITAN",
-  "REPASANDO",
-  "RENOVACION",
-  "REMONTA",
-  "REMEDIAR",
-  "REGALE",
-  "REFERIAS",
-  "RECOGIA",
-  "RECIBIRME",
-  "RECIBIA",
-  "RECIBAMOS",
-  "RECEN",
-  "RASTREADO",
-  "QUITENMELO",
-  "QUIJOTE",
-  "QUERRIA",
-  "PUNTUAL",
-  "PROPULSION",
-  "PROPUESTO",
-  "PROMETERLE",
-  "PRODUCIDA",
-  "PRODIGIO",
-  "PROCEDENTE",
-  "PROBETA",
-  "PROBARTE",
-  "PRIMARIOS",
-  "PRIMARIAS",
-  "PRESUME",
-  "PRESTAN",
-  "PRESTAMOS",
-  "PLOMERO",
-  "PLAYBOY",
-  "PINTADA",
-  "PILLA",
-  "PESANDO",
-  "PERDONEME",
-  "PELIS",
-  "PELEARAN",
-  "PASTELITOS",
-  "PAÑUELOS",
-  "PAGARA",
-  "PAGAME",
-  "ORIENTALES",
-  "OPUESTOS",
-  "OPERAMOS",
-  "OLLAS",
-  "OIRME",
-  "OASIS",
-  "NUMERITO",
-  "NOMBRADA",
-  "NIEVA",
-  "NIDOS",
-  "NECESITARE",
-  "NACI",
-  "MUNICH",
-  "MUDAREMOS",
-  "MODERNOS",
-  "MOCOSOS",
-  "MINORIA",
-  "MINISTROS",
-  "MILWAUKEE",
-  "MERCADERIA",
-  "MERCADERES",
-  "MERAMENTE",
-  "MEJICANOS",
-  "MEDUSA",
-  "MECANISMOS",
-  "MATANDONOS",
-  "MARIQUITA",
-  "MANEJASTE",
-  "MANCHAR",
-  "MAGNITUD",
-  "LOGRABA",
-  "LLOVIO",
-  "LITERAL",
-  "LIMITADA",
-  "LIBERARA",
-  "LAMENTARAS",
-  "LADRA",
-  "JOYERIA",
-  "JALAS",
-  "ITINERARIO",
-  "INVESTIGUE",
-  "INVENCION",
-  "INSULTARON",
-  "INICIARON",
-  "INCREMENTO",
-  "IMPRUDENTE",
-  "IMPROVISAR",
-  "IMPLORO",
-  "IMAGINARIO",
-  "ICONO",
-  "HUNGAROS",
-  "HALLABAN",
-  "HALAGADO",
-  "HACIAN",
-  "HACERMELO",
-  "GUIARLOS",
-  "GOLPEARLO",
-  "GOLPEADA",
-  "GEMINIS",
-  "FRECUENTE",
-  "FORTALECER",
-  "FORENSES",
-  "FLAUTA",
-  "FIJARON",
-  "FESTIVO",
-  "FESTIN",
-  "FABRICADO",
-  "EXPUESTA",
-  "EXAGERADO",
-  "ESTUPIDOS",
-  "ESTRECHA",
-  "ESTIMULAR",
-  "ESPERARON",
-  "ESFORCE",
-  "ESCUPO",
-  "ESCARABAJO",
-  "EQUIVOCAN",
-  "ENVIARNOS",
-  "ENTRENO",
-  "ENTRENARE",
-  "ENFRENTES",
-  "ENCIERRAN",
-  "DOLIDO",
-  "DOBLAMOS",
-  "DISCULPATE",
-  "DIPLOMACIA",
-  "DEVUELTA",
-  "DETERIORO",
-  "DETENGANSE",
-  "DESAFIANDO",
-  "DERRAMADA",
-  "DEMORAN",
-  "DEMORADO",
-  "DEMANDADO",
-  "DEDICARE",
-  "DECENTES",
-  "CUMPLIERON",
-  "CUMPLIDA",
-  "CONTRATE",
-  "CONTRASTE",
-  "CONTE",
-  "CONTABLE",
-  "CONSUMIDOR",
-  "CONOCIDAS",
-  "CONO",
-  "CONFUNDA",
-  "CONFIASTE",
-  "CONDUCIRA",
-  "CONCLUIDO",
-  "COMPRAME",
-  "COMPORTO",
-  "COMPLICAS",
-  "COMPARAS",
-  "COMANDAR",
-  "COLISION",
-  "COLGADA",
-  "COLEGIOS",
-  "COBRANDO",
-  "CITADO",
-  "CHULETA",
-  "CHILLAR",
-  "CERRARA",
-  "CERCANOS",
-  "CASTIGADA",
-  "CASERA",
-  "CARPETA",
-  "CALMARTE",
-  "CALMARNOS",
-  "CALLARSE",
-  "CALIGULA",
-  "CAIAN",
-  "CAGUE",
-  "CAGO",
-  "CAERAS",
-  "CACHETES",
-  "BREVES",
-  "BELFAST",
-  "BASTO",
-  "BASANDOME",
-  "BARRE",
-  "BARATAS",
-  "BAJARLE",
-  "AYUDENME",
-  "AUSTRIA",
-  "ATRASE",
-  "ATRASADOS",
-  "ATOMOS",
-  "ATASCADOS",
-  "ATACO",
-  "ASTUTA",
-  "ASPIRO",
-  "ASPIRANTE",
-  "ASISTEN",
-  "ARROJEN",
-  "ARROJADA",
-  "ARRESTADA",
-  "ARREGLEMOS",
-  "ARBOLES",
-  "APUÑALADO",
-  "APESTOSA",
-  "APESTAN",
-  "APAREZCO",
-  "APARCAR",
-  "APACHE",
-  "ANZUELO",
-  "ANEXO",
-  "ANALISTAS",
-  "AMPLIACION",
-  "ALOJA",
-  "ALEJO",
-  "ALEGRARIA",
-  "AISLADA",
-  "AGUARDANDO",
-  "AGOTADOS",
-  "AGILIDAD",
-  "AGARRARE",
-  "ADQUIRIO",
-  "ADAPTADOS",
-  "ACUDI",
-  "ACECHA",
-  "ACABABAN",
-  "ABURRO",
-  "ABRUMADORA",
-  "ABORDANDO",
-  "ABANDONARE",
-  "ZANAHORIAS",
-  "VOCAL",
-  "VIUDAS",
-  "VIAJARA",
-  "VERSO",
-  "VEINTITRES",
-  "VARSOVIA",
-  "TRITURADOR",
-  "TRIPULANTE",
-  "TRATARLO",
-  "TRASLADAR",
-  "TRABAJITO",
-  "TOCARIA",
-  "TAPONES",
-  "TALCO",
-  "SUERTUDO",
-  "SUELTATE",
-  "SUBESTIMAS",
-  "SONRISAS",
-  "SIGNIFICO",
-  "SEPULTADO",
-  "SEPARADAS",
-  "SEGUIRLE",
-  "SATISFECHA",
-  "SALUDABLES",
-  "SALTAN",
-  "SALIRME",
-  "SACARSE",
-  "ROBARIA",
-  "ROBARE",
-  "RINCONES",
-  "REUNO",
-  "REUNAMONOS",
-  "RETIRES",
-  "RETIRAS",
-  "RESCATADO",
-  "REPLICA",
-  "RENACER",
-  "REHUSO",
-  "REGISTRAN",
-  "REFRESCAR",
-  "RECORDAIS",
-  "RECORDABAS",
-  "REBOTO",
-  "REALICE",
-  "RASTREAMOS",
-  "RACISMO",
-  "QUIEBRE",
-  "QUERRA",
-  "PULMONAR",
-  "PROXIMIDAD",
-  "PROTEGIO",
-  "PROSIGA",
-  "PROBARSE",
-  "PREVENCION",
-  "PRESIONE",
-  "PREPAREMOS",
-  "PREPARATE",
-  "PREPARADAS",
-  "PREDICANDO",
-  "PREDECESOR",
-  "PORTAVOZ",
-  "PORTALES",
-  "POPO",
-  "POLICIALES",
-  "PLEITO",
-  "PLANETARIO",
-  "PITOS",
-  "PISADAS",
-  "PERSIANAS",
-  "PERMITISTE",
-  "PERJUDICA",
-  "PERDONO",
-  "PATEADORA",
-  "PASALE",
-  "PARQUEO",
-  "PARMENIO",
-  "PARCELA",
-  "PALETAS",
-  "OPTIMISMO",
-  "ONDE",
-  "OCULTABA",
-  "NOTABA",
-  "NOMINA",
-  "NEURONAL",
-  "NECESITAIS",
-  "MUSLOS",
-  "MUGRE",
-  "MOSQUITOS",
-  "MORIRTE",
-  "MONITO",
-  "MOMIA",
-  "MIOS",
-  "MEZCLADA",
-  "MERECIAN",
-  "MEANDO",
-  "MASTICA",
-  "MASOQUISTA",
-  "MASCAR",
-  "MANTENIAN",
-  "MALVADAS",
-  "MALTEADA",
-  "MALLAS",
-  "MAGNIFICA",
-  "MAGICAS",
-  "MACEDONIOS",
-  "LUJOSO",
-  "LLORARE",
-  "LLORADO",
-  "LLEVENLOS",
-  "LLAMARIAN",
-  "LIMPIEMOS",
-  "LAVE",
-  "LAVAS",
-  "LAVAN",
-  "LASTIMO",
-  "JUZGO",
-  "JUNTENSE",
-  "IRREGULAR",
-  "INVITARLOS",
-  "INVITAME",
-  "INVADEN",
-  "INUNDAR",
-  "INTERFIERE",
-  "INSULTADO",
-  "INSOMNIO",
-  "INCENDIADO",
-  "IMPORTARLE",
-  "IGNORANTES",
-  "IDEALISTA",
-  "IBAIS",
-  "HONORARIOS",
-  "HARTOS",
-  "HALLARAN",
-  "GUIANDO",
-  "GRINGO",
-  "GRABARON",
-  "GRABADOS",
-  "GIGANTESCA",
-  "GERMENES",
-  "GANCHOS",
-  "FUISTEIS",
-  "FOLLA",
-  "FINJA",
-  "FALTEN",
-  "FABULOSOS",
-  "EXIGENTE",
-  "ESPARCE",
-  "ESCRIBIRLE",
-  "ESCRIBIRA",
-  "ESCAPARAS",
-  "ERRADO",
-  "ENVIA",
-  "ENVENENA",
-  "ENTRANTE",
-  "ENTERARTE",
-  "ENSEÑARA",
-  "ENSEÑAME",
-  "ENLACES",
-  "ENGREIDO",
-  "ENGAÑARON",
-  "ENCARGADOS",
-  "ENAMORES",
-  "EMPECE",
-  "EMPAPADO",
-  "EDEN",
-  "ECUACIONES",
-  "DURARA",
-  "DUPLICADO",
-  "DONA",
-  "DISTRAE",
-  "DISPARABA",
-  "DISMINUYA",
-  "DIRIJASE",
-  "DIRA",
-  "DILIGENCIA",
-  "DICHOS",
-  "DEVOLVEMOS",
-  "DETERMINA",
-  "DETENTE",
-  "DETENERSE",
-  "DETENDRAN",
-  "DESPIDES",
-  "DESPEGUEN",
-  "DESERTORES",
-  "DESCRIBEN",
-  "DESCANSAS",
-  "DERROTE",
-  "DERRAMADO",
-  "DEMELO",
-  "DEJARLAS",
-  "DECIDETE",
-  "DABAMOS",
-  "CURARA",
-  "CULITO",
-  "CRONICA",
-  "CRITICABA",
-  "CREERLE",
-  "CREATIVA",
-  "COSTABA",
-  "CONTINUEN",
-  "CONTARAN",
-  "CONMUEVE",
-  "CONFIARA",
-  "CONDUCCION",
-  "COMPUESTA",
-  "COMPLICA",
-  "COMPARTES",
-  "COMBINAN",
-  "COLAPSADO",
-  "COLABORA",
-  "COINCIDO",
-  "COCTELES",
-  "CLIENTA",
-  "CLAVICULA",
-  "CHECAR",
-  "CHAMARRA",
-  "CAVEN",
-  "CATALOGO",
-  "CARGARLO",
-  "CAPTANDO",
-  "CAMBIARAN",
-  "CALDO",
-  "BOMBONES",
-  "BOMBILLA",
-  "BESABA",
-  "BASURAS",
-  "BAÑARSE",
-  "AVISAREMOS",
-  "AVISALE",
-  "AVANZO",
-  "ATIENDES",
-  "ASEGURAMOS",
-  "ASALTADO",
-  "ASADOS",
-  "ARRUINARME",
-  "ARREGLES",
-  "ARRANCADA",
-  "ARIES",
-  "APRESURADO",
-  "APARECI",
-  "ANUNCIAN",
-  "ANULACION",
-  "ANULA",
-  "ANOTO",
-  "ANOTE",
-  "ANIMOS",
-  "ANGULOS",
-  "AMASTE",
-  "ALTERES",
-  "ALCANZAN",
-  "AGUANTO",
-  "AGUANTATE",
-  "AGREGAMOS",
-  "AGARRARLO",
-  "AFECTADA",
-  "ADQUIRI",
-  "ADOPTA",
-  "ACUERDES",
-  "ACUDEN",
-  "ACORDO",
-  "ACABARSE",
-  "ABUNDANCIA",
-  "ABUNDAN",
-  "ABRAZO",
-  "ABATIDO",
-  "ZAFO",
-  "WINDSOR",
-  "VERSIONES",
-  "VERMONT",
-  "VENGARE",
-  "TRAICIONO",
-  "TOMABAN",
-  "TIRARLE",
-  "TENTAR",
-  "TAPADO",
-  "SUNDANCE",
-  "SUENEN",
-  "SUEÑAN",
-  "SOSPECHADO",
-  "SONRIA",
-  "SOMO",
-  "SOLIDOS",
-  "SIGUELO",
-  "SEPARADA",
-  "SENTIRNOS",
-  "SENTAREMOS",
-  "SEGUIRAS",
-  "SEDUCE",
-  "SECUENCIAS",
-  "SAQUEAR",
-  "SALVADA",
-  "SACARLES",
-  "SACALO",
-  "RIGOR",
-  "RIGIDO",
-  "RIDICULAS",
-  "RIBERA",
-  "REVISAS",
-  "RESULTARIA",
-  "REPUESTOS",
-  "REPUESTO",
-  "REPOSO",
-  "REPITIENDO",
-  "REPETIA",
-  "REPASO",
-  "REIRAN",
-  "REGRESARAS",
-  "REFRAN",
-  "RECONOCELO",
-  "RECOGERTE",
-  "QUITELE",
-  "QUITARAN",
-  "PROYECTAN",
-  "PROMOVER",
-  "PROHIBO",
-  "PROHIBIO",
-  "PRESTARLE",
-  "PRESTARE",
-  "PREGUNTARE",
-  "PRACTICAN",
-  "PORRO",
-  "PISTOLEROS",
-  "PINCHAR",
-  "PERSEGUI",
-  "PERMITANOS",
-  "PERDONES",
-  "PEQUENO",
-  "PENITENCIA",
-  "PELEARIA",
-  "PATRULLERO",
-  "PATIOS",
-  "PASAD",
-  "PARCHES",
-  "PAISES",
-  "PAGARLES",
-  "OLVIDARE",
-  "OCUPARON",
-  "OCEAN",
-  "OBSESIONA",
-  "OBSERVO",
-  "OBSERVAMOS",
-  "NUCLEOS",
-  "NORMALIDAD",
-  "NITRATO",
-  "NINJAS",
-  "NEUROLOGO",
-  "NEURAL",
-  "NEGUE",
-  "NEGABA",
-  "NAIPES",
-  "NACIMOS",
-  "MUSEOS",
-  "MUERDA",
-  "MUCHISIMAS",
-  "MOVEREMOS",
-  "MONTABA",
-  "MOLINOS",
-  "MOLESTARA",
-  "MOCOSA",
-  "MIRAREMOS",
-  "MIAS",
-  "MAUSOLEO",
-  "MATANDOSE",
-  "MAREOS",
-  "MARCHE",
-  "MANDALO",
-  "LUSTRE",
-  "LUCHABAN",
-  "LONA",
-  "LOGRANDO",
-  "LLEVANDOSE",
-  "LLENES",
-  "LLEGARE",
-  "LISBOA",
-  "LIMPIES",
-  "LIBRARNOS",
-  "LIBERARTE",
-  "LEYERA",
-  "LEERA",
-  "LARGUE",
-  "LAPIDA",
-  "LANCASTER",
-  "KUWAIT",
-  "JUZGUES",
-  "JUZGADOS",
-  "JUEZA",
-  "JUERGA",
-  "JUDIAS",
-  "JOVENCITOS",
-  "IRAQ",
-  "INTERRUMPE",
-  "INHALA",
-  "INDIQUE",
-  "INCORRECTA",
-  "INCLINADO",
-  "IMPLICANDO",
-  "IMAGINAMOS",
-  "ICEBERG",
-  "HUSMEANDO",
-  "HUNDIRSE",
-  "HORCA",
-  "HIDALGO",
-  "HADES",
-  "GUAY",
-  "GUASON",
-  "GUARDADA",
-  "GROSERA",
-  "GINECOLOGO",
-  "GESTION",
-  "FUSELAJE",
-  "FRANCA",
-  "FOBIA",
-  "FIJASTE",
-  "FALLABA",
-  "EXTRAÑARIA",
-  "EXPLIQUEME",
-  "EXPIACION",
-  "EXCITADA",
-  "EVASION",
-  "ESTROPEE",
-  "ESTRIBOS",
-  "ESTACAS",
-  "ESQUEMA",
-  "ESES",
-  "ESENCIALES",
-  "ENVIARE",
-  "ENTIDADES",
-  "ENTERRARLA",
-  "ENTEROS",
-  "ENTERARA",
-  "ENGANCHE",
-  "ENFRENTARE",
-  "ENFERMIZO",
-  "ENCERRARME",
-  "ENAMORARSE",
-  "ELEVADORES",
-  "EFICAZ",
-  "EFECTIVA",
-  "DUREN",
-  "DONACIONES",
-  "DOLIENDO",
-  "DOBLADO",
-  "DIVERTIDOS",
-  "DISTINGUE",
-  "DISFRUTARE",
-  "DISCUTO",
-  "DIRAS",
-  "DIFUNTA",
-  "DIFICULTA",
-  "DEVORA",
-  "DESTRUI",
-  "DESPRECIA",
-  "DESPIERTOS",
-  "DESDEN",
-  "DESAGUE",
-  "DEPORTAR",
-  "DEMOSTRE",
-  "DEJEMOSLE",
-  "DEJANOS",
-  "DEFIENDES",
-  "DARLO",
-  "CURVATURA",
-  "CUMPLIDOS",
-  "CRECES",
-  "CRECERA",
-  "CORTATE",
-  "CORSARIO",
-  "COREANO",
-  "CORDEROS",
-  "CONVICTOS",
-  "CONVERGEN",
-  "CONSULTO",
-  "CONSERVAS",
-  "CONFIRMO",
-  "CONFIRMAN",
-  "CONFIDENTE",
-  "CONECTO",
-  "CONCEDA",
-  "COMPROBARE",
-  "COMPRENDEN",
-  "COMPRARLOS",
-  "COMPOSITOR",
-  "COMPARADOS",
-  "COMETELO",
-  "COCHERA",
-  "CLICHE",
-  "CINTO",
-  "CHAMPU",
-  "CEREMONIAS",
-  "CELEBRABA",
-  "CANTEMOS",
-  "CANSE",
-  "CANCELARE",
-  "CACHORRITO",
-  "CACHARRO",
-  "CABRONA",
-  "CABECITA",
-  "CABALGAMOS",
-  "BUSTO",
-  "BUSCALO",
-  "BURLADO",
-  "BUHO",
-  "BRINCAR",
-  "BESAN",
-  "BEIJING",
-  "BARBERO",
-  "AYUDALO",
-  "AVISAS",
-  "AVISAME",
-  "AUTORIZADA",
-  "ATRAPENLO",
-  "ATERRORIZA",
-  "ATALO",
-  "ATAJA",
-  "ATADAS",
-  "ASTRO",
-  "ASEGURANDO",
-  "ARTERIAS",
-  "ARRIESGAN",
-  "ARRESTAMOS",
-  "APROPIADAS",
-  "APRENDEMOS",
-  "APARTATE",
-  "APARTARTE",
-  "APARTAOS",
-  "APARECERIA",
-  "ANGOLA",
-  "ANDADO",
-  "ANARQUIA",
-  "ALQUILAMOS",
-  "ALEJARAS",
-  "ALEGRAMOS",
-  "ALCANZARE",
-  "AHORRARTE",
-  "AGRESOR",
-  "AGARRES",
-  "ADOPTO",
-  "ADMIRADO",
-  "ADICIONAL",
-  "ACUESTAN",
-  "ACTIVISTA",
-  "ACTIVARA",
-  "ACORDARAS",
-  "ACLARADO",
-  "ACECHANDO",
-  "ACCEDIDO",
-  "ACABARAS",
-  "ZARIGUEYA",
-  "YOGA",
-  "VOLTAJE",
-  "VOLADORES",
-  "VISOR",
-  "VIBRAR",
-  "VENDAN",
-  "VARGAS",
-  "VACIE",
-  "UTILIZADA",
-  "USABAMOS",
-  "URGE",
-  "UNETE",
-  "UNASE",
-  "TURISMO",
-  "TROPEZADO",
-  "TRAVIESA",
-  "TRAVESURA",
-  "TRANCE",
-  "TOXICO",
-  "TOPAMOS",
-  "TOMALE",
-  "TERMINARAS",
-  "TEÑIDO",
-  "TEMERE",
-  "TEMBLORES",
-  "TELAS",
-  "TALENTOSA",
-  "SUSPENSO",
-  "SULTAN",
-  "SUFRIMOS",
-  "SUCURSAL",
-  "STRESS",
-  "SOLTARE",
-  "SIRVANSE",
-  "SINIESTRA",
-  "SERNOS",
-  "SEMAFORO",
-  "SALTAREMOS",
-  "ROMPEREMOS",
-  "REVERSO",
-  "REVENTO",
-  "REUNIRTE",
-  "REUNIDA",
-  "RETIENE",
-  "REPARE",
-  "REIRTE",
-  "REFRESCOS",
-  "RECHAZASTE",
-  "REBOTAR",
-  "RANURA",
-  "RAFE",
-  "QUITARIA",
-  "QUEQUE",
-  "QUEMARAN",
-  "QUEJABA",
-  "QUEDABAMOS",
-  "QUEBRANDO",
-  "PUÑAL",
-  "PROVOCAN",
-  "PROMETEN",
-  "PRETEXTO",
-  "PREOCUPEIS",
-  "PRECISOS",
-  "PRADO",
-  "POSA",
-  "POLOS",
-  "POGUE",
-  "PODIAMOS",
-  "PISASTE",
-  "PIDIENDOTE",
-  "PENSAS",
-  "PENDEJADAS",
-  "PELEARSE",
-  "PELEARAS",
-  "PELDAÑOS",
-  "PEDIRAS",
-  "PEDIATRA",
-  "PATINAJE",
-  "PATE",
-  "PASENME",
-  "PASEABA",
-  "PARTEN",
-  "OXIDO",
-  "ORLANDO",
-  "ORGIA",
-  "ORGANIZADA",
-  "ORDENEN",
-  "OLORES",
-  "OIRLOS",
-  "OFRECERAN",
-  "ODIABAN",
-  "OBSESIVO",
-  "OBLIGO",
-  "NOSTALGIA",
-  "NOMAS",
-  "NOCTURNAS",
-  "NERVIOSAS",
-  "NEGOCIANTE",
-  "NEGOCIADOR",
-  "NEGOCIA",
-  "NAZCAN",
-  "MUCAMA",
-  "MOZOS",
-  "MONTARME",
-  "MONITOREAR",
-  "MOLESTARSE",
-  "MODIFICADO",
-  "MODESTA",
-  "MIDEN",
-  "MELINA",
-  "MATARIA",
-  "MARGA",
-  "MAREO",
-  "MANTENLO",
-  "MANDOS",
-  "MALES",
-  "MADERO",
-  "LOGRARE",
-  "LOGO",
-  "LOCALICEN",
-  "LISTEN",
-  "LIRAS",
-  "LIMO",
-  "LIGEROS",
-  "LIBERAS",
-  "LIADO",
-  "LEVANTARA",
-  "LAVO",
-  "JODIERON",
-  "JOCKEY",
-  "JERINGA",
-  "JAULAS",
-  "INVITARLO",
-  "INTIMA",
-  "INTERPONGA",
-  "INSULTANTE",
-  "INSTALANDO",
-  "INSPECTORA",
-  "INCRIMINAR",
-  "IMITADOR",
-  "IMITA",
-  "IGNORE",
-  "IGNORAS",
-  "HUYA",
-  "HUIDA",
-  "HIENAS",
-  "HEROICOS",
-  "HERNIA",
-  "HEPATITIS",
-  "HEBREO",
-  "HALLADOS",
-  "HAGAMOSLO",
-  "HABRAN",
-  "HABLAIS",
-  "HABITA",
-  "GUSTE",
-  "GUSTABAS",
-  "GUIE",
-  "GUIBARIAN",
-  "GRITABAN",
-  "GRABAMOS",
-  "GNOMOS",
-  "GITANOS",
-  "GARANTE",
-  "FUNERARIA",
-  "FILTROS",
-  "FIJARSE",
-  "FIGURO",
-  "EXTERMINIO",
-  "EXTERMINAR",
-  "EXTENDIDO",
-  "EXPLOTANDO",
-  "EXPENSAS",
-  "ESTRANGULO",
-  "ESTORNUDAR",
-  "ESTATE",
-  "ESPASMOS",
-  "ESCUCHARAS",
-  "ESCONDERE",
-  "ESCOCESES",
-  "ERES",
-  "ENTIERRAN",
-  "ENTERADA",
-  "ENTENDI",
-  "ENCENDISTE",
-  "ENCARIÑADO",
-  "ENCARGASTE",
-  "EMBAJADAS",
-  "ELIJAS",
-  "ELIJAN",
-  "ECHARLES",
-  "DRENAR",
-  "DONCELLAS",
-  "DIVIERTAN",
-  "DISUELVE",
-  "DISGUSTADO",
-  "DISFRAZADA",
-  "DISEÑADAS",
-  "DIRIGIRME",
-  "DIALISIS",
-  "DETECTARON",
-  "DESTRUYES",
-  "DESPEGO",
-  "DESIGNADO",
-  "DESATAR",
-  "DERRUMBO",
-  "DEMUESTRES",
-  "DELICADEZA",
-  "DEJADLE",
-  "DECID",
-  "DARTELA",
-  "DANDONOS",
-  "CULPANDO",
-  "CULATA",
-  "CRISCO",
-  "CRIMENES",
-  "CREZCAS",
-  "CREANLO",
-  "COTILLON",
-  "CORRIJA",
-  "CORREAS",
-  "COQUETA",
-  "CONVICCION",
-  "CONTESTEN",
-  "CONSUMI",
-  "CONSTRUYES",
-  "CONSTANCIA",
-  "CONOCERSE",
-  "CONOCERIA",
-  "CONFUNDI",
-  "CONECTAMOS",
-  "COMPRADA",
-  "COMPARTIRA",
-  "COBARDIA",
-  "CLIENTELA",
-  "CICLOS",
-  "CHAQUETAS",
-  "CESEN",
-  "CERRARAN",
-  "CERDITO",
-  "CAUSES",
-  "CASTIGA",
-  "CASTIDAD",
-  "CARTON",
-  "CAMBIARAS",
-  "CAMAROTE",
-  "CAMARERAS",
-  "CALZA",
-  "CALE",
-  "BORRE",
-  "BORDEAUX",
-  "BESES",
-  "BENGALA",
-  "BENEFICIAR",
-  "BECAS",
-  "BASICOS",
-  "BASANDOSE",
-  "BARCELONA",
-  "BARCAZA",
-  "BANQUEROS",
-  "BANCARIA",
-  "BAMBI",
-  "BAJIO",
-  "BAJAD",
-  "AVISARTE",
-  "ATRAPARTE",
-  "ATERRA",
-  "ATENDIDO",
-  "ATARTE",
-  "ATARON",
-  "ATACANTE",
-  "ASISTIDO",
-  "ASIQUE",
-  "ASEGURE",
-  "ARTILLERO",
-  "ARTHEMISA",
-  "ARRUINEN",
-  "ARRUINARLO",
-  "APUESTAN",
-  "APROXIMADA",
-  "APROVECHE",
-  "APRIETEN",
-  "APOYE",
-  "APOYATE",
-  "APERITIVO",
-  "APELLIDA",
-  "ANUNCIARON",
-  "ANONIMATO",
-  "ANONIMA",
-  "ANGUILA",
-  "AMABAMOS",
-  "ALEJARLOS",
-  "ALEGA",
-  "AGREGAS",
-  "AGOTADA",
-  "AFILADO",
-  "AFERRAS",
-  "ADJUNTOS",
-  "ACUESTE",
-  "ACUDA",
-  "ACLARARTE",
-  "ACERCARON",
-  "ACEPTARIAS",
-  "ACABADA",
-  "ABUSOS",
-  "ABSORBER",
-  "ABRAZARTE",
-  "ABADIA",
-  "YACEN",
-  "VOMITA",
-  "VOLVI",
-  "VOLTEE",
-  "VIVIENTES",
-  "VITRINA",
-  "VISITE",
-  "VIRTUDES",
-  "VIOLAN",
-  "VICIOS",
-  "VERSOS",
-  "VENIDA",
-  "VENDIDA",
-  "VEINTIDOS",
-  "VAGAMENTE",
-  "UNGUENTO",
-  "UBICADO",
-  "TUVIERAMOS",
-  "TRIZAS",
-  "TRETA",
-  "TRAVESIA",
-  "TRAGUE",
-  "TOXICOS",
-  "TOKYO",
-  "TIRARIA",
-  "TIRARAS",
-  "THAI",
-  "TENTATIVA",
-  "TENOR",
-  "TENDON",
-  "TENDISTE",
-  "TEMPESTAD",
-  "TELON",
-  "TATUADO",
-  "TARDANDO",
-  "TALLE",
-  "TAJADA",
-  "SURGIERON",
-  "SUBIERA",
-  "SOCIALISTA",
-  "SOBRES",
-  "SINONIMO",
-  "SINGULAR",
-  "SIENTESE",
-  "SERVIRNOS",
-  "SENTARA",
-  "SENESCAL",
-  "SELLOS",
-  "SEGUIA",
-  "SANARA",
-  "SALVEMOS",
-  "SALTES",
-  "SALIA",
-  "SAGRADOS",
-  "SACAME",
-  "SABROSO",
-  "SABRA",
-  "RURALES",
-  "RUFIANES",
-  "RUEGUE",
-  "ROSADA",
-  "ROBARAN",
-  "RINDEN",
-  "REZAN",
-  "RETRASA",
-  "RESPIRES",
-  "RESISTO",
-  "REPRODUCIR",
-  "REPITES",
-  "RENUNCIAS",
-  "RENDIRTE",
-  "REMEDIOS",
-  "RELAJANTE",
-  "REIRME",
-  "REFINADO",
-  "REFERIRSE",
-  "RECORDARIA",
-  "RECLAMA",
-  "RECIBIERA",
-  "RECEMOS",
-  "RASO",
-  "RAPERO",
-  "RAMONES",
-  "QUITEMOS",
-  "QUITAREMOS",
-  "QUITARAS",
-  "QUITAOS",
-  "QUILATES",
-  "QUEYO",
-  "QUENO",
-  "QUEMARE",
-  "QUEDATELO",
-  "QUEBRADA",
-  "PUTITA",
-  "PUBERTAD",
-  "PROPINAS",
-  "PROMOTOR",
-  "PRODUCTORA",
-  "PRESUNTO",
-  "PREPARAOS",
-  "PREDICE",
-  "POTASIO",
-  "POPULARES",
-  "POMADA",
-  "PLANTO",
-  "PLANEE",
-  "PLANEABAN",
-  "PILLE",
-  "PIDEME",
-  "PIAN",
-  "PETICIONES",
-  "PERDONARTE",
-  "PATRULLAR",
-  "PASIONES",
-  "PASASE",
-  "PARTIDAS",
-  "PARARA",
-  "PARALITICO",
-  "PALACIOS",
-  "ORQUIDEAS",
-  "ORGULLOSAS",
-  "OREO",
-  "ORDENANDO",
-  "OPERADA",
-  "OMNIBUS",
-  "OFRECERE",
-  "OBTUVIERON",
-  "OBTEN",
-  "OBEDEZCO",
-  "NADEN",
-  "MUTILACION",
-  "MUSULMANES",
-  "MURMULLO",
-  "MUJERCITA",
-  "MUERDES",
-  "MORDISCOS",
-  "MONTAMOS",
-  "MOJA",
-  "MISIONERO",
-  "MIRESE",
-  "MIRARIA",
-  "MIGRAÑAS",
-  "MERCADER",
-  "MEMO",
-  "MEDIDOR",
-  "MATENLO",
-  "MATADOR",
-  "MASACRARON",
-  "MAREADO",
-  "MARCIANOS",
-  "MARCIA",
-  "MANIATICO",
-  "LUZCA",
-  "LUCIFER",
-  "LLUVIAS",
-  "LLEVARMELO",
-  "LIVIANA",
-  "LIBERAL",
-  "LAVARE",
-  "LAMA",
-  "JEFATURA",
-  "IRRITA",
-  "INTRODUJO",
-  "INSULTANDO",
-  "INSPIRADA",
-  "INOFENSIVO",
-  "INGENUA",
-  "INFUSOR",
-  "IMPULSADO",
-  "IMPORTARTE",
-  "IMPLORAR",
-  "IMITANDO",
-  "IMAGINATE",
-  "HUYO",
-  "HUMILLARME",
-  "HUIRA",
-  "HIRVIENDO",
-  "HEREDADO",
-  "HECHAR",
-  "HALLEN",
-  "HACEROS",
-  "GUIARAN",
-  "GUIARA",
-  "GUARDESE",
-  "GRUESOS",
-  "GRISES",
-  "GRAMATICA",
-  "GLANDULA",
-  "GIROS",
-  "GENERAI",
-  "GASTASTE",
-  "GAMA",
-  "GALILEO",
-  "GALERIAS",
-  "FUNCIONEN",
-  "FUERO",
-  "FRUSTRANTE",
-  "FORRO",
-  "FIRMAN",
-  "FILMAMOS",
-  "FILMADO",
-  "FIERRO",
-  "FERVIENTE",
-  "FASTIDIES",
-  "FARGO",
-  "FACILITA",
-  "EXTREMAS",
-  "EXTRAIDO",
-  "EXPLIQUES",
-  "EXISTIAN",
-  "EXESPOSA",
-  "EXCLUSIVOS",
-  "EXAMINEN",
-  "EXAMINA",
-  "ESCONDAS",
-  "ESCALANDO",
-  "ENTREGADA",
-  "ENTERRARLO",
-  "ENTERRARE",
-  "ENFADO",
-  "ENCARGUES",
-  "ENAMORARA",
-  "EMPEÑO",
-  "EMISIONES",
-  "EMISARIOS",
-  "EMBOLIA",
-  "EJEMPLARES",
-  "ECHANDOLE",
-  "DOTADO",
-  "DOMINACION",
-  "DISGUSTA",
-  "DISECCION",
-  "DIGITOS",
-  "DIGAIS",
-  "DIFIERE",
-  "DETERMINO",
-  "DESTRUIRSE",
-  "DESPENSA",
-  "DESHIELO",
-  "DESHAGO",
-  "DESEEN",
-  "DESCIFRADO",
-  "DESAPARECI",
-  "DESAFIA",
-  "DERROCAR",
-  "DEPOSITAR",
-  "DENEGADA",
-  "DEMORO",
-  "DELEGADOS",
-  "DEJASELO",
-  "DEJADLO",
-  "DEJADA",
-  "DEGRADADO",
-  "DECIDIO",
-  "DECIDIENDO",
-  "DAMASCO",
-  "CUMPLIRAS",
-  "CUELLOS",
-  "CUBRES",
-  "CRUDA",
-  "CORTARA",
-  "CORRISTE",
-  "CORDIAL",
-  "CONVOCA",
-  "CONVERSE",
-  "CONTO",
-  "COÑOS",
-  "CONMOVEDOR",
-  "CONLLEVA",
-  "CONFUNDES",
-  "CONDUJE",
-  "CONDENAS",
-  "CONCURSOS",
-  "COMUNICO",
-  "COMUNICARE",
-  "COMPRALE",
-  "COMPITE",
-  "COMICA",
-  "COMETAN",
-  "COMENZARAN",
-  "COLGARE",
-  "COCINEROS",
-  "CLASIFICAR",
-  "CHOCAMOS",
-  "CHEQUEADO",
-  "CERRABA",
-  "CENSO",
-  "CASCARA",
-  "CARPE",
-  "CAPTURE",
-  "CANTADO",
-  "CANDADO",
-  "CAMINANTE",
-  "CALMADA",
-  "CALLENSE",
-  "CALCULAN",
-  "CAIDOS",
-  "CAGAS",
-  "CABREADO",
-  "BUZOS",
-  "BUSQUEDAS",
-  "BUSCARAS",
-  "BUENISIMA",
-  "BUCHO",
-  "BUCEANDO",
-  "BRONCA",
-  "BOMBEA",
-  "BENDECIDOS",
-  "BEIRUT",
-  "BAUTIZO",
-  "BATEA",
-  "BARBAS",
-  "BANCARROTA",
-  "BABYLON",
-  "AZOTANDO",
-  "AYUDARIAN",
-  "AVISASTE",
-  "AUTORIZA",
-  "AUTOESTIMA",
-  "ATREVI",
-  "ATRAPALA",
-  "ATRAERA",
-  "ATLANTIS",
-  "ATIENDEN",
-  "ATERRADO",
-  "ATEOS",
-  "ATAUDES",
-  "ATARME",
-  "ASUSTARON",
-  "ASTUCIA",
-  "ASTEROIDE",
-  "ASOCIARSE",
-  "ASIGNAR",
-  "ASIGNACION",
-  "ASESORA",
-  "ASESINADAS",
-  "ARROJARE",
-  "ARRESTE",
-  "ARREGLARE",
-  "ARREGLARA",
-  "ARREGLALO",
-  "ARMADURAS",
-  "ARETES",
-  "APURENSE",
-  "APUESTE",
-  "APORTAR",
-  "APESTO",
-  "APESTAS",
-  "ANTICRISTO",
-  "ANOTARE",
-  "ANOTACION",
-  "ANDROIDES",
-  "ANDARA",
-  "ANALIZA",
-  "ANACONDAS",
-  "AMARRAS",
-  "AMARLO",
-  "AMARGURA",
-  "ALUCINANTE",
-  "ALPES",
-  "ALLAH",
-  "ALFABETO",
-  "ALARGAR",
-  "AGRESIVA",
-  "AGACHARSE",
-  "AEROSOL",
-  "ADORARIA",
-  "ADMIRAL",
-  "ACUMULA",
-  "ACTUARON",
-  "ACTUARA",
-  "ACTUALES",
-  "ACERCAME",
-  "ACEPTARAS",
-  "ABREVADERO",
-  "ABRETE",
-  "ABRAZAS",
-  "ZEBRA",
-  "YAGO",
-  "VOLVIERAS",
-  "VOLARIA",
-  "VOLANTES",
-  "VIOLADORES",
-  "VINIESE",
-  "VIGILES",
-  "VESTIDAS",
-  "VERIA",
-  "VENCI",
-  "VASCO",
-  "URBANO",
-  "URANIO",
-  "UNIREMOS",
-  "TUTORES",
-  "TROPEZO",
-  "TRILLONES",
-  "TRAZA",
-  "TRAYECTO",
-  "TRAIGAME",
-  "TRAFICABA",
-  "TOSER",
-  "TORNADOS",
-  "TOMARLOS",
-  "TIRARLA",
-  "TESTS",
-  "TERMINARE",
-  "TEMIAN",
-  "TELEPATIA",
-  "TEJAS",
-  "TALLO",
-  "SURJA",
-  "SUJETAS",
-  "SUGERIRIA",
-  "SUFRIRAS",
-  "SUELTELA",
-  "SUBIRAS",
-  "SUBCOMITE",
-  "SUBASE",
-  "SPECTRUM",
-  "SOPORTARE",
-  "SONADO",
-  "SOMBRILLA",
-  "SOLOJUSTO",
-  "SOBRO",
-  "SOBERANA",
-  "SENTIS",
-  "SENTARON",
-  "SEÑALO",
-  "SELLADA",
-  "SEDUCIDO",
-  "SAQUENLO",
-  "SALUDAME",
-  "SACRAMENTO",
-  "SACADAS",
-  "SABIAMOS",
-  "ROSEN",
-  "RIVALIDAD",
-  "REZOS",
-  "REVISARLO",
-  "REUNIA",
-  "REUNAMOS",
-  "RETIRARE",
-  "RETENIDO",
-  "RESISTIRME",
-  "RESERVO",
-  "REQUIRIO",
-  "REPISA",
-  "REMOS",
-  "RELUCIR",
-  "RELAMENTE",
-  "REIDO",
-  "REGALARLE",
-  "REFUGIOS",
-  "RECUPERES",
-  "RECORDASTE",
-  "RECOGIMOS",
-  "RECOGIERON",
-  "RECITAR",
-  "RECIBI",
-  "REBAJAR",
-  "RAPAZ",
-  "RAICES",
-  "RADICA",
-  "RADIADOR",
-  "QUEMENLOS",
-  "QUEMABA",
-  "QUEJANDOSE",
-  "PRUEBATE",
-  "PROMETA",
-  "PROFECIAS",
-  "PRODUZCA",
-  "PROCESANDO",
-  "PRIS",
-  "PREVER",
-  "PREFIERAS",
-  "PRADERAS",
-  "POSITIVOS",
-  "POSEA",
-  "PONDRA",
-  "POLEN",
-  "PODE",
-  "PLANTADA",
-  "PLANEADA",
-  "PIÑAS",
-  "PIDIENDOME",
-  "PICANTE",
-  "PERMITIRAN",
-  "PEREGRINO",
-  "PERDONARON",
-  "PERDONANOS",
-  "PELUQUERO",
-  "PELADO",
-  "PEINAR",
-  "PEGARE",
-  "PEDIRSELO",
-  "PEDIRLO",
-  "PATEARON",
-  "PATEALO",
-  "PARTY",
-  "PANTANOS",
-  "PAGINAS",
-  "PAGARAS",
-  "PAGALE",
-  "ORDINARIA",
-  "OCUPARIA",
-  "OBSERVABA",
-  "NUBLADO",
-  "NOTICIEROS",
-  "NOTARIO",
-  "NEURONAS",
-  "NAVIDEÑO",
-  "NAIROBI",
-  "MUDAS",
-  "MORIBUNDO",
-  "MILICIAS",
-  "MIDES",
-  "MEZCLARSE",
-  "MEZCLAN",
-  "METIDAS",
-  "MENDIGOS",
-  "MEMORIAL",
-  "MEDITAR",
-  "MASTIL",
-  "MARRE",
-  "MARCACION",
-  "MANTENGALO",
-  "MANIFIESTO",
-  "MANEJEN",
-  "MAMUT",
-  "MAMADA",
-  "MAGNIFICOS",
-  "MAGNESIO",
-  "MAGMA",
-  "LUZCAS",
-  "LIQUIDA",
-  "LINGOTES",
-  "LIBERATE",
-  "LEVANTADA",
-  "LETREROS",
-  "LATENTE",
-  "LARGARTE",
-  "LANZAMOS",
-  "LABORES",
-  "LABORAL",
-  "JUNTAREMOS",
-  "JUEGUITO",
-  "JOVENCITAS",
-  "INVOLUCRES",
-  "INVASORES",
-  "INTRIGAS",
-  "INQUILINOS",
-  "INFINIDAD",
-  "INDIGENTES",
-  "IMPEDIRA",
-  "IGNORO",
-  "HUECA",
-  "HIPNOSIS",
-  "HIGIENICO",
-  "HERRADURA",
-  "HAREIS",
-  "HABIO",
-  "HABEROS",
-  "GUIDO",
-  "GUARDADAS",
-  "GRADUADOS",
-  "GOMAS",
-  "GOLPEAMOS",
-  "GAVETA",
-  "GARANTIZAS",
-  "GANARNOS",
-  "FURGON",
-  "FUNDADO",
-  "FOTOGRAFIO",
-  "FORJAR",
-  "FIRMARIA",
-  "FINGIO",
-  "FAROS",
-  "EXTINCION",
-  "EXPRESAN",
-  "EXPORTAR",
-  "EXIGIMOS",
-  "EXCEDE",
-  "EVANGELIOS",
-  "ESTROPEAS",
-  "ESTRELLADA",
-  "ESTANCADO",
-  "ESPONJAS",
-  "ESPASMO",
-  "ESFORZARME",
-  "ESCUCHATE",
-  "ERUPCION",
-  "ERRONEA",
-  "ENVIARLOS",
-  "ENVASE",
-  "ENTRISTECE",
-  "ENTRENAMOS",
-  "ENTREGANOS",
-  "ENTRARAS",
-  "ENTEREN",
-  "ENSEÑARIA",
-  "ENGENDRA",
-  "ENFADA",
-  "ENCIENDO",
-  "ENCERRE",
-  "ENCAJO",
-  "EMPUJO",
-  "EMOTO",
-  "EMITEN",
-  "EMBORRACHO",
-  "ELOCUENTE",
-  "ELIMINASTE",
-  "ELIMINADOS",
-  "EJECUTARA",
-  "EJECUTADOS",
-  "EFECTUAR",
-  "DOBLEMENTE",
-  "DISPONEMOS",
-  "DISPARATE",
-  "DISGUSTADA",
-  "DISEÑARON",
-  "DISEÑANDO",
-  "DIRIJAN",
-  "DICHOSA",
-  "DIBUJE",
-  "DIARIAS",
-  "DESTELLOS",
-  "DESMAYADO",
-  "DESELO",
-  "DESCONOZCO",
-  "DESARROLLE",
-  "DERRIBARON",
-  "DERRAMA",
-  "DEPARA",
-  "DENSA",
-  "DEMUESTRAS",
-  "DEMORASTE",
-  "DEFLECTOR",
-  "DEFINEN",
-  "DEDUZCO",
-  "DEBIAMOS",
-  "DARSELAS",
-  "DAÑANDO",
-  "CULEBRA",
-  "CUIDARNOS",
-  "CUESTIONO",
-  "CUENTASELO",
-  "CRECIA",
-  "COSTURA",
-  "COSTARA",
-  "COPOS",
-  "CONTRAJO",
-  "CONFIADOS",
-  "CONCENTRO",
-  "COMUNICAN",
-  "COMPRENDIO",
-  "COMPITEN",
-  "COMPENSARE",
-  "COMPARAMOS",
-  "COMPAÑERAS",
-  "COLOCATE",
-  "COLO",
-  "COGELA",
-  "CLAMA",
-  "CIASE",
-  "CHELINES",
-  "CHANGE",
-  "CERCAS",
-  "CAYERAS",
-  "CARGARE",
-  "CARENCIA",
-  "CARECEN",
-  "CAPTURAMOS",
-  "CAPILAR",
-  "CANTAME",
-  "CAMINARA",
-  "CALMARSE",
-  "CALMANTE",
-  "CALAVERAS",
-  "CAJERA",
-  "BUSCAPIE",
-  "BUITRE",
-  "BROCHE",
-  "BRIGADAS",
-  "BLANQUITO",
-  "BIZCOCHOS",
-  "BESARE",
-  "BESALA",
-  "AYUDEME",
-  "AVALANCHA",
-  "AUTORA",
-  "AUMENTAN",
-  "ATREVIDA",
-  "ATRAYENDO",
-  "ATRAVIESAS",
-  "ATOMICAS",
-  "ATERRADOS",
-  "ATENDERE",
-  "ASUMAN",
-  "ASTEROIDES",
-  "ARTICO",
-  "ARRODILLA",
-  "ARREGLARON",
-  "APROVECHO",
-  "APROVECHAS",
-  "APRETADA",
-  "APLAZAR",
-  "APARTO",
-  "APARECERAN",
-  "APAGAS",
-  "ANTOJA",
-  "ANTIGUEDAD",
-  "ANTENAS",
-  "ANONIMOS",
-  "AÑICOS",
-  "ANEMIA",
-  "ALTERO",
-  "ALMACENAJE",
-  "ALISTADO",
-  "ALFOMBRAS",
-  "ALCANZAS",
-  "AHORRARA",
-  "AGRUPAN",
-  "AGRADECERA",
-  "AGRADE",
-  "AGRADARA",
-  "AGITADA",
-  "ADMITIDO",
-  "ADELANTA",
-  "ACTIVOS",
-  "ACTIVADA",
-  "ACRES",
-  "ACOSADO",
-  "ACORDASTE",
-  "ACORDARIA",
-  "ACOMPAÑADA",
-  "ACOMODAR",
-  "ACOGIDA",
-  "ACERCASTE",
-  "ACEPTACION",
-  "ACAMPAMOS",
-  "ABRIRAS",
-  "ABRELATAS",
-  "ZOMBIES",
-  "YERBA",
-  "VIVIERAMOS",
-  "VISTAN",
-  "VISITARE",
-  "VIRAL",
-  "VENCEDOR",
-  "VARIABLES",
-  "VAPORES",
-  "VALLAN",
-  "VACUNAS",
-  "UNDECIMO",
-  "UBICA",
-  "TUMBATE",
-  "TUMBAR",
-  "TRASPASADO",
-  "TRASERITO",
-  "TRANSICION",
-  "TRANSFIERE",
-  "TRANQUI",
-  "TRABAJARAN",
-  "TORTURO",
-  "TOMANDOME",
-  "TIROTEOS",
-  "TIRENSE",
-  "TESTARUDO",
-  "TERMINABA",
-  "TENERNOS",
-  "TEMIENDO",
-  "TELEMETRIA",
-  "TECLADO",
-  "TAPEN",
-  "SUTURAS",
-  "SUSURRO",
-  "SUSTITUTA",
-  "SURFISTA",
-  "SUPLICANDO",
-  "SUPLEMENTO",
-  "SUJETE",
-  "SUBETE",
-  "SONRIENTE",
-  "SIENTENSE",
-  "SICOTICO",
-  "SEVEROS",
-  "SEPULCRO",
-  "SEPARARME",
-  "SEDAN",
-  "SAUDIES",
-  "SANIDAD",
-  "SALVARAN",
-  "SALUDAN",
-  "SACRIFIQUE",
-  "SABANDIJA",
-  "RODEEN",
-  "RINDANSE",
-  "RICITOS",
-  "REVISARE",
-  "REVIENTA",
-  "REVANCHA",
-  "RESOLVIMOS",
-  "RESISTEN",
-  "RESISTA",
-  "REPETIRLO",
-  "REPARANDO",
-  "RELEVAR",
-  "RELATIVO",
-  "REGRESARLO",
-  "REDUZCA",
-  "RECOGISTE",
-  "REBOTE",
-  "REALIZAN",
-  "REALIZAMOS",
-  "RATOS",
-  "RANGOS",
-  "QUITALO",
-  "QUISIESE",
-  "QUEMARLO",
-  "QUEJANDO",
-  "QUEDAIS",
-  "QUEBRANTAR",
-  "PULSAR",
-  "PUDIN",
-  "PROXIMOS",
-  "PROMETEME",
-  "PROMETAS",
-  "PROCTOR",
-  "PROBARA",
-  "PROBADOR",
-  "PRESENTADA",
-  "PRENDI",
-  "POTENCIAS",
-  "POSTES",
-  "PORTO",
-  "POLILLAS",
-  "POLARES",
-  "PLEGARIAS",
-  "PLACENTERA",
-  "PINTABA",
-  "PINGUINOS",
-  "PIDIENDOLE",
-  "PIBE",
-  "PESTILLO",
-  "PERRERA",
-  "PERMITAME",
-  "PERFORADO",
-  "PERDIAN",
-  "PENOSA",
-  "PENETRO",
-  "PELUCAS",
-  "PEDID",
-  "PECERA",
-  "PARTIERON",
-  "PARTICIPA",
-  "PARCIAL",
-  "PAPARAZZI",
-  "PAJARITOS",
-  "PAGADA",
-  "OTORGADO",
-  "OTORGA",
-  "ORGANICE",
-  "ORDENASTE",
-  "ORDEÑAR",
-  "OLVIDALA",
-  "OLVIDADOS",
-  "OFREZCAN",
-  "OFRECERIA",
-  "OFENDIO",
-  "ODIARTE",
-  "OCULTARME",
-  "NUTRICION",
-  "NOMINADO",
-  "NOMINACION",
-  "NIZA",
-  "NEGARA",
-  "NANO",
-  "NACHO",
-  "MUSA",
-  "MUEVELO",
-  "MOVIENDOTE",
-  "MOTORISTA",
-  "MONTURA",
-  "MOLESTARE",
-  "MIRARAS",
-  "MENCIONAN",
-  "MELOCOTON",
-  "MEGA",
-  "MEADO",
-  "MATEME",
-  "MASIVOS",
-  "MASACRO",
-  "MANDABA",
-  "MAMON",
-  "LUCHARAN",
-  "LLEVESELO",
-  "LLEVASE",
-  "LLAMARADA",
-  "LIDERANDO",
-  "LEONA",
-  "LEERTE",
-  "LASTIMASTE",
-  "JUZGUEN",
-  "JUNTEMOS",
-  "JUNTARSE",
-  "JUGARA",
-  "JUDEA",
-  "JOURNAL",
-  "JODO",
-  "JARRO",
-  "ISRAELI",
-  "INVALIDO",
-  "INTERMEDIO",
-  "INTERESAS",
-  "IMPORTARME",
-  "IMAGENES",
-  "ILUMINADO",
-  "IDENTICA",
-  "HUMILLAR",
-  "HOSTILIDAD",
-  "HOMICIDAS",
-  "HIPPIES",
-  "HIEDRA",
-  "HERRERO",
-  "HAXO",
-  "HABREIS",
-  "GUIADOS",
-  "GRIEGA",
-  "GRANITO",
-  "GOLPEARLE",
-  "GOCE",
-  "GOBERNANTE",
-  "GIREN",
-  "GARGOLAS",
-  "GANARIAS",
-  "GAMMA",
-  "FUTBOLISTA",
-  "FUSIBLE",
-  "FUMARE",
-  "FRIOS",
-  "FRAGILES",
-  "FORASTEROS",
-  "FOLLANDO",
-  "FINLANDIA",
-  "FINGIRE",
-  "FINGEN",
-  "FIJI",
-  "FIJAOS",
-  "FIERO",
-  "FIASCO",
-  "FEROCES",
-  "FEMENINAS",
-  "FALLANDO",
-  "EXILIADO",
-  "EXAMINADOR",
-  "EVITAREMOS",
-  "EVITAMOS",
-  "EUFORIA",
-  "ESTRECHAR",
-  "ESTRAGOS",
-  "ESTRADO",
-  "ESTILOS",
-  "ESQUIVANDO",
-  "ESQUIANDO",
-  "ESPIABA",
-  "ESPEJUELOS",
-  "ESPECIAS",
-  "ESPANTA",
-  "ESCUCHARLA",
-  "ESCONDEMOS",
-  "ESCOJISTE",
-  "ESCOGEMOS",
-  "ESCASOS",
-  "ESCAPARME",
-  "ERUDITO",
-  "ENTRENAS",
-  "ENTREGARSE",
-  "ENTRARE",
-  "ENSEÑEN",
-  "ENSEÑARNOS",
-  "ENLOQUECE",
-  "ENGAÑABA",
-  "ENEMISTAD",
-  "ENCERRARLO",
-  "ENCARGUEN",
-  "ENCAJAN",
-  "ENCAJAMOS",
-  "ENAMORARTE",
-  "ELECTRON",
-  "ELECTO",
-  "ECHELE",
-  "DURACION",
-  "DUDEN",
-  "DORMIRIA",
-  "DORMIDOS",
-  "DONADOR",
-  "DIVINAS",
-  "DIVERTIA",
-  "DISPARELE",
-  "DISPARAD",
-  "DIRIAMOS",
-  "DIRAN",
-  "DINGO",
-  "DICTADURA",
-  "DEVUELVEME",
-  "DEVASTADOR",
-  "DETENGO",
-  "DETALLADO",
-  "DESVIANDO",
-  "DESVAN",
-  "DESTRUIRAS",
-  "DESTROZARE",
-  "DESTACADO",
-  "DESPIERTAN",
-  "DESERCION",
-  "DESEOSO",
-  "DESCARTADO",
-  "DESASTROSO",
-  "DESARMADO",
-  "DERROTAS",
-  "DERRAMARA",
-  "DEPOSITE",
-  "DEMUESTREN",
-  "DEMORAS",
-  "DEMORANDO",
-  "DELEITE",
-  "DEJENSE",
-  "DEJASE",
-  "DEGENERADO",
-  "DEFRAUDADA",
-  "DEDICARTE",
-  "DECIDLE",
-  "DECIDIRAN",
-  "DECADENTE",
-  "CURARTE",
-  "CUIDE",
-  "CUIDARLOS",
-  "CUIDARLA",
-  "CUELGAS",
-  "CRUZADAS",
-  "CRIAMOS",
-  "CREIAN",
-  "CORTABAN",
-  "CONTORNO",
-  "CONSIGAME",
-  "CONSERVO",
-  "CONFUNDEN",
-  "CONFIEMOS",
-  "CONECTARSE",
-  "CONECTADAS",
-  "CONCEDIO",
-  "CONCEBIR",
-  "COMENZARAS",
-  "COLONIAL",
-  "COLISEO",
-  "COLGARON",
-  "CIRUELAS",
-  "CENICERO",
-  "CEGAR",
-  "CECINA",
-  "CAZADORA",
-  "CASADAS",
-  "CARDIO",
-  "CAPTURADA",
-  "CAPTA",
-  "CANTOS",
-  "CANTES",
-  "CANTABAN",
-  "CAÑERIAS",
-  "CAMISON",
-  "CAMBIADA",
-  "CACERIAS",
-  "CABALGAS",
-  "BUFFET",
-  "BRAVA",
-  "BOXER",
-  "BENEFICO",
-  "BELGICA",
-  "BATEADOR",
-  "BASTABA",
-  "BASICAS",
-  "BAILASTE",
-  "AZOTE",
-  "AVERIGUO",
-  "AVERIGUAS",
-  "AUDACIA",
-  "ATRAPADAS",
-  "ATARE",
-  "ATACAS",
-  "ATACARIA",
-  "ASOMA",
-  "ASEGURADA",
-  "ASEGURABA",
-  "ARRUGAS",
-  "ARROJANDO",
-  "ARREGLARIA",
-  "APOYARME",
-  "APOYARE",
-  "APLICAMOS",
-  "APIADATE",
-  "APESTOSAS",
-  "APEGADO",
-  "APAGARE",
-  "ANTAÑO",
-  "ANSIAS",
-  "ANGELICA",
-  "ANALIZADO",
-  "AMBIENTES",
-  "AMABAN",
-  "ALMANAQUE",
-  "ALISA",
-  "ALIMENTADO",
-  "ALBONDIGAS",
-  "ALBIN"
-];
+// Auto-generated by packages/wordle/scripts/build-spanish-dict.mjs
+// Front-coded list of 5432 strictly Spanish, family-friendly lemmas (4-10 letters, accents preserved)
+const PACKED_SPANISH_WORDS = `0ABAD
+3JO
+3NDONADO
+8R
+7O
+3RCA
+2EJA
+2IERTA
+6O
+3SMO
+2OGADO
+3RDAR
+4TAR
+2RAZAR
+3ELATAS
+4VADERO
+3IL
+4R
+3OCHAR
+2SOLUTA
+7O
+3TRACTO
+3UELTO
+4RDO
+2UELA
+5O
+3NDANCIA
+7TE
+3RRIDO
+6R
+3SADOR
+5R
+4IVO
+4O
+4ÓN
+1CABADO
+5R
+3DÉMICO
+3MPAR
+3NTILADO
+3SO
+2CEDER
+4SORIO
+3IÓN
+2EITE
+3LERADO
+9R
+7R
+3NTO
+3PTABLE
+6R
+5O
+3RA
+4CAR
+4TADA
+7O
+5IJO
+2LARADO
+6R
+2OMODAR
+4PAÑAR
+3NSEJADO
+8R
+4TECER
+3RAZADO
+4DADO
+6R
+5E
+3SADOR
+4TADO
+6R
+2TA
+3ITUD
+4VA
+6R
+5IDAD
+5O
+3OR
+3RIZ
+3UACIÓN
+5L
+2UARIO
+3DIR
+3ERDO
+3SADA
+6O
+5R
+3ÁTICO
+2ÚSTICA
+7O
+1DAMAR
+3PTAR
+2ECUADA
+7O
+3LANTADO
+8R
+7O
+3MÁS
+2ICIONAL
+4TO
+3VINAR
+3ÓS
+2JUNTO
+2MIRADOR
+6R
+4TIR
+2OPTAR
+5IVO
+3RAR
+2QUIRIR
+2RENALINA
+2UANA
+3LTO
+2VERSARIO
+5TIDO
+7R
+2ÁN
+2ÚLTERO
+1ERONAVE
+4PUERTO
+1FECTA
+6DO
+6R
+5O
+3ITADO
+6R
+3MINADO
+2IRMAR
+6TIVO
+2LOJAR
+2ORTUNADA
+9O
+2RICANO
+3ODITA
+4NTAR
+2UERA
+1GACHAR
+3RRADO
+6R
+2ENCIA
+4DA
+4TE
+2ILIDAD
+3TAR
+2OSTO
+3TADOR
+2RADAR
+5ECER
+7IDA
+9O
+5O
+3EGADO
+6R
+4SIVO
+5OR
+3ICULTOR
+2UANTAR
+4RDAR
+3DA
+4O
+3JA
+1HOGADA
+6O
+5R
+4O
+3RCADO
+4ITA
+4RAR
+2UMADO
+1ISLADO
+5R
+1JENO
+2USTADO
+6R
+1LABADO
+3MBRE
+3RGAR
+4MA
+2BA
+4NÉS
+2CALDESA
+4NCE
+5ZADO
+7R
+3E
+3OHÓLICO
+2EATORIO
+3GRAR
+5E
+5O
+5ÍA
+3JAR
+3LUYA
+3MÁN
+3NTADOR
+3RTA
+3TA
+2FA
+4BETO
+5ÉTICO
+3ILER
+3OMBRA
+2GA
+3UACIL
+4IEN
+4NO
+3ÚN
+2IADO
+4NZA
+3ENTO
+5ÍGENA
+3MENTAR
+3VIAR
+2LÁ
+3Í
+2MA
+4CENAJE
+8R
+5ÉN
+4NAQUE
+3IRANTE
+3OHADA
+4RZAR
+3UERZO
+2OCADO
+3JA
+5DO
+3NSO
+2QUILAR
+6ER
+2REDEDOR
+2TA
+4MENTE
+3ERADO
+6R
+4ZA
+3ITUD
+3O
+3URA
+2UCINANTE
+7R
+3MINIO
+4NO
+2ZAR
+1MABILIDAD
+4LE
+3DO
+5R
+3NECER
+4TE
+3R
+4GO
+5URA
+4ILLA
+7O
+4RADO
+6R
+3ZONA
+2BAS
+3ICIOSO
+4ENTE
+3ROSÍA
+3ULANCIA
+2ENAZA
+7R
+3RICANO
+2IGABLE
+3STAD
+5OSO
+2NIÓTICO
+2OR
+2PLIAR
+5O
+3OLLA
+2ÉN
+1NALGÉSICO
+4ISTA
+5ZAR
+4ÍTICA
+8O
+3NÁ
+2CHA
+4O
+3IANO
+2DA
+4DO
+4R
+3ROIDE
+2ESTÉSICO
+3URISMA
+3XO
+2FITRIÓN
+2GUILA
+4STIA
+8DO
+3ÉLICA
+2HELAR
+2IMAL
+5R
+3QUILAR
+2OCHECER
+3RMAL
+3TAR
+2SIAR
+4EDAD
+4OSO
+2TAÑO
+3ENA
+4PASADO
+3ICUADO
+4GUO
+5ÜEDAD
+4PÁTICO
+3ORCHA
+3RO
+3ÁRTICO
+2UAL
+4RIO
+3LAR
+3NCIAR
+2ZUELO
+2ÁLISIS
+2ÓNIMO
+1PAGAR
+4ÓN
+3RATO
+4CAR
+4ECER
+5NTAR
+4IENCIA
+4TADO
+6R
+5E
+3SIONADA
+9O
+2ELLIDO
+3NAR
+5S
+3RITIVO
+4TURA
+3STAR
+5OSO
+3TECER
+4ITO
+2IADAR
+2LASTAR
+4USO
+4ZAR
+3ICADO
+6R
+2ODERADO
+7R
+3RTAR
+3STAR
+3YAR
+2RECIAR
+4NDER
+6IZ
+4SURAR
+4TADO
+6R
+3ISA
+3OBADO
+6R
+4VECHAR
+4XIMAR
+2TO
+2UNTADO
+6R
+5E
+3RADO
+5R
+3ÑALADO
+7R
+2ÁTICO
+1QUÍ
+1RAR
+3ÑA
+2BUSTO
+2CA
+3ILLA
+3O
+2DER
+3IENTE
+4LLA
+3UO
+2ENA
+2GENTINO
+2IES
+2MA
+4DO
+5URA
+4MENTO
+4R
+3ONÍA
+3ÓNICA
+2OMA
+2QUERO
+5ÓLOGO
+4ITECTO
+2RANCADA
+8O
+7R
+4SAR
+5TRADO
+8R
+3E
+4BATO
+4CIFE
+4GLADA
+8O
+7R
+6O
+4STAR
+6O
+3IBAR
+4ESGADO
+8R
+3ODILLAR
+4GANCIA
+7TE
+4JADO
+6R
+5O
+4Z
+3UINAR
+2TE
+4FACTO
+4RÍA
+3ILLERO
+4MAÑA
+3ÍCULO
+4STICO
+2ZOBISPO
+2ÁCNIDO
+1SADO
+3LTANTE
+6R
+3MBLEA
+3R
+2CENDER
+5SO
+7R
+3O
+2EGURADO
+7R
+3SINAR
+7TO
+6O
+4OR
+2IENTO
+3GNADO
+6R
+3STENCIA
+7TA
+8E
+5IR
+3ÁTICO
+2MA
+3ÁTICO
+2NO
+2OCIADO
+3MBRAR
+2PECTO
+3IRANTE
+6R
+5INA
+2QUEROSO
+2TEROIDE
+3ILLA
+3RO
+4ÓLOGO
+5NOMO
+3UCIA
+4TO
+2UMIR
+3NTO
+3STAR
+1TACANTE
+5R
+3DO
+3R
+4DECER
+3SCADO
+6R
+5O
+3ÚD
+2ENCIÓN
+4DER
+4TA
+6DO
+5O
+3RRADOR
+5IZAJE
+8R
+3STIGUAR
+2LÁNTICA
+8O
+3ÉTICO
+2MÓSFERA
+2RACAR
+5TIVO
+4ER
+4PAR
+4SADO
+4VESADO
+8R
+3EVER
+5IDO
+3OCIDAD
+4PELLAR
+8O
+5INA
+4Z
+3ÁS
+2UENDO
+3RDIDO
+2ÓMICO
+3NITO
+1UDACIA
+4Z
+3ICIÓN
+4ENCIA
+2GUSTO
+2LA
+2MENTAR
+6O
+2RORA
+2SENCIA
+2TO
+4MÁTICA
+9O
+4R
+5IDAD
+6ZADO
+8R
+3ÉNTICA
+8O
+3ÓGRAFO
+4NOMO
+2XILIAR
+1VANZADA
+7O
+6R
+3RICIA
+4O
+2ENTURA
+7ERO
+3RGONZAR
+4ÍO
+2IADOR
+3SADO
+5R
+4O
+3ÓN
+1YER
+2UDADO
+5NTE
+5R
+1ZAFATA
+2ÚCAR
+1ÉREA
+4O
+1ÑADIDO
+5R
+2ICOS
+0BABOR
+4SO
+2HÍA
+2ILARÍN
+4E
+2JADA
+4R
+3O
+2LA
+4ZO
+3DE
+4ÍO
+3LENA
+3NEARIO
+3ONCESTO
+3SÁMICO
+3ÍSTICA
+8O
+3ÓN
+2NCARIO
+6ROTA
+3DA
+4EJA
+5RA
+4IDO
+4O
+3QUERO
+6TE
+2RAJA
+4TO
+3BA
+4ERO
+4ILLA
+3CA
+5ZA
+4O
+3ONESA
+3RA
+5CA
+4ER
+4IGA
+6ÓN
+5L
+5O
+4O
+4ÓN
+3ÓN
+2SAR
+3E
+3TANTE
+5R
+6DO
+4O
+3URA
+5ERO
+2TALLA
+3EA
+5R
+4RÍA
+3IDO
+4R
+2ZO
+2ÑADO
+6R
+4R
+1EBEDOR
+4R
+3IDO
+2CA
+2LLEZA
+4O
+2NDECIR
+4ICIÓN
+5TO
+3EFICIAR
+3GALA
+3ITO
+3JAMÍN
+3ÉFICO
+4VOLO
+2RNARDO
+2SAR
+3O
+2TA
+1IBLIOTECA
+2CHO
+3ICLETA
+2EN
+4ESTAR
+4VENIDA
+9O
+2GOTE
+2LLAR
+4ETE
+2OLÓGICO
+3PSIA
+3QUÍMICA
+9O
+2SABUELO
+3TEC
+2ZARRO
+2ÓGRAFO
+3LOGO
+1LANCA
+5O
+4DO
+2EDO
+2OQUE
+6AR
+6O
+2USA
+1OBALICÓN
+3O
+2CA
+4DO
+4ZA
+3INA
+2DA
+3EGA
+2LA
+3ETO
+3SA
+4O
+3ÍN
+2MBA
+5RDEAR
+8RO
+4ERO
+2NDAD
+6OSO
+3O
+2RDAR
+4E
+4O
+3RACHO
+7ÍN
+5DOR
+5R
+4OSO
+4ÉN
+2SQUE
+2TA
+4R
+3E
+4LLA
+3ÁNICA
+7O
+3ÓN
+2XEADOR
+5R
+2YA
+1RAGA
+3SIL
+6EÑO
+3VO
+4UCÓN
+3ZALETE
+4O
+2EAR
+3CHA
+3TAÑA
+2IBÓN
+3GADA
+3LLANTE
+6R
+3NCAR
+4DAR
+5IS
+3SA
+3TÁNICO
+2OCHE
+3MA
+4EAR
+4ISTA
+3NCA
+5E
+6ADO
+3TE
+2UJO
+3TA
+5L
+6IDAD
+4O
+1UCEAR
+2DISTA
+2ENO
+3Y
+2FANDA
+3ETE
+2ITRE
+2LTO
+2QUE
+2RBUJA
+3DEL
+3GUÉS
+3LA
+5R
+4ÓN
+3RO
+2SCADOR
+3TO
+2ZOS
+1ÁLTICO
+2RBARO
+2SICO
+1ÉLICO
+1ÍBLICO
+1ÚFALO
+2HO
+2LGARO
+2SQUEDA
+0CABALGAR
+5LO
+4ÑA
+3ELLO
+6UDO
+4R
+4ZA
+5ÓN
+3LE
+3RA
+4ÍO
+2CHARRO
+4ONDO
+5RRO
+2DA
+3ENA
+4RA
+4TE
+3ÁVER
+2ER
+2FETERÍA
+3É
+2GAR
+2JERA
+5O
+3Á
+3ÓN
+2LABOZO
+4MBRE
+4VERA
+3CIO
+4ULAR
+3DERO
+6ÓN
+4O
+3ENDARIO
+5TADOR
+7R
+6ITO
+3IDAD
+4FICADO
+3LADO
+5R
+4E
+5JERO
+6ÓN
+3MANTE
+5R
+3OR
+3UROSO
+3VA
+4O
+3ZA
+5DO
+2MA
+4RADA
+5ERO
+5OTE
+5ÓN
+3BIAR
+3ELLO
+3ILLA
+4NANTE
+6R
+6TA
+5O
+4ONETA
+4SA
+5ETA
+4ÓN
+3PAMENTO
+5NA
+7DA
+5ÑA
+4EONATO
+5ÓN
+4O
+2NADIENSE
+4L
+5LA
+4RIO
+4STA
+3CELAR
+4HA
+4ILLER
+5ÓN
+3DADO
+4IDATO
+3ELA
+3GREJO
+4URO
+3INO
+3SADA
+6O
+5R
+3TANTE
+5R
+4IDAD
+5NERO
+4O
+4ÓN
+2OS
+2PA
+4CIDAD
+4TAZ
+3ILAR
+5LA
+4TAL
+6NA
+5ÁN
+3RICHO
+3TAR
+4URA
+7R
+3UCHINO
+3ÍTULO
+2RA
+4COL
+4MBA
+5ELO
+4VANA
+4Y
+3BONO
+4ÓN
+3CELERO
+3DENAL
+4IÓLOGO
+3ECER
+4NCIA
+3GA
+5DA
+6O
+7R
+5MENTO
+5R
+4UERO
+3IBE
+4DAD
+4ÑOSO
+3LA
+3MEN
+3NADA
+5VAL
+4ICERO
+4ÍVORO
+3O
+3PA
+4ETA
+4INTERO
+3RERA
+5TA
+6ERA
+4IL
+4O
+5ZA
+4UAJE
+3TA
+4ERA
+6O
+4UCHO
+3ÁCTER
+2SA
+4DO
+4MIENTO
+4R
+3CO
+3ERA
+5O
+4TA
+3ILLERO
+4NO
+3O
+3TAÑO
+4ELLANO
+4IDAD
+5GAR
+5LLO
+4OR
+4RAR
+3UAL
+6IDAD
+2TALÁN
+3EDRAL
+4GORÍA
+3ORCE
+3ÁLOGO
+3ÓLICO
+2UCÁSICO
+3SA
+5R
+3TELOSO
+4IVO
+2VAR
+3ERNA
+3IDAD
+2ZA
+4DOR
+4R
+2ÍDA
+4O
+2ÑA
+3O
+3ÓN
+2ÓTICO
+1EBO
+4LLA
+2CINA
+2GAR
+2JA
+2LEBRAR
+6IDAD
+3O
+4SO
+2MENTERIO
+6O
+2NA
+4R
+3ICERO
+5IENTA
+4ZA
+3SO
+3TENAR
+4INELA
+4RADA
+7O
+6L
+5O
+5ÍFUGA
+2RA
+3CA
+5NO
+3DA
+4O
+3EAL
+4ZA
+3O
+3RADO
+6URA
+5JERO
+5R
+4O
+5JO
+3TEZA
+3VEZA
+3ÁMICA
+2STA
+4O
+3ÁREA
+2TRO
+1HACAL
+3LECO
+3MARRA
+4PAÑA
+5ÁN
+3NTAJE
+3PA
+4ERÓN
+4ÍN
+3QUETA
+3RCO
+4LA
+6R
+6TÁN
+3TARRA
+3VAL
+2IFLADO
+3LLAR
+3MENEA
+3QUITO
+7ÍN
+3SME
+4PA
+4TE
+5OSO
+3VATO
+4O
+2OCAR
+4OLATE
+3QUE
+3ZA
+2ULETA
+4O
+3PADO
+5R
+4ÓN
+3SMA
+2ÓFER
+1ICERÓN
+3LO
+2EGO
+3NCIA
+4TO
+5ÍFICO
+3RRE
+4TA
+5O
+4VO
+2FRA
+5DO
+2GARRO
+2MA
+3IENTO
+2NCUENTA
+3TA
+4O
+4URA
+6ÓN
+3ÉTICA
+2RCO
+3UGÍA
+4JANO
+2TA
+4R
+2UDADANO
+1LARA
+4IDAD
+3SE
+4IFICAR
+3VA
+5DO
+5R
+4E
+4O
+2EMENCIA
+6TE
+7INA
+2IENTE
+7LA
+3MÁTICO
+2UB
+2ÁSICA
+6O
+2ÍNICA
+6O
+1OBARDE
+3ERTIZO
+6URA
+3IJA
+3RA
+5R
+4E
+2CAÍNA
+3HE
+5RA
+4INO
+3IDO
+4NA
+6R
+5ERO
+3O
+4DRILO
+2DICIA
+6OSO
+3O
+2FRE
+2GER
+3IDO
+2HETE
+2INCIDIR
+2JO
+2LA
+3ECCIÓN
+5TIVO
+4GA
+5IALA
+6O
+3GADO
+5R
+3ISEO
+3LAR
+3MILLO
+4O
+3OCAR
+4NIAL
+4R
+5IDO
+3UMNA
+3ÁGENO
+2MA
+4DREJA
+4NDANTE
+7R
+4RCA
+3BATE
+6IR
+4INADO
+7R
+3EDIANTE
+5OR
+4NTAR
+8IO
+5ZAR
+4R
+4TA
+5ER
+5IDO
+3IDO
+4SARIO
+7ÍA
+5IÓN
+4TÉ
+3ODIDAD
+5ORO
+5ÍN
+3PADECER
+5RADA
+8O
+7R
+6TIR
+5SIVA
+8O
+5ÑERO
+6ÍA
+4ENSAR
+5TENTE
+6IDOR
+7R
+4LACER
+5EJA
+7O
+6TA
+8R
+8S
+7O
+5ICADO
+4ONENTE
+5RTAR
+4RA
+6DO
+6R
+5ENDER
+5IMIDO
+5OBAR
+6MISO
+4UERTA
+6STA
+8O
+5LSIVO
+3UNICADO
+8R
+6DAD
+6SMO
+7TA
+3ÚN
+2NCEBIR
+5DER
+5JAL
+6O
+5NTRAR
+5PTO
+5RNIR
+4HA
+4IENCIA
+6RTO
+4LUSIÓN
+4ORDAR
+4UBINA
+3DENA
+7DO
+7R
+4ICIÓN
+4UCIR
+6TA
+7O
+3ECTAR
+4JO
+4XIÓN
+3FESADO
+7R
+6IÓN
+4IADA
+7O
+5DENTE
+5RMAR
+4LICTO
+4ORMAR
+4UNDIR
+5SO
+3GELADOR
+7R
+4O
+4RESO
+4ÉNITO
+3JUNTO
+3O
+4CER
+5IDA
+7O
+3QUE
+5ISTA
+9R
+3SCIENTE
+4EJERO
+6O
+5RJE
+6VA
+8R
+4IDERAR
+5STIR
+4OLA
+7DOR
+7R
+4TANCIA
+7TE
+6R
+5ITUIR
+4UELO
+5LADO
+6TA
+8R
+7OR
+5MADO
+7R
+6IDO
+9R
+7R
+3TABLE
+5DO
+7R
+5GIOSO
+5R
+4EMPLAR
+5NEDOR
+7R
+6IDO
+6TA
+7O
+5STAR
+4INENTE
+6UADO
+4RARIO
+6SEÑA
+6TAR
+3VENCER
+6IR
+6TO
+5RSAR
+6TIR
+4ICTO
+4OCAR
+2OPERAR
+3RDINAR
+2PA
+3IAR
+3O
+2QUETEAR
+2RAJE
+4L
+4ZA
+5ONADA
+5ÓN
+3BATA
+3CEL
+3DERO
+4ÓN
+3EA
+5NO
+3NUDO
+3O
+4NEL
+3RAL
+4ECTA
+7O
+5DOR
+5GIR
+5O
+5R
+4IDO
+5ENTE
+4UPTA
+7O
+3TADO
+7R
+5R
+4E
+5SANA
+6ÍA
+5ZA
+4INA
+4O
+2SA
+3ECHA
+4R
+3TA
+5DO
+5L
+4E
+5RO
+4O
+5SO
+4UMBRE
+5RA
+6ERA
+2ÑAC
+1RANEAL
+2EACIÓN
+4DOR
+4R
+4TIVA
+7O
+3CER
+4IDO
+5ENTE
+3ENCIA
+3MA
+5TORIO
+3STA
+3TINO
+2IADA
+5O
+4TURA
+3PTA
+3STAL
+5IANA
+8O
+5O
+3TERIO
+4ICAR
+2UCE
+5RO
+4IAL
+3DA
+4O
+3EL
+5DAD
+3Z
+4ADA
+5R
+2ÁNEO
+3TER
+2ÉDITO
+4ULA
+6O
+2ÍA
+3O
+3TICA
+6O
+2ÓNICA
+6O
+1UADERNO
+4RA
+6DA
+7O
+6NTE
+5O
+3LIDAD
+4QUIER
+9A
+3RENTA
+4TEL
+5O
+3TRO
+2BA
+4NO
+3ETA
+3IERTO
+3O
+3RIR
+2CARACHA
+3HARA
+4ILLA
+7O
+2ELLO
+3NTA
+3RDA
+5O
+4NO
+4O
+4PO
+4VO
+3STIÓN
+3VA
+2IDADOR
+7SO
+5R
+2LATA
+3EBRA
+3PA
+5DO
+5R
+3TO
+4URA
+7L
+2MBRE
+3PLEAÑOS
+5IDA
+7O
+6R
+2NA
+3DIR
+2OTA
+2RA
+4DO
+4NDERO
+4R
+3IOSIDAD
+6O
+3VA
+5TURA
+2YO
+2ÁNTICO
+2ÑADO
+1ÁLCULO
+3IDO
+2MARA
+5O
+2NCER
+3DIDO
+3TARA
+2PSULA
+2RCEL
+3TER
+2SCARA
+1ÉLEBRE
+2NTIMO
+2SAR
+3PED
+1ÍCERO
+2NICO
+2RCULO
+2VICO
+1ÓDIGO
+2LERA
+3ICO
+2MICO
+3ODA
+5O
+3PLICE
+2NDOR
+3SUL
+2RNEA
+2SMICO
+1ÚBICO
+0DADO
+2GA
+2MA
+4SCO
+2NZA
+3ÉS
+2RDO
+2TA
+2ÑADO
+4R
+3O
+1EBAJO
+3ER
+3ILIDAD
+2CANO
+3ENCIA
+5TE
+3IDIR
+4SIVO
+6ÓN
+3LARADO
+7R
+3ORADO
+8R
+3RÉPITO
+2DICAR
+3UCIR
+2FECTUOSO
+4NDER
+6IDO
+5SA
+6OR
+3INIDO
+6R
+6TIVA
+9O
+2JADA
+5O
+4R
+2LANTAL
+6E
+7RO
+3EGADO
+4TREAR
+3FÍN
+3GADO
+3IBERADO
+4CADA
+7O
+5IOSO
+4RIO
+3TA
+2MANDAR
+4SIADO
+3ENCIA
+5TE
+3OCRACIA
+4LER
+4NIO
+4RAR
+4STRAR
+3ÁS
+2NSA
+4IDAD
+4O
+3TAL
+4ISTA
+4RO
+4ÍFRICO
+3UNCIA
+8R
+2PENDER
+3ORTAR
+6IVA
+8O
+4SITAR
+3RAVADO
+4ESIVO
+4IMENTE
+5SA
+2RECHA
+6O
+3IVA
+3RAMA
+7DO
+7R
+4ETIDO
+7R
+4IBADO
+7R
+6O
+4OCAR
+5TA
+7DO
+7R
+4UMBAR
+2SAFÍO
+4RMAR
+5ROLLO
+4STRE
+4TAR
+3CALZO
+5NSAR
+5RADO
+6GAR
+6TAR
+4ENDER
+4IFRAR
+4ONOCER
+4RIBIR
+6TO
+4UBRIR
+5IDADO
+8R
+3DICHADO
+4ÉN
+3E
+4AR
+4RTOR
+3GARRADO
+3HACER
+4ECHO
+3IERTO
+3MAYADO
+7R
+3NUDO
+3PACIO
+7TO
+4EDIDA
+7R
+5GAR
+5JADO
+7R
+5NSA
+5RTAR
+4IADADO
+5DO
+5ERTO
+4LEGAR
+4UÉS
+3TELLAR
+5RRADO
+4INADO
+4REZA
+5OZAR
+3VIAR
+4ÁN
+2TALLADO
+3ENER
+5IDO
+4RMINAR
+4STAR
+3ONADOR
+6R
+3RÁS
+2UDA
+2VASTADOR
+3OLVER
+4TA
+5O
+3UELTO
+2ÁN
+1IABLO
+4ÓLICO
+3LECTO
+4ÉCTICA
+3NA
+3RIO
+4REA
+2BUJAR
+5O
+2CHO
+5SO
+3IEMBRE
+3TADOR
+6URA
+2ECIOCHO
+5SIETE
+6ÉIS
+3NTE
+3STRO
+3TA
+4ÉTICO
+2FERENTE
+3ICULTAD
+3UNTA
+6O
+3ÍCIL
+2GITAL
+3NA
+4IDAD
+4O
+2LEMA
+3IGENCIA
+2MENSIÓN
+3INUTO
+2NAMITA
+3OSAURIO
+3ÁMICA
+7O
+2OS
+4A
+2PLOMACIA
+3UTADO
+2QUE
+2RECCIÓN
+5TA
+6OR
+8IO
+3IGIR
+2SCIPLINA
+4O
+5TECA
+4RETA
+7O
+4ULPAR
+5RSO
+5SIÓN
+5TIR
+4ÍPULO
+3ECCIÓN
+4ÑADOR
+6R
+5O
+3FRUTAR
+7E
+3GUSTADO
+3MINUIDO
+8R
+3PARADOR
+7R
+6O
+4ONER
+4UESTA
+8O
+5TA
+3TANCIA
+6TE
+4INGUIR
+6TA
+7IVO
+7O
+4RAER
+6ÍDO
+5IBUIR
+6TO
+4URBIO
+2VERSIÓN
+5TIDO
+7R
+3IDIR
+4NIDAD
+5O
+4SIÓN
+3ORCIO
+2ÁLOGO
+1OBLADO
+5R
+4E
+5MENTE
+2CE
+4NA
+3TOR
+6ADO
+4RINA
+2LER
+3OR
+5IDO
+5OSA
+2MICILIO
+4NAR
+5GO
+5IO
+3O
+3ÉSTICO
+2NA
+4DO
+4NTE
+4R
+3CELLA
+2RADA
+5O
+4R
+3MILÓN
+5TORIO
+2SCIENTOS
+2ÑA
+1RAGÓN
+3MA
+4ÁTICO
+2OGA
+2ÁSTICO
+1UCHA
+2DA
+4R
+3OSO
+2ELO
+3ÑA
+4O
+2LCE
+3ZURA
+2PLICADO
+2QUE
+5SA
+2RADERO
+4NTE
+4R
+3MIENTE
+3O
+1ÉBIL
+2CADA
+3IMA
+5O
+2DALO
+1ÓLAR
+0EBRIO
+1CHADO
+4R
+2OLÓGICO
+3NOMÍA
+4ÓMICO
+1DAD
+2ITOR
+6IAL
+2UCACIÓN
+5R
+5TIVO
+2ÉN
+1FECTIVO
+5O
+5UAR
+2ICAZ
+4IENCIA
+7TE
+2ÍMERA
+6O
+1GIPCIO
+2OÍSTA
+1JECUTAR
+6IVA
+8O
+6OR
+3MPLAR
+6O
+3RCER
+5ICIO
+6TAR
+2ÉRCITO
+1LECCIÓN
+4TO
+3FANTE
+3GANCIA
+6TE
+4IDO
+3MENTO
+3VADO
+7R
+5R
+2FO
+2IMINAR
+2LA
+3E
+2OCUENTE
+2UDIR
+2ÁSTICA
+7O
+2ÉCTRICO
+1MBAJADA
+7OR
+4RAZADA
+9O
+7OSO
+3OLIA
+4SCADA
+3RUJAR
+3USTERO
+2INENCIA
+3SARIO
+3TIR
+2OCIONAL
+8R
+5ÓN
+3TIVO
+2PACAR
+4QUE
+4REDADO
+3EORAR
+4RADOR
+6TRIZ
+4ZAR
+4ÑADO
+3LEA
+6DO
+8R
+6R
+3OLLÓN
+3RENDER
+5SARIO
+3UJAR
+5E
+1NAMORADO
+7R
+3NO
+2CADENADO
+4JAR
+4NTADO
+7R
+6O
+4RAR
+5GADO
+7R
+3ENDEDOR
+7R
+6IDO
+4RRAR
+3IMA
+3ONTRADO
+8R
+3UBIERTO
+5RIR
+2EMIGO
+5STAD
+3RGÉTICA
+9O
+5ÍA
+4O
+2FADAR
+5O
+3ERMA
+7R
+6EDAD
+7RO
+8ÍA
+6IZO
+6O
+3RENTAR
+7E
+2GAÑAR
+5O
+6SO
+3ORDAR
+2IGMÁTICO
+2LOQUECER
+2MENDAR
+2OJAR
+3RME
+2RIQUE
+3OLLADO
+2SAYAR
+3EGUIDA
+4ÑADO
+6NZA
+6R
+3UCIAR
+2TABLAR
+3E
+4NDER
+6IDO
+4RADO
+6R
+5O
+5RAR
+3IDAD
+4ERRO
+3RADA
+6O
+5NTE
+5R
+5ÑA
+4E
+5GA
+7DA
+7R
+5TANTO
+6ENER
+3USIASTA
+2VASE
+3EJECER
+7IDO
+4NENAR
+3IADO
+4DIAR
+3OLVER
+3UELTO
+3ÍO
+2ZIMA
+2ÉRGICO
+1PIDEMIA
+3LÉPTICO
+1QUILIBRIO
+4VOCAR
+3ÍVOCO
+1RIZO
+2MITAÑO
+2RADO
+3OR
+3ÁTICO
+3ÓNEO
+2UDITO
+2ÓTICA
+6O
+1SCALA
+6R
+5ERA
+5O
+4PAR
+5O
+4RABAJO
+4SEZ
+5O
+3ENA
+6RIO
+3LAVA
+6ITUD
+6O
+4USA
+3OBA
+4CÉS
+4GER
+5IDO
+4LTA
+4MBRO
+4NDER
+6IDO
+7TE
+4PETA
+3RIBIR
+5TA
+6O
+7R
+6URA
+3UADRA
+7ÓN
+4CHAR
+4DERO
+4ELA
+4LTOR
+6URA
+4PIR
+4ÁLIDO
+3ÁNDALO
+3ÉNICO
+4PTICO
+2ENCIA
+7L
+2FERA
+3ORZADO
+3UERZO
+2GRIMA
+2PACIAL
+6O
+4DACHÍN
+4LDA
+4NTOSO
+4RCIR
+5TAR
+4SMO
+4ÑOL
+3ECIAL
+5TADOR
+6RO
+5ÍFICO
+4JO
+4RANZA
+6R
+5MA
+4SO
+3INA
+6L
+4ONAJE
+3LÉNDIDO
+3ONJA
+5TÁNEO
+4SA
+5O
+3UMA
+3ÉCIMEN
+3ÍA
+4RITU
+2QUELETO
+5MA
+4IAR
+5NA
+5VAR
+2TABLE
+7CER
+6O
+4CAR
+5IONAR
+6ÓN
+4FA
+6DOR
+4LLAR
+6IDO
+4NTE
+4TAL
+5URA
+3EBAR
+4LA
+6R
+3ILO
+4MAR
+5ULAR
+4RADO
+6R
+3ORNUDAR
+3RADO
+4ECHAR
+7O
+5LLA
+8DO
+8R
+4IBOR
+5CTO
+4OPEAR
+4UCTURA
+3UCHE
+4DIANTE
+7R
+6O
+4FA
+4PENDO
+3ÁTICA
+7O
+3ÉREO
+4TICA
+7O
+3ÍPULA
+3ÓMAGO
+3ÚPIDO
+1TAPA
+2ERNIDAD
+5O
+2IQUETA
+1UFORIA
+3ÓRICO
+2RO
+4PEO
+1VACUAR
+3DIR
+3LUAR
+3NGELIO
+2ENTO
+2IDENCIA
+6TE
+3TAR
+1XACTA
+5O
+3GERADO
+7R
+3MEN
+4INANDO
+7R
+2CAVAR
+3ELENTE
+4PTO
+4SIVO
+5O
+3ITANTE
+6R
+3LUSIVA
+8O
+3REMENTO
+3USA
+6DO
+6R
+3ÉNTRICO
+2HAUSTA
+7O
+2IGENTE
+4IR
+3STENCIA
+5IR
+2ORCISMO
+2PANDIR
+3EDIENTE
+4NSAS
+4RTA
+6O
+3IACIÓN
+5TORIO
+3LICAR
+4ORADOR
+7R
+5SIVO
+7ÓN
+5TAR
+4ÍCITO
+3ONER
+4RTAR
+3RESAR
+6IÓN
+6O
+4IMIR
+3UESTO
+4LSAR
+2QUISITO
+2TENDER
+5SA
+6O
+4RMINAR
+5NO
+3RAER
+5NJERO
+5VIADO
+6ÍO
+5ÑA
+7R
+6O
+4EMIDAD
+6O
+2ÓTICA
+6O
+0FABRICANTE
+7R
+3ULOSO
+2CHADA
+3IAL
+4LIDAD
+6TAR
+3TOR
+4URA
+3ULTAD
+2LCÓN
+3DA
+3LA
+5R
+4ECER
+6IDO
+4IDO
+4O
+3SA
+4IFICAR
+4O
+3TA
+5R
+4O
+2MA
+3ILIA
+3OSO
+3ÉLICO
+2NFARRÓN
+3TASMA
+6ÍA
+4ÁSTICO
+3ÁTICO
+2RAÓN
+3MACIA
+3O
+3SA
+5NTE
+2SCINANTE
+7R
+5STA
+3E
+3TIDIAR
+7OSO
+2TAL
+3IGA
+3ÍDICO
+2VORITO
+1EBRERO
+2CHA
+2DERAL
+2LICIDAD
+6TAR
+4Z
+5MENTE
+2MENINO
+2NOMENAL
+3ÓMENO
+2RVIENTE
+2STEJAR
+4IVAL
+6O
+2TO
+1IANZA
+3R
+2BRA
+2CHA
+3TICIO
+2DELIDAD
+4O
+2EBRE
+3L
+3RA
+4RO
+2GURA
+2JA
+4DO
+4R
+3O
+2LA
+3ETE
+3OSOFÍA
+5ÓFICO
+3TRO
+3ÁNTROPO
+3ÓSOFO
+2NALIZAR
+4NCIAR
+7ERO
+5ZA
+4R
+3CA
+3GIDO
+5R
+3LANDÉS
+3O
+2RMAR
+4E
+5MENTE
+2SCAL
+3GÓN
+1LACO
+3MENCO
+3N
+4CO
+3UTA
+2ECHA
+2OJO
+3R
+4ERO
+3TA
+5R
+2UIDO
+4R
+3JO
+1OBIA
+2CO
+2GATA
+2LLETO
+2NDO
+3TANERO
+2RAJIDO
+4STERO
+3ENSE
+3JADO
+5R
+3MA
+5L
+5R
+4ULARIO
+3O
+3TALECER
+7ZA
+4UNA
+3ZADA
+6O
+5R
+2SA
+3O
+2TO
+4GRAFÍA
+3ÓGRAFO
+1RACASO
+4TURA
+3GATA
+3ILE
+3NCISCO
+5O
+5ÉS
+4JA
+4QUEZA
+3SCO
+4E
+3UDE
+2ECUENCIA
+7TE
+3NAR
+4O
+4TE
+4ÉTICO
+3SA
+4CA
+5O
+4NO
+3ÍR
+2ITO
+2ONTERA
+2UCTÍFERA
+3TA
+4O
+2ÁGIL
+2ÍA
+3O
+3VOLO
+1UEGO
+3NTE
+3RA
+4O
+4TE
+4ZA
+2GA
+3ITIVO
+2LANO
+2MADOR
+4R
+2NCIONAR
+5ÓN
+3DA
+5CIÓN
+5DOR
+5R
+4IDO
+3ERARIA
+2RIOSO
+3TIVO
+2SIBLE
+4ÓN
+2TBOLISTA
+3URA
+5O
+1ÁBRICA
+2CIL
+5MENTE
+1ÉTIDO
+1ÍSICA
+5O
+1ÓRMULA
+0GABINETE
+2JE
+2LA
+3ILEO
+3LETA
+4INA
+6ERO
+4O
+3O
+3ÁCTICO
+3ÉS
+2MA
+3BERRO
+2NA
+4DO
+6R
+4NCIA
+4R
+3CHO
+3GA
+3SO
+2RAJE
+4NTE
+6IZAR
+6ÍA
+3CÍA
+3FIO
+3GANTA
+3RA
+3ZA
+2SEOSA
+3OLINA
+7ERA
+3TADO
+5R
+4O
+2TA
+3O
+2VETA
+2ÉLICO
+1ELATINA
+2MELA
+2NERACIÓN
+6DOR
+6R
+5OSO
+3TE
+4ILEZA
+3UINO
+3ÉRICO
+4TICO
+2OGRÁFICO
+3LÓGICO
+2RENCIA
+5TE
+3MANÍA
+4ÁNICO
+2STO
+2ÓLOGO
+1IGANTE
+7SCO
+2LÍ
+2MNASIA
+7O
+2NEBRA
+4CÓLOGO
+2RA
+4R
+3O
+2TANO
+1LADIADOR
+2OBAL
+4O
+3RIOSO
+3TÓN
+2UCOSA
+2ÓBULO
+1OBERNADOR
+7NTE
+7R
+3IERNO
+2LFA
+4O
+3PE
+5AR
+5O
+2MA
+2RDA
+4INFLÓN
+4O
+3ILA
+3RA
+4IÓN
+4O
+2TA
+2ZAR
+1RABADO
+5R
+3CIA
+3DO
+4UACIÓN
+6DO
+6R
+3MA
+4O
+4ÁTICA
+3NADA
+6O
+4DE
+6ZA
+5ULLÓN
+4ERO
+4ITO
+4JA
+5ERO
+4O
+3SA
+4IENTO
+3TITUD
+4O
+4UITO
+3VE
+5DAD
+5MENTE
+2EMIO
+2IEGO
+4TA
+3FO
+3PE
+3S
+3TAR
+4O
+2OSERO
+3TESCO
+2UESA
+5O
+3TA
+3ÑÓN
+2ÁFICA
+6O
+1UANTE
+6RA
+3PETÓN
+4O
+3RDADO
+6R
+5IÁN
+4IDA
+3Y
+2ERRA
+5ERA
+7O
+2IADO
+3DO
+3NEO
+3SO
+3TARRA
+2SANO
+3TAR
+4O
+2ÍA
+1ÁSTRICO
+1ÉNERO
+4SIS
+1ÓTICO
+0HABER
+3ILIDAD
+4TACIÓN
+6NTE
+3LADO
+7R
+5R
+2CEDOR
+4R
+3HO
+3IA
+2DA
+2LA
+4GADOR
+6R
+4R
+3LADO
+5R
+5ZGO
+2MBRE
+5IENTO
+2NZO
+2RAGÁN
+3INA
+3TAR
+4O
+2ZAÑA
+1EBREO
+2CHICERO
+5ZO
+4O
+2DOR
+2LADA
+5O
+2MBRA
+3ISFERIO
+2PÁTICA
+7O
+2REDADO
+6R
+5ERO
+4NCIA
+3IDO
+4R
+3MANDAD
+6O
+4OSO
+4ÉTICO
+3ODES
+4ICO
+4ÍNA
+3RADURA
+4ERO
+3VIR
+1IDRÁULICO
+2EDRA
+3LO
+3RBA
+4RO
+2GIENE
+4ÉNICO
+2JASTRO
+3O
+2LO
+2MNO
+2NCHADO
+2PNÓTICO
+3OPÓTAMO
+4TECA
+5ÉTICO
+2STORIAL
+4ÉRICO
+4ÓRICA
+8O
+2TO
+1OCICO
+2GAR
+3UERA
+2JA
+2LANDA
+6ÉS
+3GAZÁN
+2MBRE
+5O
+3ENAJE
+3ICIDA
+2NDA
+4O
+3ESTA
+6IDAD
+6O
+3GO
+3OR
+5ABLE
+6R
+7IO
+3RA
+5DO
+5R
+2RA
+4RIO
+3CA
+3IZONTE
+3MIGA
+4ONA
+3NO
+3RENDO
+4OR
+6OSO
+2SPITAL
+3TILIDAD
+2TEL
+2YO
+1UECA
+4O
+3LGA
+4LA
+3SO
+3VO
+2MANA
+5IDAD
+5O
+3ILDAD
+6E
+5LAR
+3O
+4R
+2NDIR
+2RACÁN
+3RA
+3ÓN
+2ÉRFANO
+3SPED
+1ÁBITO
+1ÉRCULES
+3OE
+1ÍBRIDO
+2GADO
+1ÚMEDA
+5O
+2NGARO
+0IDEAL
+5ISTA
+4R
+3NTIDAD
+2IOMA
+4TA
+5EZ
+2ÉNTICO
+2ÍLICO
+2ÓLATRA
+3NEO
+1GNORANCIA
+7TE
+6R
+2UALAR
+5DAD
+5MENTE
+1LUMINADO
+7R
+1MAGINAR
+8IO
+2BÉCIL
+2ITADOR
+5R
+2PACIENTE
+5TO
+3EDIDO
+6R
+4RATIVO
+5IAL
+3LICAR
+4ORAR
+4ÍCITO
+3ONER
+4RTAR
+3RESIÓN
+6O
+5VISTO
+4IMIR
+4OVISAR
+8O
+3UESTO
+4LSIVO
+3ÍO
+1NCENDIAR
+7O
+5TIVO
+3IDENTE
+3LINADO
+7R
+4USO
+3OMODAR
+3RIMINAR
+3UMBIR
+3ÓGNITO
+2DECISO
+4FENSO
+3ICADOR
+6R
+5IO
+4RECTA
+4VIDUO
+2ESPERADO
+2FAME
+4NCIA
+5TIL
+4RTO
+3ECCIÓN
+3IERNO
+4NIDAD
+6TO
+3LUIR
+3ORMADOR
+7NTE
+7R
+6E
+2GENIERO
+8ÍA
+6OSO
+5UA
+6O
+3LÉS
+3RESAR
+6O
+2HALADOR
+2ICIAL
+6R
+6TIVA
+5O
+2MENSO
+3IGRANTE
+4NENTE
+3UNDO
+5E
+5IDAD
+2NOVADOR
+2OCENCIA
+6TE
+3DORO
+2QUILINO
+2SECTO
+4RTAR
+3INUAR
+4STIR
+3OLENTE
+4MNIO
+3PIRADOR
+7R
+3TALAR
+5NCIA
+6TE
+4INTO
+5TUTO
+3ULINA
+5TANTE
+7R
+6O
+3ÍPIDO
+2TACTO
+3EGRIDAD
+4LECTO
+4NCIÓN
+5SIDAD
+5TAR
+6O
+4RESADA
+9O
+8R
+5FERIR
+5INO
+5MEDIO
+5NO
+5PONER
+5ROGAR
+5VALO
+6ENIR
+5ÉS
+4STINO
+3IMIDAD
+3RODUCIR
+4USO
+4ÉPIDO
+3ÉRPRETE
+2UNDAR
+2VADIR
+4SOR
+3ENTAR
+8IO
+6O
+4RSOR
+5TIDO
+7R
+4STIGAR
+3IERNO
+4TACIÓN
+6DO
+6R
+5O
+3OLUCRAR
+8O
+2YECTAR
+1RLANDA
+6ÉS
+2RUMPIR
+2ÓNICO
+1SLANDÉS
+3ÁMICO
+1TALIANO
+2INERARIO
+1ZQUIERDA
+8O
+0JABALÍ
+2DE
+2LAR
+3EA
+2MÁS
+2PONÉS
+3ÓN
+2QUE
+2RABE
+3DINERO
+4ÍN
+3RA
+4O
+2ULA
+1EFA
+4TURA
+3E
+2QUE
+2RGA
+3INGA
+3ÓNIMO
+1INETE
+1ORDÁN
+3GE
+3NADA
+3OBADO
+2VEN
+2YA
+3ERO
+1UBILADO
+2DAS
+3ICIAL
+3ÍA
+4O
+2EGO
+3RGA
+3VES
+3Z
+2GADA
+5OR
+4R
+3OSO
+3UETE
+6ÓN
+2NIO
+3TAR
+4O
+2RADO
+4R
+3ÁSICO
+3ÍDICO
+2STAMENTE
+5R
+4ICIERO
+5FICAR
+4O
+2VENIL
+5TUD
+2ZGADO
+5R
+1ÚBILO
+2PITER
+0LABERINTO
+3IO
+3OR
+5AL
+3RADOR
+2CAYO
+2DERA
+3O
+3RA
+5R
+4ILLO
+4ÓN
+2GARTO
+3O
+3UNA
+2MA
+3ENTAR
+4R
+2NA
+3CHA
+3GOSTA
+3ZA
+5DA
+6OR
+5R
+2PSO
+2RGAR
+4O
+2SAÑA
+3TIMAR
+2TA
+3ENTE
+4RAL
+3IDO
+4R
+4TUD
+3ÍN
+2VA
+4BO
+4DO
+4R
+2ZO
+1EALTAD
+2BRÓN
+2CCIÓN
+3HE
+5RO
+4O
+4UGA
+4ÓN
+3TURA
+2ER
+2GADO
+4L
+5MENTE
+3ENDARIO
+3ÍTIMA
+7O
+2JANO
+3OS
+2MA
+2NGUA
+6JE
+3TE
+4O
+2ONA
+4ÉS
+3PARDO
+2SBIANA
+2TAL
+3RA
+4ERO
+2VANTADA
+8O
+7R
+6E
+4R
+3E
+3ÍTICO
+2YENDA
+2ÍDO
+2ÑA
+4DOR
+2ÓN
+1IBERAR
+3RA
+5DO
+5R
+4EMENTE
+5TA
+4O
+2CENCIA
+8DO
+3OR
+2DIAR
+2EBRE
+2GA
+4DA
+5O
+4R
+3ERO
+2LA
+2MA
+4R
+3ITADA
+7O
+3ONADA
+4SNA
+3PIADOR
+6R
+5EZA
+2NDA
+4O
+3FÁTICO
+3TERNA
+2QUIDAR
+2SIAR
+3O
+3TA
+5DO
+4ÓN
+2TERAL
+6RIA
+8O
+6TURA
+3RO
+2VIANO
+2ZA
+1LAMADA
+6O
+5R
+6ADA
+5TIVO
+3NTA
+5O
+4URA
+3VE
+5RO
+2EGADA
+6O
+5R
+3NAR
+4O
+3VAR
+2ORAR
+4O
+4ÓN
+3VER
+1OBO
+2CA
+4L
+5IZAR
+4MENTE
+3O
+3URA
+4TOR
+2DO
+2GRAR
+4O
+2MBRIZ
+3O
+2NA
+3GITUD
+2QUERO
+2RO
+2TE
+4RÍA
+3O
+1UCHA
+5DOR
+5R
+3IR
+3RATIVO
+2GAR
+2JO
+4SO
+2MINOSA
+7O
+2NA
+4R
+3ÁTICO
+2TO
+1ÁMPARA
+2PIZ
+2STIMA
+1ÍMITE
+2NEA
+2QUIDO
+2RICA
+1ÓGICA
+5O
+1ÚCIDA
+5O
+0MACHO
+3IZO
+2DERA
+5O
+3RASTRA
+4IGUERA
+5NA
+4UGADA
+3URA
+5EZ
+2ESE
+4TRO
+2GDALENA
+3ISTRADO
+3NESIO
+4ITUD
+4ÁNIMO
+4ÉTICO
+4ÍFICO
+3O
+2JESTAD
+2LCRIADO
+3DAD
+4ECIR
+4ICIÓN
+5TO
+3ESTAR
+4TA
+5ERO
+5ÍN
+3GASTAR
+3IGNO
+3O
+3TA
+4ÉS
+3VADO
+3ÉFICO
+4VOLO
+2MUT
+3ÍFERO
+3ÓN
+2NADA
+4NTIAL
+4R
+3CHA
+6DO
+6R
+3DA
+5DO
+5R
+6ÍN
+5TO
+4O
+3EJAR
+5O
+4RA
+3GO
+4UERA
+3ICOMIO
+5URA
+4FIESTO
+4OBRA
+4ÁTICO
+3O
+4JO
+4LO
+3SIÓN
+3TA
+4ECA
+5NER
+4O
+3UAL
+4SCRITO
+3ZANA
+3Í
+2PACHE
+2RAVILLA
+3CA
+5DOR
+5R
+4HA
+6R
+4IAL
+6NO
+4O
+3EA
+4O
+3GA
+3IANO
+4CA
+4DO
+4NERO
+5O
+4POSA
+4QUITA
+4SCAL
+3QUÉS
+3RÓN
+3TE
+4ÍN
+3ZO
+3ÍA
+4TIMO
+2SA
+4JE
+5ISTA
+3CAR
+4ULINO
+3IVO
+3TICAR
+3ÓN
+2TANZA
+4R
+3EMÁTICA
+9O
+4RIAL
+5NIDAD
+3RIMONIO
+5Z
+4ONA
+4ÍCULA
+3UTINO
+3ÓN
+2USOLEO
+2YO
+4NESA
+4RDOMO
+5MENTE
+5ÍA
+3ÚSCULA
+2ZO
+2ÍZ
+1EAR
+2CANISMO
+3HA
+3ÁNICA
+7O
+2DALLA
+3IANA
+6O
+7CHE
+6TE
+4DA
+5OR
+4ODÍA
+4R
+4TAR
+3USA
+2JICANO
+4LLA
+3OR
+5AR
+2LODÍA
+3ÓN
+2MORIAL
+2NCIONAR
+3DIGO
+3OR
+3SAJE
+7RO
+4UAL
+3TAL
+6IDAD
+5R
+4E
+4IDO
+5R
+6OSO
+3UDO
+2RAMENTE
+3CADER
+6O
+5NCÍA
+4ED
+5NARIO
+3ECER
+5IDO
+3IENDA
+3LÍN
+3MELADA
+3O
+4DEAR
+2SA
+3ERO
+2TA
+4BÓLICO
+4FÍSICA
+9O
+5ÓRICO
+4L
+3EORITO
+6O
+3ICULOSO
+4DO
+3ÁLICO
+3ÓDICO
+2ZCLA
+6DO
+6R
+3QUINO
+1ICRÓFONO
+2EDOSO
+3L
+3MBRO
+2GA
+4JA
+2LAGRO
+7SO
+3ENIO
+3IGRAMO
+4TAR
+3LA
+5R
+4ONARIO
+4ÓN
+3ÁN
+3ÉSIMA
+2NA
+3ERA
+6L
+5O
+3ISTRO
+3UTO
+3ÚSCULA
+8O
+2RADA
+5O
+4NDA
+4R
+3ÓN
+2SA
+3ERABLE
+3IONERO
+4ÓN
+3MO
+4ÍSIMO
+3TERIOSO
+3ÓGINO
+2TAD
+3O
+2ÉRCOLES
+1OBILIARIO
+2CHILA
+3O
+4SO
+2DA
+3ERNO
+4STA
+6IA
+6O
+3IFICAR
+3O
+2GOLLÓN
+2JADO
+4R
+2LDE
+3ESTAR
+6O
+3INO
+2MENTO
+6ÁNEO
+3IA
+2NA
+3EDA
+5ERO
+3JA
+4E
+3O
+3STRUO
+8SO
+3TADA
+6O
+5R
+5ÑA
+6ÉS
+4E
+4URA
+4ÓN
+3UMENTO
+3ÓCULO
+4GAMO
+4TONO
+2RADA
+5O
+4L
+5IDAD
+5MENTE
+4R
+3BOSO
+3DEDURA
+5R
+4IDO
+3ENO
+3FINA
+3IBUNDO
+3MÓN
+3O
+3TAL
+6IDAD
+4ERO
+4ÍFERO
+2SCA
+3QUITO
+3TAZA
+4RADOR
+6R
+2TIVO
+3O
+4R
+5ISTA
+2VER
+3IDO
+4MIENTO
+2ZO
+1UCHACHO
+4O
+2DAR
+3O
+2EBLE
+3LLE
+3RTA
+5E
+5O
+2GRE
+2JERIEGO
+2LA
+3TA
+4ITUD
+2NDO
+2RALLA
+3CIÉLAGO
+3MULLO
+3O
+2SA
+3CULOSO
+3EO
+3LO
+3ULMÁN
+2TILADO
+3UO
+2ÑECA
+5O
+1ÁGICO
+2QUINA
+2SCARA
+2XIMA
+5E
+5O
+1ÉDICO
+4UM
+2RITO
+2TODO
+3RICA
+1ÍMICA
+2NIMO
+2SERO
+3TICA
+2TICO
+1ÓRBIDO
+2VIL
+1ÚSCULO
+3ICA
+5O
+0NACER
+3IDO
+4MIENTO
+4ÓN
+2DADOR
+4R
+2LGA
+2POLEÓN
+2RANJA
+3CÓTICO
+3RADOR
+5TIVA
+2SA
+2TAL
+3IVO
+3URAL
+7EZA
+2VAJA
+4RRO
+3E
+4GAR
+3IDAD
+5EÑO
+1EBLINA
+3ULOSA
+2CESARIA
+8O
+5IDAD
+6TADO
+8R
+3IO
+2GADO
+4R
+4TIVA
+7O
+3OCIADOR
+7R
+3RITO
+4O
+2NE
+2RVIO
+6SO
+2UMÁTICO
+3RÓLOGO
+5TICO
+3TRAL
+2VADA
+4R
+3ERA
+2ÓN
+1ICOTINA
+2DO
+2EBLA
+3TO
+3VE
+2NGUNA
+6O
+4ÚN
+2TRATO
+2ÑA
+3ERA
+3O
+1OBLE
+5ZA
+2CHE
+5BUENA
+3TURNO
+2MBRADO
+6R
+2NO
+2RMA
+5L
+6IDAD
+3OESTE
+3TE
+3UEGO
+2SOTRAS
+6OS
+3TÁLGICO
+2TA
+4R
+5IO
+3ICIERO
+2VATO
+3EDAD
+4LA
+4NO
+5TA
+3IEMBRE
+4O
+1UBE
+3LADO
+2DO
+2ESTRO
+3VA
+5MENTE
+4E
+4O
+3Z
+2LO
+2MÉRICO
+1ÁUFRAGO
+3TICO
+1ÍTIDO
+3RICO
+1ÓRDICO
+1ÚCLEO
+2MERO
+0OASIS
+1BEDECER
+4IENCIA
+3SIDAD
+2ISPO
+2JETIVO
+2LIGADO
+6R
+2RA
+3ERO
+2SCENO
+3ERVADOR
+7R
+4SIVO
+3OLETO
+3TANTE
+2TENER
+2VIO
+1CASIÓN
+4O
+2CIDENTE
+2EÁNICO
+2HENTA
+3O
+2TUBRE
+2ULTAR
+5O
+3PAR
+3RRIR
+2ÉANO
+1DIAR
+3OSO
+3SEA
+1ESTE
+1FENDER
+5IDO
+4SA
+5IVA
+7O
+3RTA
+2ICIAL
+5NA
+5O
+2RECER
+4NDAR
+1GRO
+1JALÁ
+2IVA
+1LER
+2FATO
+2LA
+2OR
+2VIDADO
+6R
+5O
+2ÍMPICO
+1MEGA
+1NDA
+2ZA
+1PCIÓN
+2ERACIÓN
+5DOR
+5R
+5TIVO
+2INAR
+4IÓN
+3O
+2ONER
+3RTUNO
+2RIMIR
+2TIMISMO
+7TA
+2UESTO
+1RADOR
+3L
+3NGUTÁN
+3R
+2BE
+2CO
+2DENADA
+7O
+8R
+6NDO
+7ZA
+6R
+4ÑAR
+3INARIA
+8O
+2EJA
+2FANATO
+2GANISMO
+6ZADO
+8R
+4SMO
+3ULLO
+7SO
+3ÁNICA
+7O
+2IFICIO
+3LLA
+3NA
+5R
+2QUESTA
+4ÍDEA
+2TODOXO
+4PÉDICO
+2ÍN
+1SADO
+3R
+2CURIDAD
+5O
+1TOÑO
+2RO
+1VEJA
+1XÍGENO
+1ZONO
+1ÍDO
+0PACIENCIA
+6TE
+3ÍFICO
+2DECER
+3RASTRO
+4INO
+2GANO
+4R
+5É
+3O
+2ISAJE
+2JA
+2LA
+4BRA
+4DÍN
+4NCA
+3ETA
+5O
+3MA
+5DA
+3O
+4MA
+5ITA
+5O
+2NADERO
+3DA
+4ILLERO
+3EGÍRICO
+4L
+3ORÁMICA
+3TALLA
+4ERA
+3ZA
+2PEL
+5EO
+2QUETE
+2RABRISAS
+4CAÍDAS
+4DA
+5ERO
+5O
+6JA
+4LELAR
+7O
+5ÍTICO
+4NOICO
+4R
+4ÍSO
+3CE
+5LA
+4HE
+4IAL
+3DO
+3ECER
+5IDO
+4D
+4JA
+3IENTE
+3LAMENTO
+3O
+3TE
+4ICIPAR
+5DA
+7RIO
+6O
+5R
+4ÍCIPE
+3ÁSITO
+2SADA
+5O
+4JERO
+4PORTE
+4R
+4TIEMPO
+3CUA
+3EAR
+3ILLO
+4VO
+4ÓN
+3O
+3TA
+4EL
+6ERO
+4O
+5R
+2TA
+4DA
+4TA
+3EAR
+3INAR
+3O
+4LÓGICO
+3RAÑA
+4ICIO
+5MONIO
+5OTA
+5ÓTICO
+4ULLAR
+7ERO
+4ÓN
+3ÁN
+3É
+4TICO
+3ÓGENO
+2USA
+2VO
+2YASO
+2ÍS
+2ÑAL
+3UELO
+2ÚL
+1EATÓN
+2CADO
+6R
+3ERA
+3HO
+2DAZO
+3IDO
+4R
+3O
+2GA
+4DO
+4JOSO
+4R
+2INADO
+5R
+2LADO
+3EADOR
+5R
+3IGROSO
+4RROJO
+3LEJO
+3O
+4TA
+3UCA
+4DO
+4QUERO
+4SA
+3VIS
+3ÍCULA
+3ÓN
+2NA
+3DIENTE
+3ETRAR
+3ICILINA
+4QUE
+4TENCIA
+3OSO
+3SADO
+5R
+4IÓN
+3TÁGONO
+3ÚLTIMA
+8O
+2OR
+2PINO
+2QUEÑO
+6ÍN
+2RCIBIR
+3DEDOR
+5R
+4IDA
+6O
+4ONAR
+4ÓN
+3EGRINO
+4ZOSA
+7O
+3FORAR
+3GAMINO
+3IODISMO
+8TA
+4ÓDICO
+3LA
+3MANECER
+7NTE
+4ISO
+5TIR
+3PETUA
+4LEJO
+3RERA
+4O
+3SA
+4EGUIR
+4ONA
+7JE
+7L
+4UADIR
+6SIVO
+3TENECER
+3VERSO
+3ÍMETRO
+2SA
+4DO
+4R
+3CA
+5DO
+7R
+5R
+3O
+3TE
+4ILLO
+2TICIÓN
+3ROLERO
+4ÓLEO
+1IADOSO
+3NISTA
+4O
+2CADA
+5O
+4NTE
+4R
+5ÓN
+3HÓN
+3O
+2EDAD
+4RA
+3L
+3RNA
+3ZA
+2JAMA
+2LA
+3LO
+3OTAR
+5EAR
+2MIENTA
+2NCHAR
+6ZO
+5E
+3O
+4CHO
+3TADA
+6O
+5R
+4OR
+6ESCO
+4URA
+3ZA
+2PA
+3Í
+2RATA
+2SAR
+3CINA
+3O
+3TA
+4OLA
+6ERO
+2TA
+3O
+2ZARRA
+3CA
+2ÑA
+1LACA
+4ENTERO
+5R
+3GA
+3NCHA
+4EAR
+5TA
+7RIO
+4O
+4TA
+6DO
+3TA
+5FORMA
+4EADO
+4INO
+4ÓNICO
+3YA
+3ZA
+2EITO
+3NAMENTE
+4O
+2OMERO
+4O
+2UMA
+3TONIO
+2ÁCIDO
+3STICA
+7O
+3TICA
+1OBLACIÓN
+5DO
+3RE
+5ZA
+2CILGA
+2DER
+5OSO
+3RIDA
+6O
+2EMA
+3SÍA
+3TA
+2LACA
+5O
+4R
+3EN
+3ICÍA
+4ZÓN
+3LO
+3O
+3VO
+3ÉMICA
+7O
+3ÍGONO
+5RAFO
+4TICA
+7O
+2MADA
+2NER
+2PA
+2QUITO
+2RCENTAJE
+4HE
+3RA
+4O
+3TADA
+6O
+7R
+5R
+5VOZ
+4E
+5RA
+6O
+4UGUÉS
+4ÁTIL
+2SA
+4DA
+4R
+3EER
+4ÍDA
+6O
+3ICIÓN
+4TIVA
+7O
+3PONER
+3TAL
+4E
+4OR
+4RE
+4URA
+2TENCIA
+8L
+5TE
+3RO
+2ZO
+2ÉTICA
+6O
+1RADERA
+4O
+3GMÁTICO
+2ECIADO
+5O
+6SA
+7O
+5SA
+7R
+6O
+3DECESOR
+6IR
+4ICADOR
+3FECTO
+5RIR
+3GUNTAR
+3LIMINAR
+3MATURO
+3NDA
+5ER
+5IDA
+7O
+4SA
+3OCUPAR
+3PARAR
+3SCINDIR
+4ENCIAR
+6TADO
+8R
+7E
+5RVAR
+4IDENTA
+9E
+5ÓN
+4O
+4TAR
+5IGIO
+4UMIDO
+7R
+5NTO
+3VENIR
+5R
+4IO
+5STO
+2IMA
+5RIO
+4ERA
+4ITIVA
+8O
+4O
+3NCESA
+3ORATO
+5IDAD
+3SA
+4IONERO
+5ÓN
+3VADA
+6O
+4ILEGIO
+2OBADO
+5R
+4ETA
+4LEMA
+3CEDENTE
+7R
+5SADO
+7R
+4LAMA
+4URAR
+3DIGIO
+4UCCIÓN
+6IR
+6TIVA
+9O
+7O
+8R
+3FECÍA
+5SOR
+5TA
+4ÉTICO
+3GRAMA
+3HIBIR
+3LÍFICO
+3MEDIO
+5TEDOR
+7R
+6IDO
+4OVER
+3NTO
+4UNCIAR
+3PENSO
+4IEDAD
+4ONER
+4UESTO
+4ÓSITO
+3TECCIÓN
+5GER
+6IDO
+5STAR
+4OCOLO
+5TIPO
+3VECHO
+5EDOR
+6R
+5NIR
+5RBIO
+4OCAR
+3XIMIDAD
+3YECTAR
+7IL
+7O
+2UDENTE
+2ÁCTICA
+7O
+2ÉSTAMO
+2ÍNCIPE
+2ÓDIGO
+3FUGO
+3JIMO
+3SPERO
+3XIMO
+1SICÓLOGO
+5PATA
+2ÍQUICO
+1UBERTAD
+3LICAR
+6IDAD
+7STA
+2DRIR
+2EBLO
+3NTE
+3RCO
+4TA
+5O
+3STO
+2JAR
+2LGA
+5DA
+5R
+3IDO
+3MONAR
+3PO
+3SERA
+2NCIÓN
+3TA
+4O
+4UAL
+2RAMENTE
+3EZA
+3GATORIO
+3IFICAR
+3O
+3É
+2ÑADO
+4L
+5ADA
+3O
+1ÁGINA
+2JARO
+2LIDO
+2NICO
+2TINA
+1ÉNDULO
+2RFIDO
+3SICO
+2SIMO
+1ÍCARO
+2LDORA
+1ÓSTUMO
+1ÚBLICA
+6O
+2RPURA
+0QUEBRADO
+6NTAR
+6R
+3DA
+5R
+4O
+3JA
+5R
+3MADO
+6URA
+5R
+3RER
+4IDO
+3SO
+2IEBRA
+4TA
+5O
+3JOTE
+3NIENTOS
+4TA
+5O
+3RÓFANO
+4ÚRGICO
+3TAR
+3ZÁ
+5S
+2ÍMICA
+6O
+0RABIA
+4NO
+4OSO
+3O
+2CHA
+3IONAL
+2DIADOR
+5NTE
+4CAL
+2FE
+2MA
+3ERA
+3O
+3PA
+3ÓN
+2NA
+3CHO
+4IO
+3GO
+3URA
+2PAZ
+2RAMENTE
+3O
+2SO
+3TREADOR
+7R
+5O
+2TA
+3O
+4NERA
+3ÓN
+2YA
+4DO
+2ZA
+3ONABLE
+6R
+3ÓN
+2ÍZ
+1EACCIONAR
+3LEZA
+4IDAD
+5STA
+5ZAR
+3NUDAR
+2BAJAR
+4NADA
+3ELDE
+3OTAR
+2CADO
+4RGAR
+4UDAR
+3EPCIÓN
+4TA
+3HAZAR
+6O
+3IBIR
+5O
+4ENTE
+4NTO
+4PIENTE
+4TAR
+4ÉN
+3LAMAR
+4USO
+5TA
+7R
+3OBRAR
+4GER
+5IDA
+7O
+4LECTAR
+4MENDAR
+5PENSA
+4NOCER
+5TAR
+4RDAR
+5RER
+6IDO
+3REAR
+3TA
+4OR
+4ÁNGULO
+3UERDO
+4PERAR
+4RRIR
+3ÍPROCO
+2DADA
+3ONDA
+6O
+3UCIDO
+6R
+2EMPLAZAR
+8O
+2FERENCIA
+7TE
+5IR
+3INADO
+3LEJAR
+6O
+3ORMADO
+5ZAR
+3RESCAR
+3UERZO
+4GIADO
+2GALADO
+6R
+5O
+4R
+3ENTE
+3IMIENTO
+4ONAL
+4STRO
+3LA
+5MENTO
+3RESAR
+6O
+3ULADOR
+2HACER
+3USAR
+3ÉN
+2INA
+5DO
+5R
+4O
+2JA
+2LACIONAR
+6ÓN
+4JANTE
+6R
+4TIVA
+7O
+3EVAR
+3IGIOSA
+8O
+6ÓN
+3LENO
+3UCIR
+2MAR
+3EDIAR
+3O
+4TO
+4VER
+2NACER
+3COR
+3DIDO
+5R
+3E
+3O
+4VAR
+3TA
+5R
+3UNCIA
+8R
+2PARAR
+5TIDOR
+7R
+3ENTE
+6INO
+4TIR
+3LETO
+3ORTAR
+4SAR
+3ROBAR
+5DUCIR
+3TIL
+3UESTO
+4LSIVO
+4TACIÓN
+2QUERIR
+4ISITO
+2SBALAR
+3CATAR
+3ERVA
+7DO
+7R
+3IDENCIA
+7TE
+5IR
+4STENTE
+6IR
+3OLVER
+4NANCIA
+3PECTO
+5TABLE
+7R
+6UOSO
+4IRADOR
+7R
+4LANDOR
+4ONDER
+4UESTA
+3TA
+5URAR
+4O
+3UCITADO
+8R
+4ELTO
+4LTADO
+7R
+2TENER
+3IRADO
+6R
+3O
+4RCIDO
+5NAR
+3RASAR
+6O
+4ETE
+4OCEDER
+3ÓRICA
+2UNIR
+2VELADOR
+6R
+4NTAR
+4RENCIA
+7DO
+5TIR
+3ISAR
+5TA
+4VIR
+3OLUCIÓN
+3UELTO
+3ÉS
+3ÓLVER
+2ZADO
+4R
+3O
+1IBERA
+2CO
+2DÍCULO
+2ENDA
+3SGO
+2MA
+2NCÓN
+2QUEZA
+2SA
+2TA
+3O
+3UAL
+2VAL
+5IDAD
+2ZADO
+4R
+2ÑA
+3ÓN
+1OBADO
+4R
+3LE
+3O
+3USTO
+2CA
+3ÍO
+2DAJE
+4R
+3EAR
+2EDOR
+2GAR
+2JO
+2LLO
+2MANO
+3PER
+3ÁN
+5TICO
+3Í
+2NDA
+5R
+2PA
+3ERO
+2SA
+4DO
+3TRO
+2TO
+3URA
+1UBIO
+3ÍN
+2DO
+2EDA
+2FIÁN
+2GIR
+2IDOSO
+2LETA
+2MANO
+3BO
+3OR
+2NA
+2PTURA
+2SO
+2TA
+3INA
+6RIO
+1ÁPIDO
+1ÉPLICA
+1ÍGIDO
+1ÚSTICO
+0SABANDIJA
+3IDO
+5URÍA
+3OR
+5EAR
+4TAJE
+3RE
+4OSO
+3UESO
+3ÁTICO
+2CADA
+4R
+3ERDOTE
+3O
+3RAMENTO
+4IFICAR
+5STÁN
+3UDIR
+2GA
+3RADO
+2JÓN
+2LA
+4DO
+4RIO
+3CHICHA
+3DAR
+3IDO
+4ENTE
+4NO
+4VA
+3MÓN
+3OMÓN
+3SA
+3TADO
+7R
+5R
+4O
+3UDAR
+3VADO
+7R
+5R
+5VIDAS
+3ÓN
+2MARITANO
+2NAR
+4TORIO
+3GRAR
+5E
+5IENTO
+4UÍNEO
+3IDAD
+4TARIO
+3O
+3TIDAD
+4O
+4URRÓN
+4ÍSIMO
+2PO
+2QUE
+5AR
+2RCASMO
+4ÁSTICO
+3GENTO
+2STRE
+2TANÁS
+3ISFACER
+6ECHA
+9O
+3O
+3ÁNICO
+3ÉLITE
+1ECADOR
+4R
+3CIÓN
+3O
+3RETA
+7RIA
+9O
+6O
+3TA
+3UESTRAR
+8O
+4NDARIO
+2DANTE
+3E
+3IENTO
+3UCIR
+5TOR
+2GMENTO
+3UIDO
+7R
+4NDA
+6O
+4RA
+5IDAD
+5O
+2LLADO
+5R
+3VA
+2MANA
+3EJANTE
+4NTAL
+4STRE
+3ILLA
+4NARIO
+3ÁNTICA
+2NADO
+6R
+3CILLO
+3DA
+4ERO
+3ESCAL
+3O
+3SACIÓN
+5TA
+6O
+4UAL
+3TADO
+5R
+4ENCIA
+4IDO
+2PARAR
+3ULCRO
+2RENO
+3IEDAD
+3PIENTE
+3VIDOR
+5LLETA
+5R
+2SENTA
+3IÓN
+3O
+2TENTA
+2UDÓNIMO
+2VERO
+2XO
+3TO
+3UAL
+6IDAD
+2ÑA
+4L
+5ADO
+6R
+3ORITO
+5ÍA
+3UELO
+1ICARIO
+3OLOGÍA
+2ERRA
+4VO
+3STA
+2GLO
+3NIFICAR
+4O
+3UIENTE
+2LBATO
+3ENCIOSO
+3LA
+2MBOLIZAR
+4ÓLICO
+3IO
+3PLÓN
+4ÁTICO
+3ULACRO
+6R
+3ÉTRICA
+3ÓN
+2NCERA
+6IDAD
+6O
+3DICATO
+3IESTRA
+8O
+3TÉTICO
+3ÓNIMO
+2QUIERA
+2RENA
+3IA
+3VIENTA
+8E
+2TUACIÓN
+1OBERANO
+3ORNAR
+3RA
+4E
+5VIVIR
+4INO
+5O
+2CIALISTA
+4EDAD
+4O
+3ORRO
+2DIO
+2FÁ
+2GA
+2LAR
+3DADO
+3EDAD
+4MNE
+4R
+3ICITAR
+7UD
+4TARIA
+8O
+3TAR
+4ERO
+3UCIONAR
+6ÓN
+2MBRA
+5ERO
+5ÍA
+6O
+3ETER
+3NÍFERO
+3O
+2NADO
+3DA
+3ORA
+3RIENTE
+3ÁMBULO
+2PA
+3LAR
+4ÓN
+3ORTAR
+2RDO
+3PRENDER
+6SA
+2SPECHA
+8R
+7OSO
+3TENER
+6IDO
+4ÉN
+2VIÉTICO
+2ÑADOR
+4R
+1UAVE
+5MENTE
+4IDAD
+2BASTA
+3IR
+3MARINO
+3URBIO
+2CEDER
+5IDO
+4SO
+6R
+3IEDAD
+4O
+3URSAL
+2DAR
+3ESTE
+3OR
+5OSO
+2ECO
+3GRA
+5O
+3LDO
+4O
+4TA
+5O
+3RO
+4TE
+3ÑO
+2FICIENTE
+3RIDO
+5R
+2GERENCIA
+5IR
+2IZO
+2JETADOR
+6R
+5O
+2LFÚRICO
+3TÁN
+2MA
+4MENTE
+4R
+2PERAR
+5IORA
+3LEMENTO
+5NTE
+4ICAR
+3ONER
+3REMA
+5SIÓN
+4IMIR
+3UESTO
+2RESTE
+3GIR
+3OESTE
+2SPENSO
+3TANCIA
+4ITUIR
+7TO
+4O
+2TURA
+2YO
+1ÁBADO
+4NA
+2DICO
+2NSCRITO
+2TIRO
+1ÉPTICA
+6O
+5MO
+1ÍMBOLO
+2NDROME
+2QUICO
+1ÓDICO
+2LIDO
+4TA
+3O
+2RDIDO
+2TANO
+1ÚBDITO
+3ITO
+2PLICA
+0TABACO
+3ERNA
+3LA
+4ERO
+2CAÑO
+3O
+3TO
+2HA
+2JADA
+2LCO
+3ENTO
+7SO
+3LA
+5DO
+4E
+5R
+4O
+3ÓN
+2MAÑO
+3BIÉN
+4OR
+2NGO
+3QUE
+3TO
+2PA
+4DO
+4R
+2RDAR
+4E
+4ÍO
+3EA
+3IFA
+3JETA
+3RO
+3TA
+2SA
+2TUAJE
+2XISTA
+2ZA
+1EATRO
+2CHO
+3LADO
+3NOLOGÍA
+2DIOSO
+2JADO
+3IDO
+2LA
+3EFÓNICO
+4GRAMA
+4PÁTICO
+4VISIÓN
+3ÉFONO
+2MA
+3BLAR
+3ER
+5ARIO
+5OSO
+3OR
+3PESTAD
+4LO
+4ORADA
+4RANO
+3ÁTICA
+7O
+2NDENCIA
+5RO
+4IDA
+6O
+3EBROSO
+4DOR
+4R
+3IENTE
+3SA
+4IÓN
+4O
+3TADO
+7R
+5R
+5TIVA
+2ORÍA
+2RCER
+6A
+6O
+4IO
+4O
+3ESA
+3MINAR
+3NERA
+6O
+4URA
+3RAZA
+4EMOTO
+5NO
+5STRE
+4ORISMO
+8TA
+2SORERO
+5O
+3TAMENTO
+5RUDO
+4IFICAR
+5GO
+2TA
+2XTO
+4URA
+2ÑIDO
+2ÓRICO
+1IBIO
+3URÓN
+2EMBLO
+3RNO
+3SO
+2GRE
+2MAR
+2NA
+3IEBLA
+3TA
+4O
+2PA
+2RADA
+5O
+6R
+4NO
+4R
+3O
+2TANIO
+4R
+3ULADO
+3ÁN
+2ZA
+1OALLA
+3R
+2BILLO
+2CADO
+4R
+3INO
+2DAVÍA
+3O
+2LERANCIA
+6R
+2MADO
+4R
+4TE
+2NELADA
+3O
+3TERÍA
+4O
+2PAR
+2RCER
+4IDA
+6O
+3MENTA
+3NAR
+4ILLO
+4O
+3O
+3PE
+3RE
+3TA
+4UGA
+5RA
+7R
+3ÁCICO
+2SER
+3TADA
+6O
+2TAL
+5IDAD
+2XINA
+1RABA
+5JADO
+9R
+7R
+6O
+3DICIÓN
+4UCCIÓN
+6IR
+6TOR
+3ER
+3FICANTE
+7R
+3GAR
+4O
+3ICIONAR
+4DOR
+3MA
+5R
+4PA
+5OSO
+3NQUILA
+8O
+4SFERIR
+5MISOR
+7TIR
+3PO
+3SERO
+4LADAR
+7O
+3TADO
+5R
+4O
+3UMÁTICO
+3VESURA
+4IESO
+4ÉS
+3YECTO
+3ZA
+5DO
+5R
+3ÍDO
+2ECE
+3GUA
+3INTA
+3MENDO
+3PAR
+3TA
+2IBU
+5NO
+5TO
+3GO
+3NCHERA
+4EO
+3PA
+4ULANTE
+3STE
+6ZA
+3UNFAR
+3ÁNGULO
+2OFEO
+3MPETA
+3NCO
+4O
+3PA
+4EZAR
+2UCHA
+3ENO
+2ÁFICO
+3GICO
+3NSITO
+2ÓPICO
+1UBO
+2ERTO
+2MBA
+5DO
+5R
+2RBINA
+5O
+3CO
+3ISMO
+5TA
+3NO
+3ÍSTICO
+2YO
+1ÁCITO
+3TICO
+2MARA
+1ÉCNICA
+6O
+2NDER
+2RMICO
+5NO
+2TRICO
+1ÍMIDO
+2PICO
+2TULO
+1ÓNICA
+5O
+2PICO
+2XICO
+1ÚNEL
+0UBICAR
+1LTRA
+1NDÉCIMO
+2IDAD
+3FORME
+3R
+3VERSO
+3ÓN
+2ÍSONO
+1RANIO
+2BANA
+5O
+2GENCIA
+5TE
+1SADA
+4O
+3R
+2UALMENTE
+4RIO
+1TILIDAD
+5ZAR
+0VACA
+3IADO
+5R
+3UNA
+2GABUNDO
+4MENTE
+4R
+3O
+2INA
+4ILLA
+2JILLA
+2LENTINO
+4R
+5OSO
+3IENTE
+4JA
+4OSO
+3LA
+5R
+4E
+3OR
+5AR
+3S
+3ÍA
+2MPIRO
+2NDALISMO
+3GUARDIA
+3IDAD
+5OSO
+2POR
+2QUERO
+2RA
+3IAR
+4EDAD
+2SCO
+3IJA
+3O
+3TO
+2TICANO
+1ECINA
+5DARIO
+5O
+3TOR
+2GA
+2HÍCULO
+2INTE
+2JIGA
+2LA
+4DA
+3ERO
+3LO
+3OCIDAD
+4Z
+2NA
+4DO
+3CEDOR
+5R
+3DA
+4EDOR
+5R
+4Í
+3ENO
+6SO
+3GADOR
+5NZA
+5R
+5TIVO
+3IA
+4DA
+3TA
+5JA
+5NA
+6ILLA
+4ILADOR
+2RANO
+3BAL
+3DAD
+6ERO
+4E
+4UGO
+5RA
+3EDICTO
+3GONZOSO
+4ÜENZA
+3IFICAR
+3SIÓN
+4O
+3ÓNICA
+2STIDO
+5MENTA
+5R
+4UARIO
+2TERANO
+1IAJAR
+4E
+5RO
+2BRADOR
+5R
+2CARIO
+3IO
+5SO
+3TORIA
+7OSO
+2DRIO
+2EJO
+3NTO
+5RE
+3RNES
+2GILANCIA
+6R
+3OR
+3ÉSIMO
+2LLA
+5NO
+2NAGRE
+2OLACIÓN
+5DA
+6O
+7R
+5R
+4ENCIA
+6TO
+5TA
+4ÍN
+2RAR
+3GINIDAD
+3TUAL
+5D
+2SIBLE
+4ONARIO
+4TA
+6NTE
+6R
+4ÓN
+3TO
+2TAL
+4MINA
+3RINA
+2UDO
+2VIDO
+4ENTE
+2ZCONDE
+1OCAL
+2LADOR
+4NTE
+4R
+3CÁNICO
+3TAJE
+4EAR
+4IO
+3UNTAD
+7RIA
+9O
+3VER
+2MITAR
+2SOTRAS
+6OS
+2TANTE
+4R
+3O
+1UELO
+4TA
+3STRO
+1ÁLIDO
+2NDALO
+1ÍBORA
+2CTIMA
+4OR
+2NCULO
+1ÓMITO
+0YACER
+2RDA
+2TE
+1EGUA
+2RBA
+2SO
+0ZANAHORIA
+3JA
+2PATERO
+5O
+1ONA
+2OLÓGICO
+2QUETE
+2RRO
+1ULÚ
+2MBIDO
+3O
+2RDO
+0ÁCIDO
+1GATA
+2UILA
+1LAMO
+2BUM
+2GIDO
+1MBAR
+1NGEL
+5US
+3ULO
+2IMA
+4O
+1RBITRO
+3OL
+2CADE
+2EA
+2IDO
+2TICO
+1TICO
+1VIDO
+0ÉPICO
+2OCA
+1TICA
+4O
+2NICO
+1XITO
+2TASIS
+0ÍDOLO
+1NDICE
+5O
+4GO
+2TEGRO
+3IMA
+5O
+1RRITO
+1TEM
+0ÓPTICO
+4MO
+1RBITA
+1SEO
+0ÚLTIMO
+1NICO
+1TIL`;
+
+function unpackFrontCoded(packed: string): string[] {
+  if (!packed) return [];
+  const lines = packed.split('\n');
+  const out: string[] = [];
+  let prev = '';
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line) continue;
+    const prefixLen = line.charCodeAt(0) - 48;
+    const word = prev.slice(0, prefixLen) + line.slice(1);
+    out.push(word);
+    prev = word;
+  }
+  return out;
+}
+
+export const SPANISH_WORDS: readonly string[] = unpackFrontCoded(PACKED_SPANISH_WORDS);

@@ -1,12 +1,21 @@
-import { createHeader } from '@sourceplay/shared';
 import {
+  bindModalDismiss,
+  createHeader,
+  createToast,
+  formatTime,
+  isAnyOverlayOpen,
+  safeGetStorage,
+  safeRemoveStorage,
+  safeSetStorage,
+} from '@sourceplay/shared';
+import {
+  boxOf,
   buildPuzzle,
   DIFFICULTIES,
   DIFFICULTY_ORDER,
-  boxOf,
-  DifficultyKey
+  type DifficultyKey,
 } from './sudoku-core';
-import { randomSeed, parseSeed } from './rng';
+import { parseSeed, randomSeed } from './rng';
 
 interface HistoryState {
   values: number[];
@@ -52,12 +61,16 @@ interface Checkpoint {
   progress: string;
 }
 
+const STORAGE_KEY = 'sourceplay-sudoku-checkpoints';
+
 let state: GameState | null = null;
 const cells: CellDOM[] = [];
+const keyButtons: HTMLButtonElement[] = [];
 let timerId: number | null = null;
-const STORAGE_KEY = 'sourceplay-sudoku-checkpoints';
+let pendingGenTimeout: number | null = null;
 let selectedMenuDifficulty: DifficultyKey = 'medio';
 let conflicts = new Set<number>();
+let confirmCallback: (() => void) | null = null;
 
 // DOM Elements
 const boardEl = document.getElementById('board') as HTMLDivElement;
@@ -70,26 +83,25 @@ const timerEl = document.getElementById('timer') as HTMLElement;
 const progressLabelEl = document.getElementById('progressLabel') as HTMLElement;
 const toastEl = document.getElementById('toast') as HTMLDivElement;
 const loadingVeil = document.getElementById('loadingVeil') as HTMLDivElement;
-const winOverlay = document.getElementById('winOverlay') as HTMLDivElement;
-const winStatsEl = document.getElementById('winStats') as HTMLElement;
-const winReplayBtn = document.getElementById('winReplayBtn') as HTMLButtonElement;
 
-// New controls elements
 const undoBtn = document.getElementById('undoBtn') as HTMLButtonElement;
 const redoBtn = document.getElementById('redoBtn') as HTMLButtonElement;
 const createCheckpointBtn = document.getElementById('createCheckpointBtn') as HTMLButtonElement;
 const gameLoadCheckpointBtn = document.getElementById('gameLoadCheckpointBtn') as HTMLButtonElement;
+const helpBtn = document.getElementById('helpBtn') as HTMLButtonElement;
 const restartGameBtn = document.getElementById('restartGameBtn') as HTMLButtonElement;
 const exitToMenuBtn = document.getElementById('exitToMenuBtn') as HTMLButtonElement;
 
-// Start menu elements
 const startMenu = document.getElementById('startMenu') as HTMLDivElement;
 const gameArea = document.getElementById('gameArea') as HTMLDivElement;
 const menuDiffGrid = document.getElementById('menuDiffGrid') as HTMLDivElement;
 const menuSeedInput = document.getElementById('menuSeedInput') as HTMLInputElement;
 const startGameBtn = document.getElementById('startGameBtn') as HTMLButtonElement;
+const menuHelpBtn = document.getElementById('menuHelpBtn') as HTMLButtonElement;
 
-// Modal elements
+const helpModal = document.getElementById('helpModal') as HTMLDivElement;
+const helpCloseBtn = document.getElementById('helpCloseBtn') as HTMLButtonElement;
+
 const createCheckpointOverlay = document.getElementById('createCheckpointOverlay') as HTMLDivElement;
 const checkpointNameInput = document.getElementById('checkpointNameInput') as HTMLInputElement;
 const saveCheckpointBtn = document.getElementById('saveCheckpointBtn') as HTMLButtonElement;
@@ -105,16 +117,71 @@ const confirmDescEl = document.getElementById('confirmDesc') as HTMLElement;
 const confirmOkBtn = document.getElementById('confirmOkBtn') as HTMLButtonElement;
 const confirmCancelBtn = document.getElementById('confirmCancelBtn') as HTMLButtonElement;
 
-let confirmCallback: (() => void) | null = null;
+const winOverlay = document.getElementById('winOverlay') as HTMLDivElement;
+const winStatsEl = document.getElementById('winStats') as HTMLElement;
+const winNewBtn = document.getElementById('winNewBtn') as HTMLButtonElement;
+const winMenuBtn = document.getElementById('winMenuBtn') as HTMLButtonElement;
 
-// ============ History Stack Lógica ============
+const showToast = createToast(toastEl, 2400);
+
+function isValidCheckpoint(item: unknown): item is Checkpoint {
+  if (!item || typeof item !== 'object') return false;
+  const cp = item as Record<string, unknown>;
+  return (
+    typeof cp.id === 'string' &&
+    typeof cp.name === 'string' &&
+    typeof cp.dateStr === 'string' &&
+    typeof cp.difficulty === 'string' &&
+    cp.difficulty in DIFFICULTIES &&
+    typeof cp.seedNum === 'number' &&
+    typeof cp.seedLabel === 'string' &&
+    Array.isArray(cp.values) && cp.values.length === 81 &&
+    Array.isArray(cp.notes) && cp.notes.length === 81 &&
+    Array.isArray(cp.given) && cp.given.length === 81 &&
+    Array.isArray(cp.solution) && cp.solution.length === 81 &&
+    typeof cp.elapsedTime === 'number' &&
+    typeof cp.progress === 'string'
+  );
+}
+
+function isCheckpointArray(v: unknown): v is Checkpoint[] {
+  return Array.isArray(v) && v.every(isValidCheckpoint);
+}
+
+function getCheckpoints(): Checkpoint[] {
+  return safeGetStorage(STORAGE_KEY, isCheckpointArray, []);
+}
+
+function saveCheckpoints(list: Checkpoint[]): void {
+  if (!safeSetStorage(STORAGE_KEY, list)) {
+    showToast('No se pudo guardar en el almacenamiento local.');
+  }
+  updateCheckpointButtons();
+}
+
+function clearCheckpoints(): void {
+  safeRemoveStorage(STORAGE_KEY);
+  updateCheckpointButtons();
+}
+
+function updateCheckpointButtons(): void {
+  const list = getCheckpoints();
+  const solved = !state || state.solved;
+  createCheckpointBtn.disabled = solved || list.length >= 3;
+  gameLoadCheckpointBtn.disabled = list.length === 0;
+}
+
+function getInitialPuzzleValues(s: GameState): number[] {
+  return s.given.map((g, idx) => (g ? s.solution[idx] : 0));
+}
+
+// ============ History ============
 function pushHistoryState(): void {
   if (!state) return;
-  // Truncate history if we've undone moves
   state.history = state.history.slice(0, state.historyIndex + 1);
   state.history.push({
     values: state.values.slice(),
-    notes: state.notes.slice()
+    notes: state.notes.slice(),
   });
   state.historyIndex = state.history.length - 1;
   updateHistoryButtons();
@@ -141,7 +208,7 @@ function redoMove(): void {
 }
 
 function updateHistoryButtons(): void {
-  if (!state) {
+  if (!state || state.solved) {
     undoBtn.disabled = true;
     redoBtn.disabled = true;
     return;
@@ -150,12 +217,36 @@ function updateHistoryButtons(): void {
   redoBtn.disabled = state.historyIndex >= state.history.length - 1;
 }
 
-// ============ Confirmation Modals ============
+// ============ Timer ============
+function getElapsedSeconds(): number {
+  if (!state) return 0;
+  return state.elapsedBeforeLoad + (Date.now() - state.startTime) / 1000;
+}
+
+function updateTimerDisplay(): void {
+  timerEl.textContent = formatTime(getElapsedSeconds());
+}
+
+function startTimer(): void {
+  stopTimer();
+  updateTimerDisplay();
+  timerId = window.setInterval(updateTimerDisplay, 250);
+}
+
+function stopTimer(): void {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+// ============ Modals ============
 function showConfirmModal(title: string, desc: string, onConfirm: () => void): void {
   confirmTitleEl.textContent = title;
   confirmDescEl.textContent = desc;
   confirmCallback = onConfirm;
   confirmOverlay.classList.add('show');
+  confirmCancelBtn.focus();
 }
 
 function hideConfirmModal(): void {
@@ -163,43 +254,51 @@ function hideConfirmModal(): void {
   confirmCallback = null;
 }
 
-confirmOkBtn.addEventListener('click', () => {
-  if (confirmCallback) confirmCallback();
-  hideConfirmModal();
-});
-
-confirmCancelBtn.addEventListener('click', hideConfirmModal);
-
-// ============ Checkpoints System ============
-function getCheckpoints(): Checkpoint[] {
-  const raw = localStorage.getItem(STORAGE_KEY);
-  return raw ? JSON.parse(raw) : [];
+function closeCreateCheckpointModal(): void {
+  createCheckpointOverlay.classList.remove('show');
 }
 
-function saveCheckpoints(list: Checkpoint[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  updateCheckpointButtons();
+function closeLoadCheckpointModal(): void {
+  loadCheckpointOverlay.classList.remove('show');
 }
 
-function clearCheckpoints(): void {
-  localStorage.removeItem(STORAGE_KEY);
-  updateCheckpointButtons();
+function openHelpModal(): void {
+  helpModal.classList.add('show');
+  helpCloseBtn.focus();
 }
 
-function updateCheckpointButtons(): void {
-  const list = getCheckpoints();
-  createCheckpointBtn.disabled = list.length >= 3;
-  gameLoadCheckpointBtn.disabled = list.length === 0;
+function closeHelpModal(): void {
+  helpModal.classList.remove('show');
 }
 
-// ============ Start Menu & Difficulty selection ============
+function closeAllModals(): void {
+  winOverlay.classList.remove('show');
+  confirmOverlay.classList.remove('show');
+  createCheckpointOverlay.classList.remove('show');
+  loadCheckpointOverlay.classList.remove('show');
+  helpModal.classList.remove('show');
+  confirmCallback = null;
+}
+
+// ============ Start Menu ============
 function buildMenuDiffDOM(): void {
   menuDiffGrid.innerHTML = '';
   DIFFICULTY_ORDER.forEach((key) => {
+    const cfg = DIFFICULTIES[key];
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'diff-vertical-btn';
-    b.textContent = DIFFICULTIES[key].label;
     b.dataset.key = key;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'diff-name';
+    nameSpan.textContent = cfg.label;
+
+    const hintSpan = document.createElement('span');
+    hintSpan.className = 'diff-hint';
+    hintSpan.textContent = `${cfg.clues} pistas`;
+
+    b.append(nameSpan, hintSpan);
     b.addEventListener('click', () => {
       selectedMenuDifficulty = key;
       updateMenuDiffHighlight();
@@ -210,25 +309,33 @@ function buildMenuDiffDOM(): void {
 }
 
 function updateMenuDiffHighlight(): void {
-  const btns = menuDiffGrid.querySelectorAll('.diff-vertical-btn');
-  btns.forEach((btn) => {
+  menuDiffGrid.querySelectorAll('.diff-vertical-btn').forEach((btn) => {
     const b = btn as HTMLButtonElement;
-    b.classList.toggle('active', b.dataset.key === selectedMenuDifficulty);
+    const active = b.dataset.key === selectedMenuDifficulty;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', active ? 'true' : 'false');
   });
 }
 
 function goToMainMenu(): void {
+  if (pendingGenTimeout !== null) {
+    clearTimeout(pendingGenTimeout);
+    pendingGenTimeout = null;
+  }
   stopTimer();
+  loadingVeil.classList.remove('show');
   clearCheckpoints();
   state = null;
+  closeAllModals();
   gameArea.classList.add('hidden');
   startMenu.classList.remove('hidden');
-  winOverlay.classList.remove('show');
   updateCheckpointButtons();
 }
 
-// ============ Core Gameplay ============
+// ============ Board & Keypad ============
 function buildBoardDOM(): void {
+  boardEl.innerHTML = '';
+  cells.length = 0;
   for (let i = 0; i < 81; i++) {
     const r = Math.floor(i / 9);
     const c = i % 9;
@@ -237,12 +344,16 @@ function buildBoardDOM(): void {
     cell.dataset.index = String(i);
     cell.dataset.row = String(r);
     cell.dataset.col = String(c);
+    cell.setAttribute('role', 'gridcell');
+    cell.setAttribute('tabindex', '-1');
+    cell.setAttribute('aria-selected', 'false');
 
     const valueSpan = document.createElement('span');
     valueSpan.className = 'value';
 
     const notesDiv = document.createElement('div');
     notesDiv.className = 'notes';
+    notesDiv.setAttribute('aria-hidden', 'true');
     const noteSpans: HTMLSpanElement[] = [];
     for (let d = 1; d <= 9; d++) {
       const s = document.createElement('span');
@@ -251,245 +362,216 @@ function buildBoardDOM(): void {
       noteSpans.push(s);
     }
 
-    cell.appendChild(valueSpan);
-    cell.appendChild(notesDiv);
-    cell.addEventListener('click', () => { selectCell(i); });
+    cell.append(valueSpan, notesDiv);
+    cell.addEventListener('click', () => selectCell(i));
     boardEl.appendChild(cell);
     cells.push({ el: cell, valueSpan, notesDiv, noteSpans });
   }
 }
 
 function buildKeypadDOM(): void {
+  keypadEl.innerHTML = '';
+  keyButtons.length = 0;
   for (let d = 1; d <= 9; d++) {
-    const b = document.createElement('button');
-    b.className = 'key';
-    b.textContent = String(d);
-    b.addEventListener('click', () => { placeDigit(d); });
-    keypadEl.appendChild(b);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'key';
+    btn.textContent = String(d);
+    btn.setAttribute('aria-label', `Dígito ${d}`);
+    btn.addEventListener('click', () => {
+      placeDigit(d);
+      btn.blur();
+    });
+    keypadEl.appendChild(btn);
+    keyButtons.push(btn);
   }
 }
 
-function newGame(difficultyKey: DifficultyKey, seedNum: number, seedLabel: string | null): void {
-  loadingVeil.classList.add('show');
-  stopTimer();
-  setTimeout(() => {
-    const built = buildPuzzle(seedNum, difficultyKey);
-    state = {
-      seedNum,
-      seedLabel: seedLabel || String(seedNum),
-      difficulty: difficultyKey,
-      solution: built.solved,
-      given: built.puzzle.map((v) => v !== 0),
-      values: built.puzzle.slice(),
-      notes: new Array(81).fill(0),
-      selected: -1,
-      notesMode: false,
-      solved: false,
-      startTime: Date.now(),
-      history: [{ values: built.puzzle.slice(), notes: new Array(81).fill(0) }],
-      historyIndex: 0,
-      elapsedBeforeLoad: 0
-    };
-    renderAll();
-    updateTicket();
-    updateHistoryButtons();
-    notesToggleBtn.classList.remove('on');
-    notesToggleBtn.textContent = 'Notas: Off';
-    winOverlay.classList.remove('show');
-    startTimer();
-    loadingVeil.classList.remove('show');
-    updateCheckpointButtons();
-  }, 20);
-}
+function computeConflicts(): Set<number> {
+  const next = new Set<number>();
+  if (!state) return next;
+  const vals = state.values;
 
-function updateTicket(): void {
-  if (!state) return;
-  seedLabelEl.textContent = '#' + state.seedLabel;
-  diffTagEl.textContent = DIFFICULTIES[state.difficulty].label;
-}
-
-function getConflictIndices(): Set<number> {
-  const result = new Set<number>();
-  if (!state) return result;
-
-  // Check rows
-  for (let r = 0; r < 9; r++) {
-    const seen = new Map<number, number[]>();
-    for (let c = 0; c < 9; c++) {
-      const idx = r * 9 + c;
-      const v = state.values[idx];
-      if (v !== 0) {
-        if (!seen.has(v)) seen.set(v, []);
-        seen.get(v)!.push(idx);
-      }
-    }
-    for (const indices of seen.values()) {
-      if (indices.length > 1) {
-        indices.forEach(idx => result.add(idx));
+  for (let i = 0; i < 81; i++) {
+    const v = vals[i];
+    if (!v) continue;
+    const r = Math.floor(i / 9);
+    const c = i % 9;
+    const b = boxOf(r, c);
+    for (let j = i + 1; j < 81; j++) {
+      if (vals[j] !== v) continue;
+      const r2 = Math.floor(j / 9);
+      const c2 = j % 9;
+      if (r2 === r || c2 === c || boxOf(r2, c2) === b) {
+        next.add(i);
+        next.add(j);
       }
     }
   }
-
-  // Check columns
-  for (let c = 0; c < 9; c++) {
-    const seen = new Map<number, number[]>();
-    for (let r = 0; r < 9; r++) {
-      const idx = r * 9 + c;
-      const v = state.values[idx];
-      if (v !== 0) {
-        if (!seen.has(v)) seen.set(v, []);
-        seen.get(v)!.push(idx);
-      }
-    }
-    for (const indices of seen.values()) {
-      if (indices.length > 1) {
-        indices.forEach(idx => result.add(idx));
-      }
-    }
-  }
-
-  // Check boxes
-  for (let b = 0; b < 9; b++) {
-    const seen = new Map<number, number[]>();
-    const br = Math.floor(b / 3) * 3;
-    const bc = (b % 3) * 3;
-    for (let dr = 0; dr < 3; dr++) {
-      for (let dc = 0; dc < 3; dc++) {
-        const idx = (br + dr) * 9 + (bc + dc);
-        const v = state.values[idx];
-        if (v !== 0) {
-          if (!seen.has(v)) seen.set(v, []);
-          seen.get(v)!.push(idx);
-        }
-      }
-    }
-    for (const indices of seen.values()) {
-      if (indices.length > 1) {
-        indices.forEach(idx => result.add(idx));
-      }
-    }
-  }
-
-  return result;
+  return next;
 }
 
 function renderCell(i: number): void {
   if (!state) return;
-  const st = cells[i];
+  const cd = cells[i];
   const v = state.values[i];
-  st.el.classList.toggle('given', state.given[i]);
-  st.el.classList.toggle('user', !state.given[i] && v !== 0);
-  st.el.classList.toggle('conflict', conflicts.has(i));
-  if (v !== 0) {
-    st.valueSpan.textContent = String(v);
-    st.valueSpan.style.display = 'block';
-    st.notesDiv.style.display = 'none';
-  } else {
-    st.valueSpan.textContent = '';
-    st.valueSpan.style.display = 'none';
-    st.notesDiv.style.display = 'grid';
-    const mask = state.notes[i];
-    st.noteSpans.forEach((s, idx) => {
-      s.classList.toggle('on', !!(mask & (1 << idx)));
-    });
-  }
-}
+  const isGiven = state.given[i];
+  const r = Math.floor(i / 9);
+  const c = i % 9;
 
-function renderAll(): void {
-  conflicts = getConflictIndices();
-  for (let i = 0; i < 81; i++) renderCell(i);
-  updateHighlights();
-  updateKeypadCounts();
-  updateProgress();
+  cd.el.classList.toggle('given', isGiven);
+  cd.el.classList.toggle('user', !isGiven && v !== 0);
+
+  if (v !== 0) {
+    cd.valueSpan.textContent = String(v);
+    cd.valueSpan.style.display = '';
+    cd.notesDiv.style.display = 'none';
+  } else {
+    cd.valueSpan.textContent = '';
+    cd.valueSpan.style.display = 'none';
+    cd.notesDiv.style.display = 'grid';
+    const mask = state.notes[i];
+    for (let d = 1; d <= 9; d++) {
+      cd.noteSpans[d - 1].classList.toggle('on', Boolean(mask & (1 << (d - 1))));
+    }
+  }
+
+  const label = v !== 0
+    ? `Fila ${r + 1}, col ${c + 1}: ${v}${isGiven ? ' (fijo)' : ''}`
+    : `Fila ${r + 1}, col ${c + 1}: vacía`;
+  cd.el.setAttribute('aria-label', label);
 }
 
 function updateHighlights(): void {
-  cells.forEach((c) => { c.el.classList.remove('selected', 'peer', 'same-value'); });
-  if (!state || state.selected === -1) return;
+  if (!state) return;
   const sel = state.selected;
-  const sr = Math.floor(sel / 9);
-  const sc = sel % 9;
-  const sb = boxOf(sr, sc);
-  const selVal = state.values[sel];
+  const selR = sel >= 0 ? Math.floor(sel / 9) : -1;
+  const selC = sel >= 0 ? sel % 9 : -1;
+  const selB = sel >= 0 ? boxOf(selR, selC) : -1;
+  const selV = sel >= 0 ? state.values[sel] : 0;
+
   for (let i = 0; i < 81; i++) {
     const r = Math.floor(i / 9);
     const c = i % 9;
-    const b = boxOf(r, c);
-    if (i === sel) {
-      cells[i].el.classList.add('selected');
-      continue;
-    }
-    if (r === sr || c === sc || b === sb) cells[i].el.classList.add('peer');
-    if (selVal !== 0 && state.values[i] === selVal) cells[i].el.classList.add('same-value');
-  }
-}
+    const cd = cells[i];
+    const isSel = i === sel;
+    const isPeer = !isSel && sel >= 0 && (r === selR || c === selC || boxOf(r, c) === selB);
+    const isSame = !isSel && selV !== 0 && state.values[i] === selV;
 
-function updateKeypadCounts(): void {
-  if (!state) return;
-  const counts = new Array(10).fill(0);
-  state.values.forEach((v) => { if (v) counts[v]++; });
-  const keyBtns = keypadEl.querySelectorAll('.key');
-  keyBtns.forEach((btn, idx) => {
-    const b = btn as HTMLButtonElement;
-    const d = idx + 1;
-    b.classList.toggle('used', counts[d] >= 9);
-  });
+    cd.el.classList.toggle('selected', isSel);
+    cd.el.classList.toggle('peer', isPeer);
+    cd.el.classList.toggle('same', isSame);
+    cd.el.classList.toggle('conflict', conflicts.has(i));
+    cd.el.setAttribute('aria-selected', isSel ? 'true' : 'false');
+    cd.el.setAttribute('tabindex', isSel || (sel === -1 && i === 0) ? '0' : '-1');
+  }
 }
 
 function updateProgress(): void {
   if (!state) return;
-  const filled = state.values.filter((v) => v !== 0).length;
-  progressLabelEl.textContent = filled + ' / 81';
+  let filled = 0;
+  for (let i = 0; i < 81; i++) {
+    if (state.values[i] !== 0) filled++;
+  }
+  progressLabelEl.textContent = `${filled} / 81`;
+}
+
+function updateKeypadCounts(): void {
+  if (!state) return;
+  const counts = new Array<number>(10).fill(0);
+  for (let i = 0; i < 81; i++) {
+    const v = state.values[i];
+    if (v !== 0 && !conflicts.has(i)) {
+      counts[v]++;
+    }
+  }
+  for (let d = 1; d <= 9; d++) {
+    const btn = keyButtons[d - 1];
+    const lockOut = state.solved || (!state.notesMode && counts[d] >= 9);
+    btn.classList.toggle('used', lockOut && !state.solved);
+    btn.disabled = lockOut;
+  }
+}
+
+function updateNotesButtonUI(): void {
+  const on = Boolean(state?.notesMode);
+  notesToggleBtn.classList.toggle('active', on);
+  notesToggleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  notesToggleBtn.textContent = on ? 'Notas: Sí' : 'Notas: No';
+  notesToggleBtn.disabled = !state || state.solved;
+  eraseBtn.disabled = !state || state.solved;
+  restartGameBtn.disabled = !state || state.solved;
+}
+
+function renderAll(): void {
+  if (!state) return;
+  conflicts = computeConflicts();
+  for (let i = 0; i < 81; i++) {
+    renderCell(i);
+  }
+  updateHighlights();
+  updateProgress();
+  updateKeypadCounts();
+  updateNotesButtonUI();
 }
 
 function selectCell(i: number): void {
-  if (!state) return;
+  if (!state || state.solved || isAnyOverlayOpen()) return;
   state.selected = i;
   updateHighlights();
 }
 
-function clearPeerNotes(i: number, d: number): void {
+function clearPeerNotes(pos: number, digit: number): void {
   if (!state) return;
-  const r = Math.floor(i / 9);
-  const c = i % 9;
+  const r = Math.floor(pos / 9);
+  const c = pos % 9;
   const b = boxOf(r, c);
-  const bit = 1 << (d - 1);
+  const bit = 1 << (digit - 1);
   for (let j = 0; j < 81; j++) {
-    if (j === i) continue;
-    const jr = Math.floor(j / 9);
-    const jc = j % 9;
-    const jb = boxOf(jr, jc);
-    if (jr === r || jc === c || jb === b) {
-      if (state.notes[j] & bit) {
-        state.notes[j] &= ~bit;
-        renderCell(j);
-      }
+    if (state.values[j] !== 0) continue;
+    const r2 = Math.floor(j / 9);
+    const c2 = j % 9;
+    if (r2 === r || c2 === c || boxOf(r2, c2) === b) {
+      state.notes[j] &= ~bit;
     }
   }
 }
 
 function placeDigit(d: number): void {
-  if (!state || state.selected === -1 || state.solved) return;
+  if (!state || state.solved || state.selected < 0 || isAnyOverlayOpen()) return;
   const i = state.selected;
   if (state.given[i]) return;
+
   if (state.notesMode) {
+    if (state.values[i] !== 0) {
+      showToast('Borra el número para añadir notas.');
+      return;
+    }
     state.notes[i] ^= (1 << (d - 1));
     renderCell(i);
     updateHighlights();
-  } else {
-    state.values[i] = (state.values[i] === d) ? 0 : d;
-    state.notes[i] = 0;
-    if (state.values[i] !== 0) clearPeerNotes(i, d);
-    checkWin();
-    renderAll();
+    pushHistoryState();
+    return;
   }
+
+  if (state.values[i] === d) {
+    state.values[i] = 0;
+  } else {
+    state.values[i] = d;
+    state.notes[i] = 0;
+    clearPeerNotes(i, d);
+  }
+
+  renderAll();
   pushHistoryState();
+  checkWin();
 }
 
 function eraseCell(): void {
-  if (!state || state.selected === -1 || state.solved) return;
+  if (!state || state.solved || state.selected < 0 || isAnyOverlayOpen()) return;
   const i = state.selected;
   if (state.given[i]) return;
+  if (state.values[i] === 0 && state.notes[i] === 0) return;
   state.values[i] = 0;
   state.notes[i] = 0;
   renderAll();
@@ -497,347 +579,414 @@ function eraseCell(): void {
 }
 
 function toggleNotesMode(): void {
-  if (!state) return;
+  if (!state || state.solved) return;
   state.notesMode = !state.notesMode;
-  notesToggleBtn.classList.toggle('on', state.notesMode);
-  notesToggleBtn.textContent = 'Notas: ' + (state.notesMode ? 'On' : 'Off');
+  updateNotesButtonUI();
+  updateKeypadCounts();
 }
 
 function checkWin(): void {
-  if (!state) return;
-  if (state.values.indexOf(0) !== -1) return;
-  let ok = true;
+  if (!state || state.solved) return;
   for (let i = 0; i < 81; i++) {
-    if (state.values[i] !== state.solution[i]) { ok = false; break; }
+    if (state.values[i] === 0 || conflicts.has(i)) return;
   }
-  if (ok) {
-    state.solved = true;
-    stopTimer();
-    const elapsed = Math.floor((Date.now() - state.startTime) / 1000) + state.elapsedBeforeLoad;
-    winStatsEl.textContent = 'Dificultad ' + DIFFICULTIES[state.difficulty].label + ' · semilla #' + state.seedLabel + ' · tiempo ' + formatTime(elapsed);
-    winOverlay.classList.add('show');
-  } else {
-    showToast('El tablero está completo, pero contiene errores.');
-  }
-}
-
-function formatTime(totalSec: number): string {
-  const m = Math.floor(totalSec / 60);
-  const s = totalSec % 60;
-  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-}
-
-function startTimer(): void {
+  state.solved = true;
   stopTimer();
-  timerId = window.setInterval(() => {
-    if (!state) return;
-    const elapsed = Math.floor((Date.now() - state.startTime) / 1000) + state.elapsedBeforeLoad;
-    timerEl.textContent = formatTime(elapsed);
-  }, 1000);
+  updateTimerDisplay();
+  updateHistoryButtons();
+  updateCheckpointButtons();
+  updateNotesButtonUI();
+  updateKeypadCounts();
+
+  const elapsed = formatTime(getElapsedSeconds());
+  winStatsEl.textContent = `Completado en ${elapsed} (${DIFFICULTIES[state.difficulty].label}, semilla #${state.seedLabel}).`;
+  winOverlay.classList.add('show');
 }
 
-function stopTimer(): void {
-  if (timerId !== null) {
-    clearInterval(timerId);
-    timerId = null;
+// ============ Game Lifecycle ============
+function newGame(diffKey: DifficultyKey, seedNum: number, seedLabel: string): void {
+  if (pendingGenTimeout !== null) {
+    clearTimeout(pendingGenTimeout);
+    pendingGenTimeout = null;
   }
+  stopTimer();
+  closeAllModals();
+  clearCheckpoints();
+
+  startMenu.classList.add('hidden');
+  gameArea.classList.remove('hidden');
+  loadingVeil.classList.add('show');
+  seedLabelEl.textContent = `#${seedLabel}`;
+  diffTagEl.textContent = DIFFICULTIES[diffKey].label;
+  timerEl.textContent = '00:00';
+  progressLabelEl.textContent = '0 / 81';
+
+  pendingGenTimeout = window.setTimeout(() => {
+    pendingGenTimeout = null;
+    const { solved, puzzle } = buildPuzzle(seedNum, diffKey);
+    const given = puzzle.map((v) => v !== 0);
+    state = {
+      seedNum,
+      seedLabel,
+      difficulty: diffKey,
+      solution: solved,
+      given,
+      values: puzzle.slice(),
+      notes: new Array<number>(81).fill(0),
+      selected: puzzle.findIndex((v) => v === 0),
+      notesMode: false,
+      solved: false,
+      startTime: Date.now(),
+      elapsedBeforeLoad: 0,
+      history: [{ values: puzzle.slice(), notes: new Array<number>(81).fill(0) }],
+      historyIndex: 0,
+    };
+
+    loadingVeil.classList.remove('show');
+    renderAll();
+    updateHistoryButtons();
+    updateCheckpointButtons();
+    startTimer();
+  }, 20);
 }
 
-let toastTimeout: number | null = null;
-function showToast(msg: string): void {
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
-  if (toastTimeout !== null) clearTimeout(toastTimeout);
-  toastTimeout = window.setTimeout(() => { toastEl.classList.remove('show'); }, 2600);
+function restartCurrentPuzzle(): void {
+  if (!state || state.solved) return;
+  const fresh = getInitialPuzzleValues(state);
+  state.values = fresh.slice();
+  state.notes = new Array<number>(81).fill(0);
+  state.selected = fresh.findIndex((v) => v === 0);
+  state.notesMode = false;
+  state.startTime = Date.now();
+  state.elapsedBeforeLoad = 0;
+  state.history = [{ values: fresh.slice(), notes: new Array<number>(81).fill(0) }];
+  state.historyIndex = 0;
+  renderAll();
+  updateHistoryButtons();
+  updateCheckpointButtons();
+  startTimer();
+  showToast('Tablero reiniciado.');
 }
 
-function moveSelection(key: string): void {
-  if (!state) return;
-  let i = state.selected;
-  if (i === -1) { selectCell(0); return; }
-  let r = Math.floor(i / 9);
-  let c = i % 9;
-  if (key === 'ArrowUp') r = (r + 8) % 9;
-  else if (key === 'ArrowDown') r = (r + 1) % 9;
-  else if (key === 'ArrowLeft') c = (c + 8) % 9;
-  else if (key === 'ArrowRight') c = (c + 1) % 9;
-  selectCell(r * 9 + c);
-}
-
-function handleKeyDown(e: KeyboardEvent): void {
-  if (!state) return;
-  if (e.key >= '1' && e.key <= '9') {
-    placeDigit(parseInt(e.key, 10));
-  } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
-    eraseCell();
-  } else if (e.key === 'n' || e.key === 'N') {
-    toggleNotesMode();
-  } else if (e.key.indexOf('Arrow') === 0) {
-    moveSelection(e.key);
-    e.preventDefault();
+// ============ Checkpoints UI ============
+function openSaveCheckpointModal(): void {
+  if (!state || state.solved) return;
+  const list = getCheckpoints();
+  if (list.length >= 3) {
+    showToast('Ya tienes 3 checkpoints. Elimina uno antes de guardar.');
+    return;
   }
+  checkpointNameInput.value = `Checkpoint ${list.length + 1}`;
+  createCheckpointOverlay.classList.add('show');
+  checkpointNameInput.focus();
+  checkpointNameInput.select();
 }
 
-// ============ Checkpoints DOM Rendering ============
+function saveCurrentCheckpoint(): void {
+  if (!state || state.solved) return;
+  const name = checkpointNameInput.value.trim();
+  if (!name) {
+    showToast('Escribe un nombre para el checkpoint.');
+    return;
+  }
+  const list = getCheckpoints();
+  if (list.length >= 3) {
+    showToast('Límite de 3 checkpoints alcanzado.');
+    return;
+  }
+  const filled = state.values.filter((v) => v !== 0).length;
+  const cp: Checkpoint = {
+    id: `${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    name,
+    dateStr: new Date().toLocaleString('es-ES', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+    difficulty: state.difficulty,
+    seedNum: state.seedNum,
+    seedLabel: state.seedLabel,
+    values: state.values.slice(),
+    notes: state.notes.slice(),
+    given: state.given.slice(),
+    solution: state.solution.slice(),
+    elapsedTime: getElapsedSeconds(),
+    progress: `${filled} / 81`,
+  };
+  list.push(cp);
+  saveCheckpoints(list);
+  closeCreateCheckpointModal();
+  showToast(`Checkpoint "${name}" guardado.`);
+}
+
 function renderCheckpointList(): void {
   const list = getCheckpoints();
   checkpointListEl.innerHTML = '';
   if (list.length === 0) {
-    checkpointListEl.innerHTML = '<p style="text-align: center; color: var(--ink-soft); font-size: 12px; width: 100%;">No hay checkpoints guardados.</p>';
+    closeLoadCheckpointModal();
     return;
   }
-  list.forEach((cp) => {
+
+  for (const cp of list) {
     const card = document.createElement('div');
     card.className = 'checkpoint-card';
-    card.innerHTML = `
-      <div class="checkpoint-card-header">
-        <span class="checkpoint-card-name">${cp.name}</span>
-        <span class="checkpoint-card-date">${cp.dateStr}</span>
-      </div>
-      <div class="checkpoint-card-details">
-        Dificultad: ${DIFFICULTIES[cp.difficulty].label} · Progreso: ${cp.progress}
-      </div>
-      <div class="checkpoint-card-actions">
-        <button class="checkpoint-btn primary" data-action="load" data-id="${cp.id}">Cargar</button>
-        <button class="checkpoint-btn" data-action="delete" data-id="${cp.id}" style="border-color: var(--danger); color: var(--danger);">Borrar</button>
-      </div>
-    `;
-    checkpointListEl.appendChild(card);
-  });
 
-  checkpointListEl.querySelectorAll('.checkpoint-btn').forEach((btn) => {
-    const b = btn as HTMLButtonElement;
-    b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const action = b.dataset.action;
-      const id = b.dataset.id;
-      if (!id) return;
-      if (action === 'load') {
-        confirmLoadCheckpoint(id);
-      } else if (action === 'delete') {
-        confirmDeleteCheckpoint(id);
-      }
+    const info = document.createElement('div');
+    info.className = 'checkpoint-card-info';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'checkpoint-card-name';
+    nameEl.textContent = cp.name;
+
+    const metaEl = document.createElement('div');
+    metaEl.className = 'checkpoint-card-meta';
+    metaEl.textContent = `${DIFFICULTIES[cp.difficulty].label} · ${cp.progress} · ${formatTime(cp.elapsedTime)}`;
+
+    const dateEl = document.createElement('div');
+    dateEl.className = 'checkpoint-card-date';
+    dateEl.textContent = cp.dateStr;
+
+    info.append(nameEl, metaEl, dateEl);
+
+    const actions = document.createElement('div');
+    actions.className = 'checkpoint-card-actions';
+
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'btn primary';
+    loadBtn.textContent = 'Cargar';
+    loadBtn.addEventListener('click', () => {
+      showConfirmModal(
+        '¿Cargar checkpoint?',
+        `Se restaurará "${cp.name}" (${cp.progress}).`,
+        () => performLoadCheckpoint(cp)
+      );
     });
-  });
-}
 
-function confirmLoadCheckpoint(id: string): void {
-  const list = getCheckpoints();
-  const cp = list.find((item) => item.id === id);
-  if (!cp) return;
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn ghost';
+    delBtn.textContent = 'Borrar';
+    delBtn.addEventListener('click', () => {
+      showConfirmModal(
+        '¿Borrar checkpoint?',
+        `Se eliminará permanentemente "${cp.name}".`,
+        () => performDeleteCheckpoint(cp.id)
+      );
+    });
 
-  const executeLoad = (): void => {
-    state = {
-      seedNum: cp.seedNum,
-      seedLabel: cp.seedLabel,
-      difficulty: cp.difficulty,
-      solution: cp.solution.slice(),
-      given: cp.given.slice(),
-      values: cp.values.slice(),
-      notes: cp.notes.slice(),
-      selected: -1,
-      notesMode: false,
-      solved: false,
-      startTime: Date.now(),
-      elapsedBeforeLoad: cp.elapsedTime,
-      history: [{ values: cp.values.slice(), notes: cp.notes.slice() }],
-      historyIndex: 0
-    };
-
-    loadCheckpointOverlay.classList.remove('show');
-    startMenu.classList.add('hidden');
-    gameArea.classList.remove('hidden');
-
-    renderAll();
-    updateTicket();
-    updateHistoryButtons();
-    notesToggleBtn.classList.remove('on');
-    notesToggleBtn.textContent = 'Notas: Off';
-    winOverlay.classList.remove('show');
-    startTimer();
-    showToast('Partida cargada.');
-  };
-
-  if (state && !state.solved) {
-    showConfirmModal(
-      'Cargar Checkpoint',
-      '¿Estás seguro de que deseas cargar este checkpoint? Se perderá todo el progreso de la partida actual.',
-      executeLoad
-    );
-  } else {
-    executeLoad();
+    actions.append(loadBtn, delBtn);
+    card.append(info, actions);
+    checkpointListEl.appendChild(card);
   }
 }
 
-function confirmDeleteCheckpoint(id: string): void {
-  showConfirmModal(
-    'Borrar Checkpoint',
-    '¿Estás seguro de que deseas eliminar este checkpoint de forma permanente? Esta acción no se puede deshacer.',
-    () => {
-      let list = getCheckpoints();
-      list = list.filter((item) => item.id !== id);
-      saveCheckpoints(list);
-      renderCheckpointList();
-      showToast('Checkpoint eliminado.');
-    }
-  );
+function openLoadCheckpointModal(): void {
+  const list = getCheckpoints();
+  if (list.length === 0) {
+    showToast('No hay checkpoints guardados.');
+    return;
+  }
+  renderCheckpointList();
+  loadCheckpointOverlay.classList.add('show');
+  closeLoadCheckpointBtn.focus();
 }
 
-// ============ Initialization ============
-function initSudoku(): void {
-  // Inyectar cabecera global compartida con botón de retroceso activo
-  createHeader({ showBackButton: true, title: 'Sudoku' });
-
-  buildBoardDOM();
-  buildKeypadDOM();
-  buildMenuDiffDOM();
-
-  document.addEventListener('keydown', handleKeyDown);
-
-  // Gameplay Events
-  notesToggleBtn.addEventListener('click', toggleNotesMode);
-  eraseBtn.addEventListener('click', eraseCell);
-
-  // Undo / Redo Events
-  undoBtn.addEventListener('click', undoMove);
-  redoBtn.addEventListener('click', redoMove);
-
-  // Restart / Exit Events
-  restartGameBtn.addEventListener('click', () => {
-    if (!state || state.solved) return;
-    showConfirmModal(
-      'Reiniciar sudoku',
-      '¿Estás seguro de que deseas restablecer el tablero a su estado inicial? Se perderá tu progreso actual.',
-      () => {
-        const initialPuzzle = state!.history[0].values.slice();
-        state!.values = initialPuzzle;
-        state!.notes = new Array(81).fill(0);
-        state!.startTime = Date.now();
-        state!.elapsedBeforeLoad = 0;
-        state!.history = [{ values: initialPuzzle, notes: new Array(81).fill(0) }];
-        state!.historyIndex = 0;
-        renderAll();
-        updateHistoryButtons();
-        showToast('Sudoku restablecido.');
-      }
-    );
-  });
-
-  exitToMenuBtn.addEventListener('click', () => {
-    if (!state) return;
-    if (state.solved) {
-      goToMainMenu();
-      return;
-    }
-    showConfirmModal(
-      'Salir al menú',
-      '¿Estás seguro de que deseas abandonar la partida actual? Se perderá todo el progreso de la partida actual.',
-      () => {
-        goToMainMenu();
-      }
-    );
-  });
-
-  // Start Game Button
-  startGameBtn.addEventListener('click', () => {
-    const raw = menuSeedInput.value.trim();
-    const seedNum = raw ? parseSeed(raw) : randomSeed();
-    
-    // Clear checkpoints from the previous game session (Requirement: do not persist checkpoints between games)
-    clearCheckpoints();
-
-    startMenu.classList.add('hidden');
-    gameArea.classList.remove('hidden');
-
-    newGame(selectedMenuDifficulty, seedNum, raw || null);
-    menuSeedInput.value = '';
-  });
-
-  // Checkpoint UI Actions
-  createCheckpointBtn.addEventListener('click', () => {
-    if (!state || state.solved) return;
-    const list = getCheckpoints();
-    if (list.length >= 3) {
-      showToast('Límite de 3 checkpoints alcanzado.');
-      return;
-    }
-    checkpointNameInput.value = `Checkpoint ${list.length + 1}`;
-    createCheckpointOverlay.classList.add('show');
-  });
-
-  cancelCreateCheckpointBtn.addEventListener('click', () => {
-    createCheckpointOverlay.classList.remove('show');
-  });
-
-  saveCheckpointBtn.addEventListener('click', () => {
-    if (!state) return;
-    const name = checkpointNameInput.value.trim();
-    if (!name) {
-      showToast('Escribe un nombre para el checkpoint.');
-      return;
-    }
-    const list = getCheckpoints();
-    if (list.length >= 3) return;
-
-    const elapsed = Math.floor((Date.now() - state.startTime) / 1000) + state.elapsedBeforeLoad;
-    const filled = state.values.filter((v) => v !== 0).length;
-
-    const newCp: Checkpoint = {
-      id: String(Date.now()),
-      name: name,
-      dateStr: new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' ' + new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' }),
-      difficulty: state.difficulty,
-      seedNum: state.seedNum,
-      seedLabel: state.seedLabel,
-      values: state.values.slice(),
-      notes: state.notes.slice(),
-      given: state.given.slice(),
-      solution: state.solution.slice(),
-      elapsedTime: elapsed,
-      progress: `${filled} / 81`
-    };
-
-    list.push(newCp);
-    saveCheckpoints(list);
-    createCheckpointOverlay.classList.remove('show');
-    showToast('Checkpoint creado.');
-  });
-
-  const openLoadModal = (): void => {
-    renderCheckpointList();
-    loadCheckpointOverlay.classList.add('show');
+function performLoadCheckpoint(cp: Checkpoint): void {
+  closeLoadCheckpointModal();
+  state = {
+    seedNum: cp.seedNum,
+    seedLabel: cp.seedLabel,
+    difficulty: cp.difficulty,
+    solution: cp.solution.slice(),
+    given: cp.given.slice(),
+    values: cp.values.slice(),
+    notes: cp.notes.slice(),
+    selected: cp.values.findIndex((v) => v === 0),
+    notesMode: false,
+    solved: false,
+    startTime: Date.now(),
+    elapsedBeforeLoad: cp.elapsedTime,
+    history: [{ values: cp.values.slice(), notes: cp.notes.slice() }],
+    historyIndex: 0,
   };
-
-  gameLoadCheckpointBtn.addEventListener('click', openLoadModal);
-
-  closeLoadCheckpointBtn.addEventListener('click', () => {
-    loadCheckpointOverlay.classList.remove('show');
-  });
-
-  winReplayBtn.addEventListener('click', () => {
-    goToMainMenu();
-  });
-
-  // Initial update
+  seedLabelEl.textContent = `#${cp.seedLabel}`;
+  diffTagEl.textContent = DIFFICULTIES[cp.difficulty].label;
+  renderAll();
+  updateHistoryButtons();
   updateCheckpointButtons();
-
-  // Click outside to deselect cell
-  document.addEventListener('click', (e) => {
-    if (!state) return;
-    const target = e.target as HTMLElement;
-    const isInsideBoard = boardEl.contains(target);
-    const isInsideControls = (
-      keypadEl.contains(target) || 
-      document.querySelector('.controls')?.contains(target) ||
-      target.closest('.modal') ||
-      target.closest('.sp-theme-toggle') ||
-      target.closest('.sp-back-btn')
-    );
-    if (!isInsideBoard && !isInsideControls) {
-      state.selected = -1;
-      updateHighlights();
-    }
-  });
+  startTimer();
+  showToast(`Checkpoint "${cp.name}" cargado.`);
 }
 
-document.addEventListener('DOMContentLoaded', initSudoku);
+function performDeleteCheckpoint(id: string): void {
+  const next = getCheckpoints().filter((cp) => cp.id !== id);
+  saveCheckpoints(next);
+  if (next.length === 0) {
+    checkpointListEl.innerHTML = '';
+    closeLoadCheckpointModal();
+  } else {
+    renderCheckpointList();
+  }
+  showToast('Checkpoint eliminado.');
+}
+
+// ============ Keyboard ============
+function handleKeyDown(e: KeyboardEvent): void {
+  if (e.key === 'Escape') {
+    if (helpModal.classList.contains('show')) {
+      closeHelpModal();
+      e.preventDefault();
+    } else if (confirmOverlay.classList.contains('show')) {
+      hideConfirmModal();
+      e.preventDefault();
+    } else if (createCheckpointOverlay.classList.contains('show')) {
+      closeCreateCheckpointModal();
+      e.preventDefault();
+    } else if (loadCheckpointOverlay.classList.contains('show')) {
+      closeLoadCheckpointModal();
+      e.preventDefault();
+    }
+    return;
+  }
+
+  const active = document.activeElement;
+  if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
+  if (isAnyOverlayOpen() || !state || state.solved) return;
+
+  if (e.ctrlKey || e.metaKey) {
+    const low = e.key.toLowerCase();
+    if (low === 'z' && !e.shiftKey) {
+      e.preventDefault();
+      undoMove();
+    } else if (low === 'y' || (low === 'z' && e.shiftKey)) {
+      e.preventDefault();
+      redoMove();
+    }
+    return;
+  }
+  if (e.altKey) return;
+
+  if (e.key >= '1' && e.key <= '9') {
+    placeDigit(parseInt(e.key, 10));
+    e.preventDefault();
+  } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+    eraseCell();
+    e.preventDefault();
+  } else if (e.key === 'n' || e.key === 'N') {
+    toggleNotesMode();
+    e.preventDefault();
+  } else if (
+    e.key === 'ArrowUp' ||
+    e.key === 'ArrowDown' ||
+    e.key === 'ArrowLeft' ||
+    e.key === 'ArrowRight'
+  ) {
+    e.preventDefault();
+    let idx = state.selected >= 0 ? state.selected : 0;
+    const r = Math.floor(idx / 9);
+    const c = idx % 9;
+    if (e.key === 'ArrowUp' && r > 0) idx -= 9;
+    if (e.key === 'ArrowDown' && r < 8) idx += 9;
+    if (e.key === 'ArrowLeft' && c > 0) idx -= 1;
+    if (e.key === 'ArrowRight' && c < 8) idx += 1;
+    selectCell(idx);
+    cells[idx]?.el.focus();
+  }
+}
+
+// ============ Event Binding ============
+function startFromMenu(): void {
+  const raw = menuSeedInput.value.trim();
+  const label = raw || String(randomSeed());
+  newGame(selectedMenuDifficulty, parseSeed(label), label);
+}
+
+startGameBtn.addEventListener('click', startFromMenu);
+menuSeedInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !startMenu.classList.contains('hidden') && !isAnyOverlayOpen()) {
+    e.preventDefault();
+    startFromMenu();
+  }
+});
+
+checkpointNameInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    saveCurrentCheckpoint();
+  }
+});
+
+notesToggleBtn.addEventListener('click', toggleNotesMode);
+eraseBtn.addEventListener('click', eraseCell);
+undoBtn.addEventListener('click', undoMove);
+redoBtn.addEventListener('click', redoMove);
+createCheckpointBtn.addEventListener('click', openSaveCheckpointModal);
+gameLoadCheckpointBtn.addEventListener('click', openLoadCheckpointModal);
+saveCheckpointBtn.addEventListener('click', saveCurrentCheckpoint);
+cancelCreateCheckpointBtn.addEventListener('click', closeCreateCheckpointModal);
+closeLoadCheckpointBtn.addEventListener('click', closeLoadCheckpointModal);
+
+confirmOkBtn.addEventListener('click', () => {
+  const cb = confirmCallback;
+  hideConfirmModal();
+  if (cb) cb();
+});
+confirmCancelBtn.addEventListener('click', hideConfirmModal);
+
+menuHelpBtn.addEventListener('click', openHelpModal);
+helpBtn.addEventListener('click', openHelpModal);
+helpCloseBtn.addEventListener('click', closeHelpModal);
+
+restartGameBtn.addEventListener('click', () => {
+  if (!state || state.solved) return;
+  showConfirmModal(
+    '¿Reiniciar tablero?',
+    'Se volverá al inicio del sudoku actual.',
+    restartCurrentPuzzle
+  );
+});
+
+exitToMenuBtn.addEventListener('click', () => {
+  if (!state || state.solved) {
+    goToMainMenu();
+    return;
+  }
+  showConfirmModal(
+    '¿Salir al menú?',
+    'Se perderá el progreso de la partida actual.',
+    goToMainMenu
+  );
+});
+
+winNewBtn.addEventListener('click', () => {
+  const nextSeed = String(randomSeed());
+  newGame(selectedMenuDifficulty, parseSeed(nextSeed), nextSeed);
+});
+winMenuBtn.addEventListener('click', goToMainMenu);
+
+bindModalDismiss(helpModal, closeHelpModal);
+bindModalDismiss(confirmOverlay, hideConfirmModal);
+bindModalDismiss(createCheckpointOverlay, closeCreateCheckpointModal);
+bindModalDismiss(loadCheckpointOverlay, closeLoadCheckpointModal);
+
+window.addEventListener('keydown', handleKeyDown);
+
+// Deselect cell only when clicking empty space outside board/controls/overlays
+document.addEventListener('click', (e) => {
+  if (!state || state.solved || isAnyOverlayOpen()) return;
+  const target = e.target as HTMLElement;
+  if (target.closest('#board') || target.closest('.controls') || target.closest('.overlay')) {
+    return;
+  }
+  state.selected = -1;
+  updateHighlights();
+});
+
+// Init
+createHeader({ showBackButton: true, title: 'Sudoku' });
+buildMenuDiffDOM();
+buildBoardDOM();
+buildKeypadDOM();
+updateCheckpointButtons();
