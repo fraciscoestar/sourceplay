@@ -49,7 +49,14 @@ const GAMES_REGISTRY: GameInfo[] = [
     title: 'Palabra del Día',
     description: 'Adivina la palabra secreta. Modos con tildes, longitud oculta y contrarreloj.',
     url: import.meta.env.DEV ? 'http://localhost:5179/' : './games/wordle/index.html',
-    imageUrl: './assets/covers/wordle.jpg'
+    imageUrl: './assets/covers/wordle.png'
+  },
+  {
+    id: 'block-escape',
+    title: 'Desbloqueo',
+    description: 'Desliza los bloques de distintas formas para abrir paso y llevar la bola hasta la salida en los mínimos movimientos.',
+    url: import.meta.env.DEV ? 'http://localhost:5180/' : './games/block-escape/index.html',
+    imageUrl: './assets/covers/block-escape.png'
   }
 ];
 
@@ -70,6 +77,7 @@ function initSelector(): void {
 
     const card = document.createElement('div');
     card.className = 'game-card';
+    card.dataset.game = game.id;
     card.setAttribute('role', 'link');
     card.setAttribute('tabindex', '0');
     card.setAttribute('aria-label', `Jugar a ${game.title}`);

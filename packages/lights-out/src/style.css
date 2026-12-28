@@ -59,16 +59,6 @@
   border-color: var(--ink);
 }
 
-.tile.light-on::after {
-  content: '';
-  width: 30%;
-  height: 30%;
-  border-radius: 50%;
-  background: var(--amber-ink);
-  opacity: 0.72;
-  pointer-events: none;
-}
-
 .tile.light-on:hover:not(:disabled) {
   filter: brightness(0.96);
 }

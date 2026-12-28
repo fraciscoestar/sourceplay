@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "install:all": "npm install",
-    "dev": "concurrently \"npm run dev:selector\" \"npm run dev:sudoku\" \"npm run dev:nonogram\" \"npm run dev:wordsearch\" \"npm run dev:sliding-puzzle\" \"npm run dev:lights-out\" \"npm run dev:wordle\"",
+    "dev": "concurrently \"npm run dev:selector\" \"npm run dev:sudoku\" \"npm run dev:nonogram\" \"npm run dev:wordsearch\" \"npm run dev:sliding-puzzle\" \"npm run dev:lights-out\" \"npm run dev:wordle\" \"npm run dev:block-escape\"",
     "dev:selector": "npm run dev --workspace=@sourceplay/selector",
     "dev:sudoku": "npm run dev --workspace=@sourceplay/sudoku",
     "dev:nonogram": "npm run dev --workspace=@sourceplay/nonogram",
@@ -17,6 +17,7 @@
     "dev:sliding-puzzle": "npm run dev --workspace=@sourceplay/sliding-puzzle",
     "dev:lights-out": "npm run dev --workspace=@sourceplay/lights-out",
     "dev:wordle": "npm run dev --workspace=@sourceplay/wordle",
+    "dev:block-escape": "npm run dev --workspace=@sourceplay/block-escape",
     "build:all": "npm run build --workspaces --if-present && npm run assemble",
     "assemble": "node scripts/assemble-build.js"
   },

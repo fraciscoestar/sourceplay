@@ -1,0 +1,196 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --be-ball: #C93B2B;
+  --be-ball-shine: rgba(255, 255, 255, 0.35);
+  --be-block-gold: #E7B23A;
+  --be-block-ochre: #DF9E2C;
+  --be-block-amber: #EFC663;
+  --be-block-sand: #F1D996;
+  --be-wall-bg: #C8BF9E;
+}
+
+.dark-theme {
+  --be-ball: #E25B4A;
+  --be-ball-shine: rgba(255, 255, 255, 0.28);
+  --be-block-gold: #C99318;
+  --be-block-ochre: #B57F14;
+  --be-block-amber: #D2A233;
+  --be-block-sand: #BC9944;
+  --be-wall-bg: #3B3830;
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 54dvh * 1.45, 520px);
+  padding: 8px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#boardSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 46dvh;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: visible;
+}
+
+.be-chamber-bg {
+  fill: var(--paper);
+}
+
+.be-pocket-bg {
+  fill: var(--paper-deep);
+}
+
+.be-pocket-exit {
+  fill: color-mix(in srgb, var(--teal) 14%, var(--paper-deep));
+}
+
+.be-grid-line {
+  stroke: var(--line);
+  stroke-width: 0.025;
+}
+
+.be-outer-wall {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.095;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.be-exit-ring {
+  fill: none;
+  stroke: var(--teal-deep);
+  stroke-width: 0.045;
+  stroke-dasharray: 0.14 0.1;
+  opacity: 0.85;
+}
+
+.be-exit-arrow {
+  fill: var(--teal-deep);
+  opacity: 0.85;
+}
+
+.be-wall-tile {
+  fill: url(#beWallHatch);
+  stroke: var(--ink);
+  stroke-width: 0.06;
+}
+
+.be-piece {
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.be-piece.dragging {
+  cursor: grabbing;
+}
+
+.be-block-shape {
+  stroke: var(--ink);
+  stroke-width: 0.06;
+  stroke-linejoin: round;
+  transition: filter 0.12s ease, stroke 0.12s ease, stroke-width 0.12s ease;
+}
+
+.be-piece:hover .be-block-shape {
+  filter: brightness(1.05);
+}
+
+.be-piece.shape-sq2 .be-block-shape {
+  fill: var(--be-block-gold);
+}
+
+.be-piece.shape-L .be-block-shape {
+  fill: var(--be-block-ochre);
+}
+
+.be-piece.shape-bar .be-block-shape {
+  fill: var(--be-block-amber);
+}
+
+.be-piece.shape-sq1 .be-block-shape {
+  fill: var(--be-block-sand);
+}
+
+.be-ball-body {
+  fill: var(--be-ball);
+  stroke: var(--ink);
+  stroke-width: 0.065;
+  transition: filter 0.12s ease, stroke 0.12s ease, stroke-width 0.12s ease;
+}
+
+.be-piece:hover .be-ball-body {
+  filter: brightness(1.06);
+}
+
+.be-ball-shine {
+  fill: var(--be-ball-shine);
+  pointer-events: none;
+}
+
+.be-piece.selected .be-block-shape,
+.be-piece.selected .be-ball-body {
+  stroke: var(--navy);
+  stroke-width: 0.09;
+}
+
+/* Hint ghost & directional line */
+@keyframes beHintPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.be-hint-layer {
+  pointer-events: none;
+  animation: beHintPulse 0.9s ease-in-out infinite;
+}
+
+.be-hint-ghost {
+  fill: color-mix(in srgb, var(--teal) 22%, transparent);
+  stroke: var(--navy);
+  stroke-width: 0.06;
+  stroke-dasharray: 0.16 0.1;
+}
+
+.be-hint-arrow {
+  stroke: var(--navy);
+  stroke-width: 0.085;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.be-hint-head {
+  fill: var(--navy);
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.win-optimal {
+  font-size: 11.5px;
+  margin-top: 6px;
+}

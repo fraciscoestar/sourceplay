@@ -89,4 +89,15 @@ if (fs.existsSync(wordleDist)) {
   console.warn('Advertencia: Compilación de Palabra del Día no encontrada.');
 }
 
+const blockEscapeDist = path.join(__dirname, '../packages/block-escape/dist');
+const targetBlockEscapePath = path.join(selectorDist, 'games/block-escape');
+
+if (fs.existsSync(blockEscapeDist)) {
+  console.log(`Copiando build de Desbloqueo de ${blockEscapeDist} a ${targetBlockEscapePath}...`);
+  copyDirSync(blockEscapeDist, targetBlockEscapePath);
+  console.log('¡Desbloqueo copiado con éxito!');
+} else {
+  console.warn('Advertencia: Compilación de Desbloqueo no encontrada.');
+}
+
 console.log('Ensamblado completado con éxito.');
