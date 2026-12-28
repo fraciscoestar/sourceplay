@@ -60,13 +60,21 @@
 }
 
 .cell.selecting {
-  background-color: var(--same);
   color: var(--teal-deep);
 }
 
 .cell.start-cell {
-  background-color: var(--amber);
   color: var(--amber-ink);
+}
+
+.selection-capsule {
+  fill: none;
+  stroke: var(--same);
+  stroke-linecap: round;
+}
+
+.selection-start-cap {
+  fill: var(--amber);
 }
 
 @keyframes wsHintPulse {

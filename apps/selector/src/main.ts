@@ -49,7 +49,7 @@ const GAMES_REGISTRY: GameInfo[] = [
     title: 'Palabra del Día',
     description: 'Adivina la palabra secreta. Modos con tildes, longitud oculta y contrarreloj.',
     url: import.meta.env.DEV ? 'http://localhost:5179/' : './games/wordle/index.html',
-    imageUrl: './assets/covers/wordle.jpg'
+    imageUrl: './assets/covers/wordle.png'
   }
 ];
 
@@ -70,6 +70,7 @@ function initSelector(): void {
 
     const card = document.createElement('div');
     card.className = 'game-card';
+    card.dataset.game = game.id;
     card.setAttribute('role', 'link');
     card.setAttribute('tabindex', '0');
     card.setAttribute('aria-label', `Jugar a ${game.title}`);

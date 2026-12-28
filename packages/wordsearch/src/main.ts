@@ -56,6 +56,9 @@ const menuHelpBtn = document.getElementById('menuHelpBtn') as HTMLButtonElement;
 
 const boardEl = document.getElementById('board') as HTMLDivElement;
 const svgOverlay = document.getElementById('overlays-svg') as unknown as SVGSVGElement;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+let foundLayer: SVGGElement | null = null;
+let selectionLayer: SVGGElement | null = null;
 const wordListEl = document.getElementById('wordList') as HTMLDivElement;
 const seedLabelEl = document.getElementById('seedLabel') as HTMLElement;
 const diffTagEl = document.getElementById('diffTag') as HTMLElement;
@@ -155,6 +158,7 @@ function clearHighlights(): void {
   boardEl.querySelectorAll('.cell.selecting, .cell.start-cell').forEach((c) => {
     c.classList.remove('selecting', 'start-cell');
   });
+  renderSelectionOverlay([]);
 }
 
 function setupGame(difficulty: DifficultyKey, seed: string): void {
@@ -235,11 +239,54 @@ function updateProgress(): void {
   progressLabelEl.textContent = `Palabras: ${foundWords.size} / ${activeBoard.words.length}`;
 }
 
-function renderSvgOverlays(): void {
-  if (!activeBoard) return;
-  svgOverlay.innerHTML = '';
+function ensureSvgLayers(): { found: SVGGElement; selection: SVGGElement } {
+  if (!foundLayer || !selectionLayer || !svgOverlay.contains(foundLayer) || !svgOverlay.contains(selectionLayer)) {
+    svgOverlay.innerHTML = '';
+    foundLayer = document.createElementNS(SVG_NS, 'g');
+    selectionLayer = document.createElementNS(SVG_NS, 'g');
+    svgOverlay.append(foundLayer, selectionLayer);
+  }
+  return { found: foundLayer, selection: selectionLayer };
+}
+
+function renderSelectionOverlay(path: [number, number][]): void {
+  if (!activeBoard) {
+    if (selectionLayer) selectionLayer.innerHTML = '';
+    return;
+  }
   const size = activeBoard.size;
   svgOverlay.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  const { selection } = ensureSvgLayers();
+  selection.innerHTML = '';
+  if (path.length === 0) return;
+
+  const [r0, c0] = path[0];
+  if (path.length >= 2) {
+    const [r1, c1] = path[path.length - 1];
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('x1', String(c0 + 0.5));
+    line.setAttribute('y1', String(r0 + 0.5));
+    line.setAttribute('x2', String(c1 + 0.5));
+    line.setAttribute('y2', String(r1 + 0.5));
+    line.setAttribute('stroke-width', '0.82');
+    line.setAttribute('class', 'selection-capsule');
+    selection.appendChild(line);
+  }
+
+  const startCap = document.createElementNS(SVG_NS, 'circle');
+  startCap.setAttribute('cx', String(c0 + 0.5));
+  startCap.setAttribute('cy', String(r0 + 0.5));
+  startCap.setAttribute('r', '0.41');
+  startCap.setAttribute('class', 'selection-start-cap');
+  selection.appendChild(startCap);
+}
+
+function renderSvgOverlays(): void {
+  if (!activeBoard) return;
+  const size = activeBoard.size;
+  svgOverlay.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  const { found } = ensureSvgLayers();
+  found.innerHTML = '';
 
   for (const data of foundWords.values()) {
     const { path, color } = data;
@@ -247,15 +294,15 @@ function renderSvgOverlays(): void {
     const [r0, c0] = path[0];
     const [r1, c1] = path[path.length - 1];
 
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    const line = document.createElementNS(SVG_NS, 'line');
     line.setAttribute('x1', String(c0 + 0.5));
     line.setAttribute('y1', String(r0 + 0.5));
     line.setAttribute('x2', String(c1 + 0.5));
     line.setAttribute('y2', String(r1 + 0.5));
     line.setAttribute('stroke', color);
-    line.setAttribute('stroke-width', '0.78');
+    line.setAttribute('stroke-width', '0.82');
     line.setAttribute('class', 'overlay-capsule');
-    svgOverlay.appendChild(line);
+    found.appendChild(line);
   }
 }
 
@@ -274,6 +321,7 @@ function getCoordFromPointer(e: PointerEvent): [number, number] | null {
 function applyPathHighlight(path: [number, number][]): void {
   clearHighlights();
   if (path.length === 0) return;
+  renderSelectionOverlay(path);
   const [sr, sc] = path[0];
   const startEl = getCellElement(sr, sc);
   if (startEl) startEl.classList.add('start-cell');

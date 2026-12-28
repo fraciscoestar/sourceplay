@@ -153,6 +153,18 @@ body {
   transform: scale(1.03);
 }
 
+.game-card[data-game="wordle"] .game-card-img-wrap {
+  background:
+    repeating-linear-gradient(0deg, rgba(236, 231, 214, 0.045) 0px, rgba(236, 231, 214, 0.045) 1px, transparent 1px, transparent 14px),
+    repeating-linear-gradient(90deg, rgba(236, 231, 214, 0.045) 0px, rgba(236, 231, 214, 0.045) 1px, transparent 1px, transparent 14px),
+    #1B1A17;
+  padding: 6px;
+}
+
+.game-card[data-game="wordle"] .game-card-img {
+  object-fit: contain;
+}
+
 .game-card-content {
   padding: 18px;
   display: flex;
