@@ -14,18 +14,27 @@ import {
   DIFF_ORDER,
   DifficultyKey,
   PuzzleMove,
+  ReachNode,
   ShapeId,
-  SlideBounds,
-  applySlide,
+  applyMove,
+  applyStep,
   buildPuzzleDefinition,
   generatePuzzle,
   getOptimalHint,
-  getPieceSlideBounds,
+  getPieceReachableMap,
+  getPieceReachablePath,
   isSolved,
   posToRowCol,
-  solvePuzzle,
+  rowColToPos,
 } from './core';
 import { parseSeed, randomSeed } from './rng';
+
+interface HistoryEntry {
+  positions: number[];
+  moveCount: number;
+  turnPiece: number | null;
+  turnStartPos: number | null;
+}
 
 interface GameState {
   seedNum: number;
@@ -34,11 +43,13 @@ interface GameState {
   puzzle: BlockEscapePuzzle;
   positions: number[];
   selectedPiece: number;
+  turnPiece: number | null;
+  turnStartPos: number | null;
   solved: boolean;
   moveCount: number;
   startTime: number;
   elapsedBeforeLoad: number;
-  history: number[][];
+  history: HistoryEntry[];
   historyIndex: number;
 }
 
@@ -61,23 +72,28 @@ interface Checkpoint {
 interface DragContext {
   pointerId: number;
   pieceIndex: number;
-  startClientX: number;
-  startClientY: number;
   unitPx: number;
-  bounds: SlideBounds;
-  baseX: number;
-  baseY: number;
-  axis: 'x' | 'y' | null;
-  curDx: number;
-  curDy: number;
+  originX: number;
+  originY: number;
+  vbX: number;
+  vbY: number;
+  grabOffX: number;
+  grabOffY: number;
+  startPos: number;
+  dragGridPos: number;
+  reachable: Map<number, ReachNode>;
+  movedDuringDrag: boolean;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const STORAGE_KEY = 'sourceplay-block-escape-checkpoints';
 const MAX_HISTORY = 150;
-const BOARD_PAD = 0.25;
-const PIECE_INSET = 0.07;
-const PIECE_RADIUS = 0.1;
+const BOARD_PAD = 0.28;
+const PIECE_INSET = 0.065;
+const PIECE_RADIUS = 0.11;
+const INNER_INSET = 0.15;
+const INNER_RADIUS = 0.06;
+const TRAY_RIM = 0.14;
 
 const VALID_SHAPES = new Set<ShapeId>([
   'ball',
@@ -358,109 +374,243 @@ function pieceCoords(puzzle: BlockEscapePuzzle, pos: number): { x: number; y: nu
   return { x: c + 1, y: r };
 }
 
+function appendLinearGradient(
+  defs: SVGDefsElement,
+  id: string,
+  topClass: string,
+  botClass: string
+): void {
+  const grad = svgEl('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 });
+  grad.appendChild(svgEl('stop', { offset: '0%', class: topClass }));
+  grad.appendChild(svgEl('stop', { offset: '100%', class: botClass }));
+  defs.appendChild(grad);
+}
+
+function appendPieceGripMark(g: SVGGElement, shape: ShapeId): void {
+  switch (shape) {
+    case 'sq1':
+      g.appendChild(svgEl('circle', { cx: 0.5, cy: 0.5, r: 0.065, class: 'be-block-mark' }));
+      break;
+    case 'sq2':
+      g.appendChild(svgEl('circle', { cx: 1, cy: 1, r: 0.14, class: 'be-block-mark-stroke' }));
+      break;
+    case 'h2':
+      g.appendChild(svgEl('line', { x1: 0.76, y1: 0.5, x2: 1.24, y2: 0.5, class: 'be-block-mark-stroke' }));
+      break;
+    case 'h3':
+      g.appendChild(svgEl('line', { x1: 1.18, y1: 0.5, x2: 1.82, y2: 0.5, class: 'be-block-mark-stroke' }));
+      break;
+    case 'v2':
+      g.appendChild(svgEl('line', { x1: 0.5, y1: 0.76, x2: 0.5, y2: 1.24, class: 'be-block-mark-stroke' }));
+      break;
+    case 'v3':
+      g.appendChild(svgEl('line', { x1: 0.5, y1: 1.18, x2: 0.5, y2: 1.82, class: 'be-block-mark-stroke' }));
+      break;
+    case 'L0':
+      g.appendChild(svgEl('circle', { cx: 0.5, cy: 1.5, r: 0.065, class: 'be-block-mark' }));
+      break;
+    case 'L1':
+      g.appendChild(svgEl('circle', { cx: 1.5, cy: 1.5, r: 0.065, class: 'be-block-mark' }));
+      break;
+    case 'L2':
+      g.appendChild(svgEl('circle', { cx: 0.5, cy: 0.5, r: 0.065, class: 'be-block-mark' }));
+      break;
+    case 'L3':
+      g.appendChild(svgEl('circle', { cx: 1.5, cy: 0.5, r: 0.065, class: 'be-block-mark' }));
+      break;
+    case 'ball':
+      break;
+  }
+}
+
 function buildBoardSvg(): void {
   if (!state) return;
   const { puzzle } = state;
   const { innerCols, rows, pocketRow, walls } = puzzle;
   const totalW = innerCols + 2;
+  const vbW = totalW + BOARD_PAD * 2;
+  const vbH = rows + BOARD_PAD * 2;
 
   boardSvgEl.innerHTML = '';
-  boardSvgEl.setAttribute(
-    'viewBox',
-    `${-BOARD_PAD} ${-BOARD_PAD} ${totalW + BOARD_PAD * 2} ${rows + BOARD_PAD * 2}`
-  );
+  boardSvgEl.setAttribute('viewBox', `${-BOARD_PAD} ${-BOARD_PAD} ${vbW} ${vbH}`);
+  boardSvgEl.parentElement?.style.setProperty('--be-aspect', String(vbW / vbH));
 
-  // Diagonal hatch pattern for immovable wall tiles
+  // Reactive SVG defs (all colors driven by CSS custom properties for live theme switching)
   const defs = svgEl('defs');
   const pattern = svgEl('pattern', {
     id: 'beWallHatch',
-    width: 0.28,
-    height: 0.28,
+    width: 0.24,
+    height: 0.24,
     patternUnits: 'userSpaceOnUse',
     patternTransform: 'rotate(45)',
   });
-  pattern.appendChild(svgEl('rect', { width: 0.28, height: 0.28, fill: 'var(--be-wall-bg)' }));
-  pattern.appendChild(svgEl('line', { x1: 0, y1: 0, x2: 0, y2: 0.28, stroke: 'var(--ink)', 'stroke-width': 0.06, opacity: 0.4 }));
+  pattern.appendChild(svgEl('line', {
+    x1: 0,
+    y1: 0,
+    x2: 0,
+    y2: 0.24,
+    stroke: 'var(--be-wall-hatch)',
+    'stroke-width': 0.055,
+  }));
   defs.appendChild(pattern);
+
+  appendLinearGradient(defs, 'beGradWall', 'be-stop-wall-top', 'be-stop-wall-bot');
+  appendLinearGradient(defs, 'beGradSq2', 'be-stop-sq2-top', 'be-stop-sq2-bot');
+  appendLinearGradient(defs, 'beGradL', 'be-stop-l-top', 'be-stop-l-bot');
+  appendLinearGradient(defs, 'beGradBar', 'be-stop-bar-top', 'be-stop-bar-bot');
+  appendLinearGradient(defs, 'beGradSq1', 'be-stop-sq1-top', 'be-stop-sq1-bot');
+
+  const ballGrad = svgEl('radialGradient', { id: 'beGradBall', cx: '36%', cy: '32%', r: '68%' });
+  ballGrad.appendChild(svgEl('stop', { offset: '0%', class: 'be-stop-ball-hi' }));
+  ballGrad.appendChild(svgEl('stop', { offset: '58%', class: 'be-stop-ball-mid' }));
+  ballGrad.appendChild(svgEl('stop', { offset: '100%', class: 'be-stop-ball-lo' }));
+  defs.appendChild(ballGrad);
   boardSvgEl.appendChild(defs);
 
-  // Background layer (chamber + pockets + grid + exit marker + outer frame)
+  // Background layer (machined tray casing + recessed cavities + grid dots + labels + riveted walls)
   const bgLayer = svgEl('g');
+  const pr = pocketRow;
+  const rx = 1 + innerCols;
+  const F = TRAY_RIM;
 
-  bgLayer.appendChild(svgEl('rect', {
-    x: 1,
-    y: 0,
-    width: innerCols,
-    height: rows,
-    class: 'be-chamber-bg',
+  const outerVerts: Array<[number, number]> = [
+    [1 - F, -F],
+    [rx + F, -F],
+    [rx + F, pr - F],
+    [rx + 1 + F, pr - F],
+    [rx + 1 + F, pr + 1 + F],
+    [rx + F, pr + 1 + F],
+    [rx + F, rows + F],
+    [1 - F, rows + F],
+    [1 - F, pr + 1 + F],
+    [-F, pr + 1 + F],
+    [-F, pr - F],
+    [1 - F, pr - F],
+  ];
+  const outerD = roundedPolygonPath(outerVerts, 0.12);
+  bgLayer.appendChild(svgEl('path', {
+    d: outerD,
+    transform: 'translate(0.05, 0.07)',
+    class: 'be-tray-shadow',
   }));
-  bgLayer.appendChild(svgEl('rect', {
-    x: 0,
-    y: pocketRow,
-    width: 1,
-    height: 1,
-    class: 'be-pocket-bg',
-  }));
-  bgLayer.appendChild(svgEl('rect', {
-    x: 1 + innerCols,
-    y: pocketRow,
-    width: 1,
-    height: 1,
-    class: 'be-pocket-exit',
-  }));
+  bgLayer.appendChild(svgEl('path', { d: outerD, class: 'be-tray-casing' }));
 
-  // Subtle exit target ring and arrow inside right pocket
-  const exitCx = 1 + innerCols + 0.5;
-  const exitCy = pocketRow + 0.5;
-  bgLayer.appendChild(svgEl('circle', {
-    cx: exitCx,
-    cy: exitCy,
-    r: 0.34,
-    class: 'be-exit-ring',
-  }));
-  bgLayer.appendChild(svgEl('polygon', {
-    points: `${exitCx - 0.1},${exitCy - 0.14} ${exitCx + 0.14},${exitCy} ${exitCx - 0.1},${exitCy + 0.14}`,
-    class: 'be-exit-arrow',
-  }));
+  // Recessed floor fills
+  bgLayer.appendChild(svgEl('rect', { x: 1, y: 0, width: innerCols, height: rows, class: 'be-chamber-bg' }));
+  bgLayer.appendChild(svgEl('rect', { x: 0, y: pr, width: 1, height: 1, class: 'be-pocket-bg' }));
+  bgLayer.appendChild(svgEl('rect', { x: rx, y: pr, width: 1, height: 1, class: 'be-pocket-exit' }));
 
-  // Interior grid lines
+  // Subtle inner recess shadows along top & left walls
+  bgLayer.appendChild(svgEl('rect', { x: 1, y: 0, width: innerCols, height: 0.085, class: 'be-recess-shadow' }));
+  bgLayer.appendChild(svgEl('rect', { x: 1, y: 0, width: 0.085, height: pr, class: 'be-recess-shadow' }));
+  bgLayer.appendChild(svgEl('rect', { x: 1, y: pr + 1, width: 0.085, height: rows - (pr + 1), class: 'be-recess-shadow' }));
+  bgLayer.appendChild(svgEl('rect', { x: 0, y: pr, width: 1, height: 0.085, class: 'be-recess-shadow' }));
+  bgLayer.appendChild(svgEl('rect', { x: 0, y: pr, width: 0.085, height: 1, class: 'be-recess-shadow' }));
+  bgLayer.appendChild(svgEl('rect', { x: rx, y: pr, width: 1, height: 0.085, class: 'be-recess-shadow' }));
+
+  // Fine interior grid hairlines & intersection dots
   for (let c = 1; c < innerCols; c++) {
     bgLayer.appendChild(svgEl('line', { x1: 1 + c, y1: 0, x2: 1 + c, y2: rows, class: 'be-grid-line' }));
   }
   for (let r = 1; r < rows; r++) {
-    bgLayer.appendChild(svgEl('line', { x1: 1, y1: r, x2: 1 + innerCols, y2: r, class: 'be-grid-line' }));
+    bgLayer.appendChild(svgEl('line', { x1: 1, y1: r, x2: rx, y2: r, class: 'be-grid-line' }));
+  }
+  for (let r = 1; r < rows; r++) {
+    for (let c = 1; c < innerCols; c++) {
+      bgLayer.appendChild(svgEl('circle', { cx: 1 + c, cy: r, r: 0.028, class: 'be-grid-dot' }));
+    }
   }
 
-  // Fixed walls
-  for (const wIdx of walls) {
-    const wr = Math.floor(wIdx / innerCols);
-    const wc = wIdx % innerCols;
-    bgLayer.appendChild(svgEl('rect', {
-      x: 1 + wc + PIECE_INSET,
-      y: wr + PIECE_INSET,
-      width: 1 - PIECE_INSET * 2,
-      height: 1 - PIECE_INSET * 2,
-      rx: PIECE_RADIUS,
-      class: 'be-wall-tile',
-    }));
-  }
+  // Subtle dashed vertical doorway thresholds
+  bgLayer.appendChild(svgEl('line', { x1: 1, y1: pr + 0.08, x2: 1, y2: pr + 0.92, class: 'be-portal-line' }));
+  bgLayer.appendChild(svgEl('line', { x1: rx, y1: pr + 0.08, x2: rx, y2: pr + 0.92, class: 'be-portal-line' }));
 
-  // Outer frame with open doorways into left & right pockets
-  const pr = pocketRow;
-  const rx = 1 + innerCols;
+  // Left start dock ring
+  bgLayer.appendChild(svgEl('circle', { cx: 0.5, cy: pr + 0.5, r: 0.28, class: 'be-start-ring' }));
+
+  // Right exit emblem (outer dashed ring + fine inner ring + chevron)
+  const exitCx = rx + 0.5;
+  const exitCy = pr + 0.5;
+  bgLayer.appendChild(svgEl('circle', { cx: exitCx, cy: exitCy, r: 0.34, class: 'be-exit-ring' }));
+  bgLayer.appendChild(svgEl('circle', { cx: exitCx, cy: exitCy, r: 0.22, class: 'be-exit-ring-inner' }));
+  bgLayer.appendChild(svgEl('path', {
+    d: `M ${(exitCx - 0.06).toFixed(3)} ${(exitCy - 0.11).toFixed(3)} L ${(exitCx + 0.08).toFixed(3)} ${exitCy.toFixed(3)} L ${(exitCx - 0.06).toFixed(3)} ${(exitCy + 0.11).toFixed(3)}`,
+    class: 'be-exit-chevron',
+  }));
+
+  // Inner chamber/pocket wall stroke
   const wallPath = [
-    // Top edge + upper right wall down to right pocket top
     `M 1 0 L ${rx} 0 L ${rx} ${pr}`,
-    // Right pocket top, right, bottom
     `L ${rx + 1} ${pr} L ${rx + 1} ${pr + 1} L ${rx} ${pr + 1}`,
-    // Lower right wall, bottom edge, lower left wall up to left pocket bottom
     `L ${rx} ${rows} L 1 ${rows} L 1 ${pr + 1}`,
-    // Left pocket bottom, left, top
     `L 0 ${pr + 1} L 0 ${pr} L 1 ${pr}`,
-    // Upper left wall back to top-left
     `L 1 0`,
   ].join(' ');
   bgLayer.appendChild(svgEl('path', { d: wallPath, class: 'be-outer-wall' }));
+
+  // Editorial wing labels
+  const startLabel = svgEl('text', { x: 0.43, y: pr - 0.27, class: 'be-wing-label' });
+  startLabel.textContent = 'INICIO';
+  bgLayer.appendChild(startLabel);
+
+  const exitLabel = svgEl('text', { x: rx + 0.57, y: pr - 0.27, class: 'be-wing-label exit' });
+  exitLabel.textContent = 'SALIDA';
+  bgLayer.appendChild(exitLabel);
+
+  // Bolted architectural slate fixed walls
+  for (const wIdx of walls) {
+    const wr = Math.floor(wIdx / innerCols);
+    const wc = wIdx % innerCols;
+    const wg = svgEl('g', { class: 'be-wall-group' });
+    const wx = 1 + wc + PIECE_INSET;
+    const wy = wr + PIECE_INSET;
+    const ww = 1 - PIECE_INSET * 2;
+    const inlayPad = 0.08;
+
+    wg.appendChild(svgEl('rect', {
+      x: wx,
+      y: wy,
+      width: ww,
+      height: ww,
+      rx: PIECE_RADIUS,
+      transform: 'translate(0.025, 0.04)',
+      class: 'be-block-shadow',
+    }));
+    wg.appendChild(svgEl('rect', {
+      x: wx,
+      y: wy,
+      width: ww,
+      height: ww,
+      rx: PIECE_RADIUS,
+      class: 'be-wall-tile',
+    }));
+    wg.appendChild(svgEl('rect', {
+      x: wx,
+      y: wy,
+      width: ww,
+      height: ww,
+      rx: PIECE_RADIUS,
+      class: 'be-wall-hatch',
+    }));
+    wg.appendChild(svgEl('rect', {
+      x: wx + inlayPad,
+      y: wy + inlayPad,
+      width: ww - inlayPad * 2,
+      height: ww - inlayPad * 2,
+      rx: 0.05,
+      class: 'be-wall-inlay',
+    }));
+    const rivets: Array<[number, number]> = [
+      [1 + wc + 0.2, wr + 0.2],
+      [1 + wc + 0.8, wr + 0.2],
+      [1 + wc + 0.2, wr + 0.8],
+      [1 + wc + 0.8, wr + 0.8],
+    ];
+    for (const [rcx, rcy] of rivets) {
+      wg.appendChild(svgEl('circle', { cx: rcx, cy: rcy, r: 0.036, class: 'be-wall-rivet' }));
+    }
+    bgLayer.appendChild(wg);
+  }
   boardSvgEl.appendChild(bgLayer);
 
   // Pieces layer
@@ -472,22 +622,30 @@ function buildBoardSvg(): void {
     });
 
     if (piece.id === 0) {
-      g.appendChild(svgEl('circle', {
-        cx: 0.5,
-        cy: 0.5,
-        r: 0.36,
-        class: 'be-ball-body',
-      }));
-      g.appendChild(svgEl('circle', {
-        cx: 0.38,
-        cy: 0.37,
-        r: 0.1,
+      g.appendChild(svgEl('circle', { cx: 0.53, cy: 0.55, r: 0.36, class: 'be-ball-shadow' }));
+      g.appendChild(svgEl('circle', { cx: 0.5, cy: 0.5, r: 0.415, class: 'be-select-halo' }));
+      g.appendChild(svgEl('circle', { cx: 0.5, cy: 0.5, r: 0.36, class: 'be-ball-body' }));
+      g.appendChild(svgEl('circle', { cx: 0.5, cy: 0.5, r: 0.265, class: 'be-ball-ring' }));
+      g.appendChild(svgEl('ellipse', {
+        cx: 0.37,
+        cy: 0.35,
+        rx: 0.095,
+        ry: 0.062,
+        transform: 'rotate(-32 0.37 0.35)',
         class: 'be-ball-shine',
       }));
     } else {
-      const verts = getPolyVertices(piece.shape, PIECE_INSET);
-      const d = roundedPolygonPath(verts, PIECE_RADIUS);
-      g.appendChild(svgEl('path', { d, class: 'be-block-shape' }));
+      const outerD = roundedPolygonPath(getPolyVertices(piece.shape, PIECE_INSET), PIECE_RADIUS);
+      const innerD = roundedPolygonPath(getPolyVertices(piece.shape, INNER_INSET), INNER_RADIUS);
+      g.appendChild(svgEl('path', {
+        d: outerD,
+        transform: 'translate(0.03, 0.045)',
+        class: 'be-block-shadow',
+      }));
+      g.appendChild(svgEl('path', { d: outerD, class: 'be-select-halo' }));
+      g.appendChild(svgEl('path', { d: outerD, class: 'be-block-shape' }));
+      g.appendChild(svgEl('path', { d: innerD, class: 'be-block-inlay' }));
+      appendPieceGripMark(g, piece.shape);
     }
 
     piecesLayerEl.appendChild(g);
@@ -519,9 +677,8 @@ function renderHintLayer(): void {
   hintLayerEl.innerHTML = '';
   if (!state || !activeHint || state.solved) return;
 
-  const { puzzle, positions } = state;
+  const { puzzle } = state;
   const piece = puzzle.pieces[activeHint.pieceIndex];
-  const from = pieceCoords(puzzle, positions[activeHint.pieceIndex]);
   const to = pieceCoords(puzzle, activeHint.targetPos);
 
   if (piece.id === 0) {
@@ -540,7 +697,7 @@ function renderHintLayer(): void {
     }));
   }
 
-  // Draw directional arrow from piece center toward target center
+  // Piece centroid offset relative to its anchor cell
   const cells = piece.cells;
   let offX = 0;
   let offY = 0;
@@ -551,28 +708,31 @@ function renderHintLayer(): void {
   offX /= cells.length;
   offY /= cells.length;
 
-  const x1 = from.x + offX;
-  const y1 = from.y + offY;
-  const x2 = to.x + offX;
-  const y2 = to.y + offY;
-  const len = Math.hypot(x2 - x1, y2 - y1);
-  if (len > 0.25) {
-    const ux = (x2 - x1) / len;
-    const uy = (y2 - y1) / len;
-    const endX = x2 - ux * 0.14;
-    const endY = y2 - uy * 0.14;
-    hintLayerEl.appendChild(svgEl('line', {
-      x1,
-      y1,
-      x2: endX,
-      y2: endY,
+  const pts = activeHint.pathPositions.map((pos) => {
+    const coord = pieceCoords(puzzle, pos);
+    return { x: coord.x + offX, y: coord.y + offY };
+  });
+
+  if (pts.length >= 2) {
+    const last = pts[pts.length - 1];
+    const prev = pts[pts.length - 2];
+    const segLen = Math.hypot(last.x - prev.x, last.y - prev.y);
+    const ux = segLen > 0 ? (last.x - prev.x) / segLen : 1;
+    const uy = segLen > 0 ? (last.y - prev.y) / segLen : 0;
+
+    // Trim final point slightly so line stops cleanly behind arrowhead tip
+    const linePts = pts.slice(0, -1).map((p) => `${p.x.toFixed(3)},${p.y.toFixed(3)}`);
+    linePts.push(`${(last.x - ux * 0.14).toFixed(3)},${(last.y - uy * 0.14).toFixed(3)}`);
+    hintLayerEl.appendChild(svgEl('polyline', {
+      points: linePts.join(' '),
       class: 'be-hint-arrow',
     }));
+
     const px = -uy;
     const py = ux;
-    const tip = `${x2.toFixed(3)},${y2.toFixed(3)}`;
-    const left = `${(x2 - ux * 0.24 + px * 0.14).toFixed(3)},${(y2 - uy * 0.24 + py * 0.14).toFixed(3)}`;
-    const right = `${(x2 - ux * 0.24 - px * 0.14).toFixed(3)},${(y2 - uy * 0.24 - py * 0.14).toFixed(3)}`;
+    const tip = `${last.x.toFixed(3)},${last.y.toFixed(3)}`;
+    const left = `${(last.x - ux * 0.24 + px * 0.14).toFixed(3)},${(last.y - uy * 0.24 + py * 0.14).toFixed(3)}`;
+    const right = `${(last.x - ux * 0.24 - px * 0.14).toFixed(3)},${(last.y - uy * 0.24 - py * 0.14).toFixed(3)}`;
     hintLayerEl.appendChild(svgEl('polygon', {
       points: `${tip} ${left} ${right}`,
       class: 'be-hint-head',
@@ -641,17 +801,46 @@ function setControlsLocked(locked: boolean): void {
   restartBtnEl.disabled = locked;
 }
 
-function commitMove(pieceIndex: number, dx: number, dy: number): boolean {
+function commitMove(pieceIndex: number, targetPos: number): boolean {
   if (!state || state.solved) return false;
-  const next = applySlide(state.puzzle, state.positions, pieceIndex, dx, dy);
+  const next = applyMove(state.puzzle, state.positions, pieceIndex, targetPos);
   if (!next) return false;
 
   activeHint = null;
+  let nextMoveCount = state.moveCount;
+  let nextTurnPiece: number | null;
+  let nextTurnStartPos: number | null;
+
+  if (state.turnPiece === pieceIndex && state.turnStartPos !== null) {
+    if (targetPos === state.turnStartPos) {
+      // Piece returned to its turn origin -> cancel the turn move count
+      nextMoveCount = Math.max(0, state.moveCount - 1);
+      nextTurnPiece = null;
+      nextTurnStartPos = null;
+    } else {
+      // Continuing the same piece's continuous turn -> still 1 move
+      nextTurnPiece = pieceIndex;
+      nextTurnStartPos = state.turnStartPos;
+    }
+  } else {
+    nextMoveCount = state.moveCount + 1;
+    nextTurnPiece = pieceIndex;
+    nextTurnStartPos = state.positions[pieceIndex];
+  }
+
   state.positions = next;
   state.selectedPiece = pieceIndex;
-  state.moveCount++;
+  state.moveCount = nextMoveCount;
+  state.turnPiece = nextTurnPiece;
+  state.turnStartPos = nextTurnStartPos;
+
   state.history = state.history.slice(0, state.historyIndex + 1);
-  state.history.push(next.slice());
+  state.history.push({
+    positions: next.slice(),
+    moveCount: nextMoveCount,
+    turnPiece: nextTurnPiece,
+    turnStartPos: nextTurnStartPos,
+  });
   if (state.history.length > MAX_HISTORY) {
     state.history.shift();
   } else {
@@ -686,26 +875,51 @@ function checkWin(): void {
   winOverlayEl.classList.add('show');
 }
 
+function restoreHistoryEntry(entry: HistoryEntry): void {
+  if (!state) return;
+  state.positions = entry.positions.slice();
+  state.moveCount = entry.moveCount;
+  state.turnPiece = entry.turnPiece;
+  state.turnStartPos = entry.turnStartPos;
+  updateMovesLabel();
+  updateHistoryButtons();
+  syncPiecesDom();
+}
+
 function undoMove(): void {
   if (!state || state.solved || state.historyIndex <= 0) return;
   activeHint = null;
   state.historyIndex--;
-  state.positions = state.history[state.historyIndex].slice();
-  state.moveCount = Math.max(0, state.moveCount - 1);
-  updateMovesLabel();
-  updateHistoryButtons();
-  syncPiecesDom();
+  restoreHistoryEntry(state.history[state.historyIndex]);
 }
 
 function redoMove(): void {
   if (!state || state.solved || state.historyIndex >= state.history.length - 1) return;
   activeHint = null;
   state.historyIndex++;
-  state.positions = state.history[state.historyIndex].slice();
-  state.moveCount++;
-  updateMovesLabel();
-  updateHistoryButtons();
-  syncPiecesDom();
+  restoreHistoryEntry(state.history[state.historyIndex]);
+}
+
+function formatHintPath(puzzle: BlockEscapePuzzle, pathPositions: number[]): string {
+  const runs: Array<{ dir: string; count: number }> = [];
+  for (let i = 1; i < pathPositions.length; i++) {
+    const a = posToRowCol(puzzle, pathPositions[i - 1]);
+    const b = posToRowCol(puzzle, pathPositions[i]);
+    const dx = b.c - a.c;
+    const dy = b.r - a.r;
+    const dir = dx > 0 ? 'derecha' : dx < 0 ? 'izquierda' : dy > 0 ? 'abajo' : 'arriba';
+    if (runs.length > 0 && runs[runs.length - 1].dir === dir) {
+      runs[runs.length - 1].count++;
+    } else {
+      runs.push({ dir, count: 1 });
+    }
+  }
+  if (runs.length === 1) {
+    const r = runs[0];
+    const stepWord = r.count === 1 ? '1 casilla' : `${r.count} casillas`;
+    return `${stepWord} hacia ${r.dir}`;
+  }
+  return `(${runs.map((r) => `${r.dir} ${r.count}`).join(', ')})`;
 }
 
 function triggerHint(): void {
@@ -721,11 +935,7 @@ function triggerHint(): void {
   syncPiecesDom();
 
   const who = move.pieceIndex === 0 ? 'la bola roja' : 'el bloque marcado';
-  const dirText =
-    move.dx > 0 ? 'derecha' : move.dx < 0 ? 'izquierda' : move.dy > 0 ? 'abajo' : 'arriba';
-  const dist = Math.abs(move.dx) + Math.abs(move.dy);
-  const stepWord = dist === 1 ? '1 casilla' : `${dist} casillas`;
-  showToast(`Pista: desliza ${who} ${stepWord} hacia ${dirText}.`);
+  showToast(`Pista: mueve ${who} ${formatHintPath(state.puzzle, move.pathPositions)}.`);
 }
 
 function newGame(diff: DifficultyKey, seedNum: number, seedLabel: string): void {
@@ -742,18 +952,21 @@ function newGame(diff: DifficultyKey, seedNum: number, seedLabel: string): void 
   pendingGenTimeout = window.setTimeout(() => {
     pendingGenTimeout = null;
     const puzzle = generatePuzzle(seedNum, diff);
+    const startPos = puzzle.initialPositions.slice();
     state = {
       seedNum,
       seedLabel: seedLabel.replace(/^#/, ''),
       difficulty: diff,
       puzzle,
-      positions: puzzle.initialPositions.slice(),
+      positions: startPos,
       selectedPiece: 0,
+      turnPiece: null,
+      turnStartPos: null,
       solved: false,
       moveCount: 0,
       startTime: Date.now(),
       elapsedBeforeLoad: 0,
-      history: [puzzle.initialPositions.slice()],
+      history: [{ positions: startPos.slice(), moveCount: 0, turnPiece: null, turnStartPos: null }],
       historyIndex: 0,
     };
 
@@ -772,12 +985,15 @@ function resetCurrentPuzzle(): void {
   if (!state) return;
   activeHint = null;
   dragCtx = null;
-  state.positions = state.puzzle.initialPositions.slice();
+  const startPos = state.puzzle.initialPositions.slice();
+  state.positions = startPos;
   state.selectedPiece = 0;
+  state.turnPiece = null;
+  state.turnStartPos = null;
   state.solved = false;
   state.moveCount = 0;
   state.elapsedBeforeLoad = 0;
-  state.history = [state.puzzle.initialPositions.slice()];
+  state.history = [{ positions: startPos.slice(), moveCount: 0, turnPiece: null, turnStartPos: null }];
   state.historyIndex = 0;
 
   closeAllModals();
@@ -941,23 +1157,20 @@ function performLoad(id: number): void {
     cp.initialPositions,
     cp.optimalMoves
   );
-  // Sanity-verify loaded positions stay valid
-  if (solvePuzzle(puzzle, cp.positions, 1000) === null && !isSolved(puzzle, cp.positions)) {
-    // Allow deep positions that exceed small check cap, just verify non-overlap via getPieceSlideBounds
-    let valid = true;
-    let occ = puzzle.wallMask;
-    for (let p = 0; p < puzzle.pieces.length; p++) {
-      const m = puzzle.pieceMasks[p][cp.positions[p]];
-      if (m === -1 || (occ & m) !== 0) {
-        valid = false;
-        break;
-      }
-      occ |= m;
+  // Verify loaded positions are legal and non-overlapping
+  let valid = true;
+  let occ = puzzle.wallMask;
+  for (let p = 0; p < puzzle.pieces.length; p++) {
+    const m = puzzle.pieceMasks[p][cp.positions[p]];
+    if (m === -1 || (occ & m) !== 0) {
+      valid = false;
+      break;
     }
-    if (!valid) {
-      showToast('No se pudo cargar el checkpoint.');
-      return;
-    }
+    occ |= m;
+  }
+  if (!valid) {
+    showToast('No se pudo cargar el checkpoint.');
+    return;
   }
 
   cancelPendingGen();
@@ -965,18 +1178,21 @@ function performLoad(id: number): void {
   activeHint = null;
   dragCtx = null;
 
+  const loadedPos = cp.positions.slice();
   state = {
     seedNum: cp.seedNum,
     seedLabel: cp.seedLabel.replace(/^#/, ''),
     difficulty: cp.difficulty,
     puzzle,
-    positions: cp.positions.slice(),
+    positions: loadedPos,
     selectedPiece: 0,
+    turnPiece: null,
+    turnStartPos: null,
     solved: false,
     moveCount: cp.moveCount,
     startTime: Date.now(),
     elapsedBeforeLoad: cp.elapsedTime,
-    history: [cp.positions.slice()],
+    history: [{ positions: loadedPos.slice(), moveCount: cp.moveCount, turnPiece: null, turnStartPos: null }],
     historyIndex: 0,
   };
 
@@ -1009,38 +1225,143 @@ function performDelete(id: number): void {
 // Pointer Drag & Keyboard Interaction
 // ─────────────────────────────────────────────
 
+function pickTargetForCell(
+  puzzle: BlockEscapePuzzle,
+  positions: number[],
+  pieceIndex: number,
+  clickedR: number,
+  clickedC: number
+): number | null {
+  const curPos = positions[pieceIndex];
+  const reachable = getPieceReachableMap(puzzle, positions, pieceIndex);
+  const piece = puzzle.pieces[pieceIndex];
+
+  if (piece.cells.length === 1) {
+    const exact = rowColToPos(puzzle.innerCols, puzzle.rows, puzzle.pocketRow, clickedR, clickedC);
+    if (exact !== null && exact !== curPos && reachable.has(exact)) {
+      return exact;
+    }
+    return null;
+  }
+
+  let bestPos: number | null = null;
+  let bestDist = Infinity;
+  let anchorMatch: number | null = null;
+  for (const [pos, node] of reachable.entries()) {
+    if (pos === curPos) continue;
+    const rc = posToRowCol(puzzle, pos);
+    if (rc.r === clickedR && rc.c === clickedC) {
+      anchorMatch = pos;
+      break;
+    }
+    for (const [dr, dc] of piece.cells) {
+      if (rc.r + dr === clickedR && rc.c + dc === clickedC) {
+        if (node.dist < bestDist) {
+          bestDist = node.dist;
+          bestPos = pos;
+        }
+        break;
+      }
+    }
+  }
+  return anchorMatch ?? bestPos;
+}
+
+function neighborInReach(
+  puzzle: BlockEscapePuzzle,
+  pieceIndex: number,
+  pos: number,
+  dx: number,
+  dy: number,
+  reachable: Map<number, ReachNode>
+): number | null {
+  const rc = posToRowCol(puzzle, pos);
+  const next = rowColToPos(puzzle.innerCols, puzzle.rows, puzzle.pocketRow, rc.r + dy, rc.c + dx);
+  if (next === null) return null;
+  if (!puzzle.pieceAdj[pieceIndex][pos].includes(next)) return null;
+  return reachable.has(next) ? next : null;
+}
+
+function clientToSvg(clientX: number, clientY: number): {
+  unitPx: number;
+  originX: number;
+  originY: number;
+  vbX: number;
+  vbY: number;
+  svgX: number;
+  svgY: number;
+} | null {
+  const rect = boardSvgEl.getBoundingClientRect();
+  const vb = boardSvgEl.viewBox.baseVal;
+  const unitPx = Math.min(rect.width / vb.width, rect.height / vb.height);
+  if (unitPx <= 0) return null;
+
+  const originX = rect.left + (rect.width - vb.width * unitPx) / 2;
+  const originY = rect.top + (rect.height - vb.height * unitPx) / 2;
+  return {
+    unitPx,
+    originX,
+    originY,
+    vbX: vb.x,
+    vbY: vb.y,
+    svgX: (clientX - originX) / unitPx + vb.x,
+    svgY: (clientY - originY) / unitPx + vb.y,
+  };
+}
+
 function onPointerDown(e: PointerEvent): void {
   if (!state || state.solved || isAnyOverlayOpen() || loadingVeilEl.classList.contains('show')) return;
   if (e.pointerType === 'mouse' && e.button !== 0) return;
 
-  const pieceEl = (e.target as Element | null)?.closest('.be-piece') as SVGGElement | null;
-  if (!pieceEl || pieceEl.dataset.pieceId === undefined) return;
+  const targetEl = e.target as Element | null;
+  const pieceEl = targetEl?.closest('.be-piece') as SVGGElement | null;
+  if (!pieceEl || pieceEl.dataset.pieceId === undefined) {
+    // Silent click-to-move onto an empty reachable cell for the currently selected piece
+    const coords = clientToSvg(e.clientX, e.clientY);
+    if (!coords) return;
+    const { puzzle } = state;
+    const cr = Math.floor(coords.svgY);
+    const cc = Math.floor(coords.svgX) - 1;
+    const inChamber = cr >= 0 && cr < puzzle.rows && cc >= 0 && cc < puzzle.innerCols;
+    const inPocket = cr === puzzle.pocketRow && (cc === -1 || cc === puzzle.innerCols);
+    if (!inChamber && !inPocket) return;
+
+    const targetPos = pickTargetForCell(puzzle, state.positions, state.selectedPiece, cr, cc);
+    if (targetPos !== null) {
+      e.preventDefault();
+      commitMove(state.selectedPiece, targetPos);
+    }
+    return;
+  }
+
   const pieceIndex = parseInt(pieceEl.dataset.pieceId, 10);
   if (Number.isNaN(pieceIndex)) return;
 
-  e.preventDefault();
-  const rect = boardSvgEl.getBoundingClientRect();
-  const vb = boardSvgEl.viewBox.baseVal;
-  const unitPx = Math.min(rect.width / vb.width, rect.height / vb.height);
-  if (unitPx <= 0) return;
+  const coords = clientToSvg(e.clientX, e.clientY);
+  if (!coords) return;
 
+  e.preventDefault();
   state.selectedPiece = pieceIndex;
   syncPiecesDom();
 
-  const bounds = getPieceSlideBounds(state.puzzle, state.positions, pieceIndex);
-  const { x, y } = pieceCoords(state.puzzle, state.positions[pieceIndex]);
+  const startPos = state.positions[pieceIndex];
+  const base = pieceCoords(state.puzzle, startPos);
+  const reachable = getPieceReachableMap(state.puzzle, state.positions, pieceIndex);
+
   dragCtx = {
     pointerId: e.pointerId,
     pieceIndex,
-    startClientX: e.clientX,
-    startClientY: e.clientY,
-    unitPx,
-    bounds,
-    baseX: x,
-    baseY: y,
-    axis: null,
-    curDx: 0,
-    curDy: 0,
+    unitPx: coords.unitPx,
+    originX: coords.originX,
+    originY: coords.originY,
+    vbX: coords.vbX,
+    vbY: coords.vbY,
+    grabOffX: coords.svgX - base.x,
+    grabOffY: coords.svgY - base.y,
+    startPos,
+    dragGridPos: startPos,
+    reachable,
+    movedDuringDrag: false,
   };
 
   pieceEl.classList.add('dragging');
@@ -1054,30 +1375,75 @@ function onPointerDown(e: PointerEvent): void {
 function onPointerMove(e: PointerEvent): void {
   if (!dragCtx || e.pointerId !== dragCtx.pointerId || !state || !piecesLayerEl) return;
 
-  const rawDx = (e.clientX - dragCtx.startClientX) / dragCtx.unitPx;
-  const rawDy = (e.clientY - dragCtx.startClientY) / dragCtx.unitPx;
+  const ptrSvgX = (e.clientX - dragCtx.originX) / dragCtx.unitPx + dragCtx.vbX;
+  const ptrSvgY = (e.clientY - dragCtx.originY) / dragCtx.unitPx + dragCtx.vbY;
+  const wantX = ptrSvgX - dragCtx.grabOffX;
+  const wantY = ptrSvgY - dragCtx.grabOffY;
 
-  // Choose dominant axis cleanly; allow switching when back near origin
-  if (Math.hypot(rawDx, rawDy) < 0.25) {
-    dragCtx.axis = null;
-  } else if (dragCtx.axis === null) {
-    dragCtx.axis = Math.abs(rawDx) >= Math.abs(rawDy) ? 'x' : 'y';
+  const { puzzle } = state;
+  const p = dragCtx.pieceIndex;
+
+  // Iteratively step dragGridPos along reachable 1-cell neighbors (including around corners)
+  for (let iter = 0; iter < 32; iter++) {
+    const curXY = pieceCoords(puzzle, dragCtx.dragGridPos);
+    const errX = wantX - curXY.x;
+    const errY = wantY - curXY.y;
+
+    const absX = Math.abs(errX);
+    const absY = Math.abs(errY);
+    const primary: Array<[number, number]> =
+      absX >= absY
+        ? [
+            ...(absX >= 0.42 ? ([[Math.sign(errX), 0]] as Array<[number, number]>) : []),
+            ...(absY >= 0.32 ? ([[0, Math.sign(errY)]] as Array<[number, number]>) : []),
+          ]
+        : [
+            ...(absY >= 0.42 ? ([[0, Math.sign(errY)]] as Array<[number, number]>) : []),
+            ...(absX >= 0.32 ? ([[Math.sign(errX), 0]] as Array<[number, number]>) : []),
+          ];
+
+    let advanced = false;
+    for (const [dx, dy] of primary) {
+      const next = neighborInReach(puzzle, p, dragCtx.dragGridPos, dx, dy, dragCtx.reachable);
+      if (next !== null) {
+        dragCtx.dragGridPos = next;
+        dragCtx.movedDuringDrag = true;
+        advanced = true;
+        break;
+      }
+    }
+    if (advanced) continue;
+
+    // Corner-assist: if cursor sits over a valid reachable anchor cell, glide cleanly around the corner
+    const targetR = Math.round(wantY);
+    const targetC = Math.round(wantX) - 1;
+    const targetPos = rowColToPos(puzzle.innerCols, puzzle.rows, puzzle.pocketRow, targetR, targetC);
+    if (targetPos !== null && targetPos !== dragCtx.dragGridPos && dragCtx.reachable.has(targetPos)) {
+      const simPos = state.positions.slice();
+      simPos[p] = dragCtx.dragGridPos;
+      if (getPieceReachablePath(puzzle, simPos, p, targetPos) !== null) {
+        dragCtx.dragGridPos = targetPos;
+        dragCtx.movedDuringDrag = true;
+      }
+    }
+    break;
   }
 
-  let tx = 0;
-  let ty = 0;
-  if (dragCtx.axis === 'x') {
-    tx = Math.max(dragCtx.bounds.minDx, Math.min(dragCtx.bounds.maxDx, rawDx));
-  } else if (dragCtx.axis === 'y') {
-    ty = Math.max(dragCtx.bounds.minDy, Math.min(dragCtx.bounds.maxDy, rawDy));
-  }
+  // Clamp visual sub-cell offset strictly toward reachable neighbors so piece never clips walls/blocks
+  const finalXY = pieceCoords(puzzle, dragCtx.dragGridPos);
+  const rawSubX = wantX - finalXY.x;
+  const rawSubY = wantY - finalXY.y;
+  const canR = neighborInReach(puzzle, p, dragCtx.dragGridPos, 1, 0, dragCtx.reachable) !== null;
+  const canL = neighborInReach(puzzle, p, dragCtx.dragGridPos, -1, 0, dragCtx.reachable) !== null;
+  const canD = neighborInReach(puzzle, p, dragCtx.dragGridPos, 0, 1, dragCtx.reachable) !== null;
+  const canU = neighborInReach(puzzle, p, dragCtx.dragGridPos, 0, -1, dragCtx.reachable) !== null;
 
-  dragCtx.curDx = tx;
-  dragCtx.curDy = ty;
+  const subX = Math.max(canL ? -0.48 : 0, Math.min(canR ? 0.48 : 0, rawSubX));
+  const subY = Math.max(canU ? -0.48 : 0, Math.min(canD ? 0.48 : 0, rawSubY));
 
-  const g = piecesLayerEl.children[dragCtx.pieceIndex] as SVGGElement | undefined;
+  const g = piecesLayerEl.children[p] as SVGGElement | undefined;
   if (g) {
-    g.setAttribute('transform', `translate(${dragCtx.baseX + tx}, ${dragCtx.baseY + ty})`);
+    g.setAttribute('transform', `translate(${finalXY.x + subX}, ${finalXY.y + subY})`);
   }
 }
 
@@ -1101,20 +1467,7 @@ function finishPointerDrag(e: PointerEvent): void {
 
   if (!state || state.solved) return;
 
-  const snapToward = (val: number): number => {
-    if (Math.abs(val) < 0.35) return 0;
-    return val > 0 ? Math.max(1, Math.round(val)) : Math.min(-1, Math.round(val));
-  };
-
-  let dx = 0;
-  let dy = 0;
-  if (ctx.axis === 'x') {
-    dx = Math.max(ctx.bounds.minDx, Math.min(ctx.bounds.maxDx, snapToward(ctx.curDx)));
-  } else if (ctx.axis === 'y') {
-    dy = Math.max(ctx.bounds.minDy, Math.min(ctx.bounds.maxDy, snapToward(ctx.curDy)));
-  }
-
-  if ((dx !== 0 || dy !== 0) && commitMove(ctx.pieceIndex, dx, dy)) {
+  if (ctx.dragGridPos !== ctx.startPos && commitMove(ctx.pieceIndex, ctx.dragGridPos)) {
     return;
   }
   syncPiecesDom();
@@ -1190,16 +1543,22 @@ function handleKeyDown(e: KeyboardEvent): void {
   else return;
 
   e.preventDefault();
-  const bounds = getPieceSlideBounds(state.puzzle, state.positions, state.selectedPiece);
-  let dx = 0;
-  let dy = 0;
-  if (dirX > 0) dx = e.shiftKey ? bounds.maxDx : Math.min(1, bounds.maxDx);
-  else if (dirX < 0) dx = e.shiftKey ? bounds.minDx : Math.max(-1, bounds.minDx);
-  else if (dirY > 0) dy = e.shiftKey ? bounds.maxDy : Math.min(1, bounds.maxDy);
-  else if (dirY < 0) dy = e.shiftKey ? bounds.minDy : Math.max(-1, bounds.minDy);
+  let targetPos = state.positions[state.selectedPiece];
+  if (e.shiftKey) {
+    let sim = state.positions.slice();
+    while (true) {
+      const next = applyStep(state.puzzle, sim, state.selectedPiece, dirX, dirY);
+      if (!next) break;
+      sim = next;
+      targetPos = sim[state.selectedPiece];
+    }
+  } else {
+    const next = applyStep(state.puzzle, state.positions, state.selectedPiece, dirX, dirY);
+    if (next) targetPos = next[state.selectedPiece];
+  }
 
-  if (dx !== 0 || dy !== 0) {
-    commitMove(state.selectedPiece, dx, dy);
+  if (targetPos !== state.positions[state.selectedPiece]) {
+    commitMove(state.selectedPiece, targetPos);
   }
 }
 

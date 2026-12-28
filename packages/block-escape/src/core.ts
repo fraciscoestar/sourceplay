@@ -44,8 +44,8 @@ export const DIFFICULTIES: Record<DifficultyKey, DifficultyConfig> = {
     maxWalls: 0,
     minEmpty: 3,
     maxEmpty: 4,
-    minOptimal: 5,
-    targetOptimal: 6,
+    minOptimal: 4,
+    targetOptimal: 5,
     revMaxStates: 12000,
     fwdMaxStates: 40000,
   },
@@ -59,8 +59,8 @@ export const DIFFICULTIES: Record<DifficultyKey, DifficultyConfig> = {
     maxWalls: 0,
     minEmpty: 3,
     maxEmpty: 4,
-    minOptimal: 9,
-    targetOptimal: 11,
+    minOptimal: 7,
+    targetOptimal: 9,
     revMaxStates: 18000,
     fwdMaxStates: 60000,
   },
@@ -74,8 +74,8 @@ export const DIFFICULTIES: Record<DifficultyKey, DifficultyConfig> = {
     maxWalls: 2,
     minEmpty: 3,
     maxEmpty: 4,
-    minOptimal: 13,
-    targetOptimal: 15,
+    minOptimal: 10,
+    targetOptimal: 12,
     revMaxStates: 24000,
     fwdMaxStates: 75000,
   },
@@ -89,8 +89,8 @@ export const DIFFICULTIES: Record<DifficultyKey, DifficultyConfig> = {
     maxWalls: 3,
     minEmpty: 3,
     maxEmpty: 4,
-    minOptimal: 16,
-    targetOptimal: 19,
+    minOptimal: 13,
+    targetOptimal: 15,
     revMaxStates: 32000,
     fwdMaxStates: 90000,
   },
@@ -116,18 +116,16 @@ export interface PieceDef {
   cells: ReadonlyArray<readonly [number, number]>;
 }
 
-export interface SlideStep {
-  targetPos: number;
-  mask: number;
-  dx: number;
-  dy: number;
-}
-
 export interface PuzzleMove {
   pieceIndex: number;
+  fromPos: number;
   targetPos: number;
-  dx: number;
-  dy: number;
+  pathPositions: number[];
+}
+
+export interface ReachNode {
+  dist: number;
+  prevPos: number;
 }
 
 export interface BlockEscapePuzzle {
@@ -142,9 +140,9 @@ export interface BlockEscapePuzzle {
   pieces: PieceDef[]; // piece 0 is always 'ball'
   initialPositions: number[]; // anchor position per piece
   optimalMoves: number;
-  // Precomputed solver lookup tables (kept fast & reusable)
-  pieceMasks: number[][]; // [pieceIndex][pos] -> interior occupancy mask (0 for pockets)
-  pieceRays: SlideStep[][][][]; // [pieceIndex][pos][dir] -> ordered legal destinations ignoring movable blocks
+  // Precomputed solver lookup tables
+  pieceMasks: number[][]; // [pieceIndex][pos] -> interior occupancy mask (0 for pockets, -1 illegal)
+  pieceAdj: number[][][]; // [pieceIndex][pos] -> valid 1-cell orthogonal neighbors ignoring movable pieces
   shapeGroups: number[][]; // groups of piece indices sharing identical ShapeId (for symmetry canonicalization)
 }
 
@@ -154,14 +152,7 @@ export interface SolveResult {
   path: PuzzleMove[];
 }
 
-export interface SlideBounds {
-  minDx: number;
-  maxDx: number;
-  minDy: number;
-  maxDy: number;
-}
-
-// Directions: 0=right(+1,0), 1=left(-1,0), 2=down(0,+1), 3=up(0,-1)
+// Directions: right, left, down, up
 const DIRS: ReadonlyArray<readonly [number, number]> = [
   [1, 0],
   [-1, 0],
@@ -171,13 +162,22 @@ const DIRS: ReadonlyArray<readonly [number, number]> = [
 
 const MAX_MOVABLE_PIECES = 10; // ball + up to 9 polyomino blocks -> <= 50-bit exact JS number key
 
-export function posToRowCol(puzzle: Pick<BlockEscapePuzzle, 'innerCols' | 'rows' | 'pocketRow' | 'leftPocketIdx' | 'rightPocketIdx'>, pos: number): { r: number; c: number } {
+export function posToRowCol(
+  puzzle: Pick<BlockEscapePuzzle, 'innerCols' | 'rows' | 'pocketRow' | 'leftPocketIdx' | 'rightPocketIdx'>,
+  pos: number
+): { r: number; c: number } {
   if (pos === puzzle.leftPocketIdx) return { r: puzzle.pocketRow, c: -1 };
   if (pos === puzzle.rightPocketIdx) return { r: puzzle.pocketRow, c: puzzle.innerCols };
   return { r: Math.floor(pos / puzzle.innerCols), c: pos % puzzle.innerCols };
 }
 
-export function rowColToPos(innerCols: number, rows: number, pocketRow: number, r: number, c: number): number | null {
+export function rowColToPos(
+  innerCols: number,
+  rows: number,
+  pocketRow: number,
+  r: number,
+  c: number
+): number | null {
   if (r === pocketRow && c === -1) return innerCols * rows;
   if (r === pocketRow && c === innerCols) return innerCols * rows + 1;
   if (r < 0 || r >= rows || c < 0 || c >= innerCols) return null;
@@ -231,13 +231,13 @@ export function buildPuzzleDefinition(
   }));
 
   const pieceMasks: number[][] = [];
-  const pieceRays: SlideStep[][][][] = [];
+  const pieceAdj: number[][][] = [];
 
   for (let p = 0; p < pieces.length; p++) {
     const isBall = p === 0;
     const cells = pieces[p].cells;
     const masks = new Array<number>(totalPositions).fill(-1);
-    const rays = new Array<SlideStep[][]>(totalPositions);
+    const adj = new Array<number[]>(totalPositions);
 
     for (let pos = 0; pos < totalPositions; pos++) {
       if (pos === leftPocketIdx || pos === rightPocketIdx) {
@@ -248,7 +248,7 @@ export function buildPuzzleDefinition(
         const m = shapePlacementMask(cells, innerCols, rows, wallMask, r, c);
         masks[pos] = m === null ? -1 : m;
       }
-      rays[pos] = [[], [], [], []];
+      adj[pos] = [];
     }
 
     for (let pos = 0; pos < totalPositions; pos++) {
@@ -256,32 +256,25 @@ export function buildPuzzleDefinition(
       const r = pos === leftPocketIdx || pos === rightPocketIdx ? pocketRow : Math.floor(pos / innerCols);
       const c = pos === leftPocketIdx ? -1 : pos === rightPocketIdx ? innerCols : pos % innerCols;
 
+      const neighbors: number[] = [];
       for (let d = 0; d < 4; d++) {
         const [dc, dr] = DIRS[d];
-        const ray: SlideStep[] = [];
-        for (let step = 1; ; step++) {
-          const nr = r + dr * step;
-          const nc = c + dc * step;
-          let nextPos: number | null;
-          if (isBall) {
-            nextPos = rowColToPos(innerCols, rows, pocketRow, nr, nc);
-          } else {
-            nextPos = nr >= 0 && nr < rows && nc >= 0 && nc < innerCols ? nr * innerCols + nc : null;
-          }
-          if (nextPos === null || masks[nextPos] === -1) break;
-          ray.push({
-            targetPos: nextPos,
-            mask: masks[nextPos],
-            dx: dc * step,
-            dy: dr * step,
-          });
+        const nr = r + dr;
+        const nc = c + dc;
+        const nextPos = isBall
+          ? rowColToPos(innerCols, rows, pocketRow, nr, nc)
+          : nr >= 0 && nr < rows && nc >= 0 && nc < innerCols
+            ? nr * innerCols + nc
+            : null;
+        if (nextPos !== null && masks[nextPos] !== -1) {
+          neighbors.push(nextPos);
         }
-        rays[pos][d] = ray;
       }
+      adj[pos] = neighbors;
     }
 
     pieceMasks.push(masks);
-    pieceRays.push(rays);
+    pieceAdj.push(adj);
   }
 
   const groupMap = new Map<ShapeId, number[]>();
@@ -309,7 +302,7 @@ export function buildPuzzleDefinition(
     initialPositions: initialPositions.slice(),
     optimalMoves,
     pieceMasks,
-    pieceRays,
+    pieceAdj,
     shapeGroups,
   };
 }
@@ -326,42 +319,95 @@ export function isSolved(puzzle: BlockEscapePuzzle, positions: number[]): boolea
   return positions[0] === puzzle.rightPocketIdx;
 }
 
-export function getPieceSlideBounds(
+/**
+ * Flood-fills every position continuously reachable by `pieceIndex` (including around corners)
+ * without moving any other piece. `startPos` is included with `{ dist: 0, prevPos: -1 }`.
+ */
+export function getPieceReachableMap(
   puzzle: BlockEscapePuzzle,
   positions: number[],
   pieceIndex: number
-): SlideBounds {
-  if (pieceIndex < 0 || pieceIndex >= puzzle.pieces.length) {
-    return { minDx: 0, maxDx: 0, minDy: 0, maxDy: 0 };
-  }
-  const pos = positions[pieceIndex];
-  const occ = computeOccupancy(puzzle, positions) ^ puzzle.pieceMasks[pieceIndex][pos];
-  const rays = puzzle.pieceRays[pieceIndex][pos];
+): Map<number, ReachNode> {
+  const result = new Map<number, ReachNode>();
+  if (pieceIndex < 0 || pieceIndex >= puzzle.pieces.length) return result;
 
-  let maxDx = 0;
-  for (const s of rays[0]) {
-    if ((s.mask & occ) !== 0) break;
-    maxDx = s.dx;
+  const startPos = positions[pieceIndex];
+  const masks = puzzle.pieceMasks[pieceIndex];
+  if (masks[startPos] === -1) return result;
+
+  const otherOcc = computeOccupancy(puzzle, positions) ^ masks[startPos];
+  const adjTable = puzzle.pieceAdj[pieceIndex];
+
+  result.set(startPos, { dist: 0, prevPos: -1 });
+  let seenMask = 1 << startPos;
+  const queue: number[] = [startPos];
+  let qHead = 0;
+
+  while (qHead < queue.length) {
+    const cur = queue[qHead++];
+    const curDist = result.get(cur)!.dist;
+    const neighbors = adjTable[cur];
+    for (let i = 0; i < neighbors.length; i++) {
+      const next = neighbors[i];
+      const bit = 1 << next;
+      if ((seenMask & bit) !== 0) continue;
+      if ((masks[next] & otherOcc) !== 0) continue;
+      seenMask |= bit;
+      result.set(next, { dist: curDist + 1, prevPos: cur });
+      queue.push(next);
+    }
   }
-  let minDx = 0;
-  for (const s of rays[1]) {
-    if ((s.mask & occ) !== 0) break;
-    minDx = s.dx;
-  }
-  let maxDy = 0;
-  for (const s of rays[2]) {
-    if ((s.mask & occ) !== 0) break;
-    maxDy = s.dy;
-  }
-  let minDy = 0;
-  for (const s of rays[3]) {
-    if ((s.mask & occ) !== 0) break;
-    minDy = s.dy;
-  }
-  return { minDx, maxDx, minDy, maxDy };
+
+  return result;
 }
 
-export function applySlide(
+/**
+ * Reconstructs the shortest 1-cell orthogonal path `[startPos, ..., targetPos]`
+ * if `targetPos` is continuously reachable by `pieceIndex`.
+ */
+export function getPieceReachablePath(
+  puzzle: BlockEscapePuzzle,
+  positions: number[],
+  pieceIndex: number,
+  targetPos: number
+): number[] | null {
+  const map = getPieceReachableMap(puzzle, positions, pieceIndex);
+  const end = map.get(targetPos);
+  if (!end) return null;
+
+  const path: number[] = [];
+  let cur = targetPos;
+  while (cur !== -1) {
+    path.push(cur);
+    cur = map.get(cur)!.prevPos;
+  }
+  path.reverse();
+  return path;
+}
+
+/**
+ * Moves `pieceIndex` to any continuously reachable position `targetPos !== positions[pieceIndex]`.
+ */
+export function applyMove(
+  puzzle: BlockEscapePuzzle,
+  positions: number[],
+  pieceIndex: number,
+  targetPos: number
+): number[] | null {
+  if (pieceIndex < 0 || pieceIndex >= puzzle.pieces.length) return null;
+  if (targetPos === positions[pieceIndex]) return null;
+  const map = getPieceReachableMap(puzzle, positions, pieceIndex);
+  if (!map.has(targetPos)) return null;
+
+  const next = positions.slice();
+  next[pieceIndex] = targetPos;
+  return next;
+}
+
+/**
+ * Moves `pieceIndex` by a single orthogonal cell step (`|dx| + |dy| === 1`).
+ */
+export function applyStep(
   puzzle: BlockEscapePuzzle,
   positions: number[],
   pieceIndex: number,
@@ -370,17 +416,23 @@ export function applySlide(
 ): number[] | null {
   if (pieceIndex < 0 || pieceIndex >= puzzle.pieces.length) return null;
   if (!Number.isInteger(dx) || !Number.isInteger(dy)) return null;
-  if ((dx === 0) === (dy === 0)) return null; // must be strictly horizontal or vertical
+  if (Math.abs(dx) + Math.abs(dy) !== 1) return null;
 
-  const bounds = getPieceSlideBounds(puzzle, positions, pieceIndex);
-  if (dx < bounds.minDx || dx > bounds.maxDx || dy < bounds.minDy || dy > bounds.maxDy) {
-    return null;
-  }
-
-  const cur = posToRowCol(puzzle, positions[pieceIndex]);
-  const targetPos = rowColToPos(puzzle.innerCols, puzzle.rows, puzzle.pocketRow, cur.r + dy, cur.c + dx);
+  const startPos = positions[pieceIndex];
+  const cur = posToRowCol(puzzle, startPos);
+  const targetPos = rowColToPos(
+    puzzle.innerCols,
+    puzzle.rows,
+    puzzle.pocketRow,
+    cur.r + dy,
+    cur.c + dx
+  );
   if (targetPos === null) return null;
-  if (puzzle.pieceMasks[pieceIndex][targetPos] === -1) return null;
+  if (!puzzle.pieceAdj[pieceIndex][startPos].includes(targetPos)) return null;
+
+  const masks = puzzle.pieceMasks[pieceIndex];
+  const otherOcc = computeOccupancy(puzzle, positions) ^ masks[startPos];
+  if ((masks[targetPos] & otherOcc) !== 0) return null;
 
   const next = positions.slice();
   next[pieceIndex] = targetPos;
@@ -419,7 +471,8 @@ function encodeCanonicalKey(
 }
 
 /**
- * Exact BFS solver over straight-line slides using symmetry-canonicalized 50-bit state keys.
+ * Exact BFS solver over continuous free-path piece moves (classic Klotski metric: moving a single
+ * piece anywhere continuously reachable — including around corners — counts as 1 move).
  * Returns shortest path to ANY winning arrangement with ball at rightPocketIdx, or null if
  * unsolvable or if `maxStates` is exceeded.
  */
@@ -434,7 +487,6 @@ export function solvePuzzle(
     return { optimalMoves: 0, firstMove: null, path: [] };
   }
 
-  // Validate start occupancy has no overlaps
   let startOcc = 0;
   for (let p = 0; p < numPieces; p++) {
     const m = puzzle.pieceMasks[p][startPositions[p]];
@@ -447,9 +499,8 @@ export function solvePuzzle(
   const parentBuf = new Int32Array(maxStates);
   const movePieceBuf = new Uint8Array(maxStates);
   const moveTargetBuf = new Uint8Array(maxStates);
-  const moveDxBuf = new Int8Array(maxStates);
-  const moveDyBuf = new Int8Array(maxStates);
   const scratch = new Uint8Array(numPieces);
+  const reachQueue = new Uint8Array(32);
 
   for (let p = 0; p < numPieces; p++) {
     stateBuf[p] = startPositions[p];
@@ -474,32 +525,59 @@ export function solvePuzzle(
     }
 
     for (let p = 0; p < numPieces; p++) {
-      const pos = stateBuf[base + p];
-      const otherOcc = occ ^ puzzle.pieceMasks[p][pos];
-      const rays = puzzle.pieceRays[p][pos];
+      const startPos = stateBuf[base + p];
+      const masks = puzzle.pieceMasks[p];
+      const otherOcc = occ ^ masks[startPos];
+      const adjTable = puzzle.pieceAdj[p];
 
-      for (let d = 0; d < 4; d++) {
-        const ray = rays[d];
-        for (let s = 0; s < ray.length; s++) {
-          const step = ray[s];
-          if ((step.mask & otherOcc) !== 0) break;
+      reachQueue[0] = startPos;
+      let rqHead = 0;
+      let rqTail = 1;
+      let seenMask = 1 << startPos;
 
-          if (p === 0 && step.targetPos === rightPocket) {
-            // Reconstruct exact shortest path immediately
-            const path: PuzzleMove[] = [
-              { pieceIndex: 0, targetPos: rightPocket, dx: step.dx, dy: step.dy },
+      while (rqHead < rqTail) {
+        const curPos = reachQueue[rqHead++];
+        const neighbors = adjTable[curPos];
+        for (let i = 0; i < neighbors.length; i++) {
+          const nextPos = neighbors[i];
+          const bit = 1 << nextPos;
+          if ((seenMask & bit) !== 0) continue;
+          if ((masks[nextPos] & otherOcc) !== 0) continue;
+
+          seenMask |= bit;
+          reachQueue[rqTail++] = nextPos;
+
+          if (p === 0 && nextPos === rightPocket) {
+            // Reconstruct compact (pieceIndex, targetPos) chain then populate full 1-cell pathPositions
+            const rawMoves: Array<{ pieceIndex: number; targetPos: number }> = [
+              { pieceIndex: 0, targetPos: rightPocket },
             ];
             let trace = head;
             while (trace > 0) {
-              path.push({
+              rawMoves.push({
                 pieceIndex: movePieceBuf[trace],
                 targetPos: moveTargetBuf[trace],
-                dx: moveDxBuf[trace],
-                dy: moveDyBuf[trace],
               });
               trace = parentBuf[trace];
             }
-            path.reverse();
+            rawMoves.reverse();
+
+            const path: PuzzleMove[] = [];
+            let sim = startPositions.slice();
+            for (const mv of rawMoves) {
+              const fromPos = sim[mv.pieceIndex];
+              const pathPositions = getPieceReachablePath(puzzle, sim, mv.pieceIndex, mv.targetPos) ?? [
+                fromPos,
+                mv.targetPos,
+              ];
+              path.push({
+                pieceIndex: mv.pieceIndex,
+                fromPos,
+                targetPos: mv.targetPos,
+                pathPositions,
+              });
+              sim[mv.pieceIndex] = mv.targetPos;
+            }
             return {
               optimalMoves: path.length,
               firstMove: path[0],
@@ -515,7 +593,7 @@ export function solvePuzzle(
           for (let k = 0; k < numPieces; k++) {
             stateBuf[nextBase + k] = stateBuf[base + k];
           }
-          stateBuf[nextBase + p] = step.targetPos;
+          stateBuf[nextBase + p] = nextPos;
 
           const key = encodeCanonicalKey(stateBuf, nextBase, numPieces, puzzle.shapeGroups, scratch);
           if (!visited.has(key)) {
@@ -523,9 +601,7 @@ export function solvePuzzle(
             depthBuf[tail] = curDepth + 1;
             parentBuf[tail] = head;
             movePieceBuf[tail] = p;
-            moveTargetBuf[tail] = step.targetPos;
-            moveDxBuf[tail] = step.dx;
-            moveDyBuf[tail] = step.dy;
+            moveTargetBuf[tail] = nextPos;
             tail++;
           }
         }
@@ -547,8 +623,8 @@ export function getOptimalHint(
 }
 
 /**
- * Bounded reverse BFS starting from a packed goal state (ball at rightPocketIdx).
- * Returns up to 3 deepest candidate start states where the ball sits in leftPocketIdx.
+ * Bounded reverse BFS starting from a packed goal state (ball at rightPocketIdx)
+ * using continuous free-path 1-move transitions.
  */
 function findDeepStartCandidates(
   puzzle: BlockEscapePuzzle,
@@ -560,6 +636,7 @@ function findDeepStartCandidates(
   const stateBuf = new Uint8Array(maxStates * numPieces);
   const depthBuf = new Int16Array(maxStates);
   const scratch = new Uint8Array(numPieces);
+  const reachQueue = new Uint8Array(32);
 
   for (let p = 0; p < numPieces; p++) {
     stateBuf[p] = goalPositions[p];
@@ -585,34 +662,47 @@ function findDeepStartCandidates(
     }
 
     for (let p = 0; p < numPieces; p++) {
-      const pos = stateBuf[base + p];
-      const otherOcc = occ ^ puzzle.pieceMasks[p][pos];
-      const rays = puzzle.pieceRays[p][pos];
+      const startPos = stateBuf[base + p];
+      const masks = puzzle.pieceMasks[p];
+      const otherOcc = occ ^ masks[startPos];
+      const adjTable = puzzle.pieceAdj[p];
 
-      for (let d = 0; d < 4; d++) {
-        const ray = rays[d];
-        for (let s = 0; s < ray.length; s++) {
-          const step = ray[s];
-          if ((step.mask & otherOcc) !== 0) break;
+      reachQueue[0] = startPos;
+      let rqHead = 0;
+      let rqTail = 1;
+      let seenMask = 1 << startPos;
+
+      while (rqHead < rqTail) {
+        const curPos = reachQueue[rqHead++];
+        const neighbors = adjTable[curPos];
+        for (let i = 0; i < neighbors.length; i++) {
+          const nextPos = neighbors[i];
+          const bit = 1 << nextPos;
+          if ((seenMask & bit) !== 0) continue;
+          if ((masks[nextPos] & otherOcc) !== 0) continue;
+
           if (tail >= maxStates) {
             head = tail;
-            d = 4;
+            rqHead = rqTail;
             p = numPieces;
             break;
           }
+
+          seenMask |= bit;
+          reachQueue[rqTail++] = nextPos;
 
           const nextBase = tail * numPieces;
           for (let k = 0; k < numPieces; k++) {
             stateBuf[nextBase + k] = stateBuf[base + k];
           }
-          stateBuf[nextBase + p] = step.targetPos;
+          stateBuf[nextBase + p] = nextPos;
 
           const key = encodeCanonicalKey(stateBuf, nextBase, numPieces, puzzle.shapeGroups, scratch);
           if (!visited.has(key)) {
             visited.add(key);
             const nd = curDepth + 1;
             depthBuf[tail] = nd;
-            if (p === 0 && step.targetPos === leftPocket && nd >= minRevDepth) {
+            if (p === 0 && nextPos === leftPocket && nd >= minRevDepth) {
               hits.push({ stateIdx: tail, revDepth: nd });
             }
             tail++;
@@ -666,10 +756,7 @@ function wallsKeepDoorwaysConnected(
   return false;
 }
 
-function pickWallCells(
-  cfg: DifficultyConfig,
-  rng: () => number
-): number[] {
+function pickWallCells(cfg: DifficultyConfig, rng: () => number): number[] {
   const count = cfg.minWalls + Math.floor(rng() * (cfg.maxWalls - cfg.minWalls + 1));
   if (count <= 0) return [];
 
@@ -687,7 +774,6 @@ function pickWallCells(
         const c = Math.floor(rng() * cfg.innerCols);
         const idx = r * cfg.innerCols + c;
         if (idx === leftDoor || idx === rightDoor || (wallMask & (1 << idx)) !== 0) continue;
-        // Prefer interior/non-adjacent walls so pockets never feel boxed straight away
         const nextMask = wallMask | (1 << idx);
         if (wallsKeepDoorwaysConnected(cfg.innerCols, cfg.rows, cfg.pocketRow, nextMask)) {
           walls.push(idx);
@@ -743,7 +829,7 @@ function packGoalBlocks(
       for (let c = 0; c < innerCols; c++) {
         const m = shapePlacementMask(cells, innerCols, rows, occ, r, c);
         if (m === null) continue;
-        if ((m & (1 << rightDoor)) !== 0) continue; // keep exit door clear for ball
+        if ((m & (1 << rightDoor)) !== 0) continue;
         valid.push({ pos: r * innerCols + c, mask: m });
       }
     }
@@ -767,7 +853,6 @@ function packGoalBlocks(
     return out;
   };
 
-  // Seed signature polyominoes so every board features interesting shapes
   const sigCount = innerCols >= 5 ? 3 : 1;
   for (let i = 0; i < sigCount; i++) {
     for (const sh of shuffle(starterPool)) {
@@ -775,7 +860,6 @@ function packGoalBlocks(
     }
   }
 
-  // Fill remaining budget while staying within the 9-block cap
   for (let step = 0; step < 12; step++) {
     const remainingCells = maxBlockCells - usedCells;
     const remainingBlocks = maxBlocks - (shapes.length - 1);
@@ -799,7 +883,6 @@ function packGoalBlocks(
       }
     }
     if (!placed) {
-      // Fallback to smaller shapes before giving up
       for (const sh of shuffle(domAndSq1)) {
         if (tryPlace(sh)) {
           placed = true;
@@ -824,7 +907,7 @@ interface FallbackSpec {
   positions: number[];
 }
 
-// Solver-verified deterministic fallbacks (each >= targetOptimal)
+// Deterministic fallbacks verified under continuous-move metric
 const FALLBACKS: Record<DifficultyKey, FallbackSpec> = {
   facil: {
     walls: [],
@@ -884,9 +967,8 @@ function buildFallbackPuzzle(difficulty: DifficultyKey): BlockEscapePuzzle {
 }
 
 /**
- * Generates a deterministic, 100% solvable Desbloqueo puzzle with exact BFS minimum move count.
- * Uses bounded Reverse BFS from a packed goal layout, then verifies true shortest path via Forward BFS
- * to ANY winning board where the ball reaches the right exit pocket.
+ * Generates a deterministic, 100% solvable Desbloqueo puzzle with exact BFS minimum move count
+ * under continuous free-path piece moves.
  */
 export function generatePuzzle(seedNum: number, difficulty: DifficultyKey): BlockEscapePuzzle {
   const cfg = DIFFICULTIES[difficulty];

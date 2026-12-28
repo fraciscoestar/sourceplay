@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <pattern id="covWallHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(33,31,26,0.32)" stroke-width="1.6"/>
+    </pattern>
+    <linearGradient id="covSq2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DFB968"/>
+      <stop offset="100%" stop-color="#C9993E"/>
+    </linearGradient>
+    <linearGradient id="covL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D5A672"/>
+      <stop offset="100%" stop-color="#BC844B"/>
+    </linearGradient>
+    <linearGradient id="covBar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E4CB8E"/>
+      <stop offset="100%" stop-color="#CFAF68"/>
+    </linearGradient>
+    <linearGradient id="covSq1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ECE0BC"/>
+      <stop offset="100%" stop-color="#D8C592"/>
+    </linearGradient>
+    <linearGradient id="covWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7F796B"/>
+      <stop offset="100%" stop-color="#625D51"/>
+    </linearGradient>
+    <radialGradient id="covBall" cx="36%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#E36352"/>
+      <stop offset="58%" stop-color="#C53828"/>
+      <stop offset="100%" stop-color="#8F2317"/>
+    </radialGradient>
+  </defs>
+  <!-- Paper background with subtle grid -->
+  <rect width="320" height="200" fill="#ECE7D6"/>
+  <g stroke="rgba(33,31,26,0.05)" stroke-width="1">
+    <line x1="0" y1="25" x2="320" y2="25"/><line x1="0" y1="50" x2="320" y2="50"/><line x1="0" y1="75" x2="320" y2="75"/>
+    <line x1="0" y1="100" x2="320" y2="100"/><line x1="0" y1="125" x2="320" y2="125"/><line x1="0" y1="150" x2="320" y2="150"/><line x1="0" y1="175" x2="320" y2="175"/>
+    <line x1="32" y1="0" x2="32" y2="200"/><line x1="64" y1="0" x2="64" y2="200"/><line x1="96" y1="0" x2="96" y2="200"/><line x1="128" y1="0" x2="128" y2="200"/>
+    <line x1="160" y1="0" x2="160" y2="200"/><line x1="192" y1="0" x2="192" y2="200"/><line x1="224" y1="0" x2="224" y2="200"/><line x1="256" y1="0" x2="256" y2="200"/><line x1="288" y1="0" x2="288" y2="200"/>
+  </g>
+  <!-- Geometry: 4x4 chamber x=88..232 (cell=36), y=28..172; pockets row=1..2 (y=64..100? Let's use 4 rows -> pocket row 1.5 centered y=82..118) -->
+  <!-- Casing shadow -->
+  <path d="M83 23 H237 V77 H273 V123 H237 V177 H83 V123 H47 V77 H83 Z" transform="translate(2.5,3.5)" fill="rgba(33,31,26,0.18)" stroke="none"/>
+  <!-- Outer machined tray casing -->
+  <path d="M83 23 H237 V77 H273 V123 H237 V177 H83 V123 H47 V77 H83 Z" fill="#CFC6AE" stroke="#211F1A" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Recessed floor + bays -->
+  <rect x="88" y="28" width="144" height="144" fill="#DFD8C4"/>
+  <rect x="52" y="82" width="36" height="36" fill="#E3DCC9"/>
+  <rect x="232" y="82" width="36" height="36" fill="#C9D8CC"/>
+  <!-- Subtle inner recess shadows -->
+  <rect x="88" y="28" width="144" height="4" fill="rgba(33,31,26,0.11)"/>
+  <rect x="88" y="28" width="4" height="54" fill="rgba(33,31,26,0.11)"/>
+  <rect x="88" y="118" width="4" height="54" fill="rgba(33,31,26,0.11)"/>
+  <rect x="52" y="82" width="36" height="4" fill="rgba(33,31,26,0.11)"/>
+  <rect x="52" y="82" width="4" height="36" fill="rgba(33,31,26,0.11)"/>
+  <rect x="232" y="82" width="36" height="4" fill="rgba(33,31,26,0.11)"/>
+  <!-- Interior hairlines + dots -->
+  <g stroke="#B8AF93" stroke-width="0.8" opacity="0.6">
+    <line x1="124" y1="28" x2="124" y2="172"/><line x1="160" y1="28" x2="160" y2="172"/><line x1="196" y1="28" x2="196" y2="172"/>
+    <line x1="88" y1="64" x2="232" y2="64"/><line x1="88" y1="100" x2="232" y2="100"/><line x1="88" y1="136" x2="232" y2="136"/>
+  </g>
+  <g fill="#5D5747" opacity="0.32">
+    <circle cx="124" cy="64" r="1.2"/><circle cx="160" cy="64" r="1.2"/><circle cx="196" cy="64" r="1.2"/>
+    <circle cx="124" cy="100" r="1.2"/><circle cx="160" cy="100" r="1.2"/><circle cx="196" cy="100" r="1.2"/>
+    <circle cx="124" cy="136" r="1.2"/><circle cx="160" cy="136" r="1.2"/><circle cx="196" cy="136" r="1.2"/>
+  </g>
+  <!-- Portal thresholds -->
+  <line x1="88" y1="86" x2="88" y2="114" stroke="#5D5747" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.5"/>
+  <line x1="232" y1="86" x2="232" y2="114" stroke="#5D5747" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.5"/>
+  <!-- Right exit emblem -->
+  <circle cx="250" cy="100" r="12" fill="none" stroke="#0B564E" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.88"/>
+  <circle cx="250" cy="100" r="8" fill="none" stroke="#0B564E" stroke-width="0.9" opacity="0.45"/>
+  <path d="M248 96 L253 100 L248 104" fill="none" stroke="#0B564E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Inner chamber stroke -->
+  <path d="M88 28 H232 V82 H268 V118 H232 V172 H88 V118 H52 V82 H88 Z" fill="none" stroke="#211F1A" stroke-width="2.2" stroke-linejoin="miter"/>
+  <!-- Fixed riveted slate wall at (0,0) -> Wait, put at col 3, row 0 -->
+  <g transform="translate(196,28)">
+    <rect x="3" y="3" width="30" height="30" rx="4" transform="translate(1.2,1.8)" fill="rgba(33,31,26,0.2)"/>
+    <rect x="3" y="3" width="30" height="30" rx="4" fill="url(#covWall)" stroke="#2A261E" stroke-width="1.8"/>
+    <rect x="3" y="3" width="30" height="30" rx="4" fill="url(#covWallHatch)"/>
+    <rect x="6" y="6" width="24" height="24" rx="2" fill="none" stroke="rgba(255,252,242,0.24)" stroke-width="0.9"/>
+    <circle cx="7.5" cy="7.5" r="1.4" fill="#B5AE9C" stroke="#2A261E" stroke-width="0.8"/>
+    <circle cx="28.5" cy="7.5" r="1.4" fill="#B5AE9C" stroke="#2A261E" stroke-width="0.8"/>
+    <circle cx="7.5" cy="28.5" r="1.4" fill="#B5AE9C" stroke="#2A261E" stroke-width="0.8"/>
+    <circle cx="28.5" cy="28.5" r="1.4" fill="#B5AE9C" stroke="#2A261E" stroke-width="0.8"/>
+  </g>
+  <!-- 2x2 golden timber block (col 0..1, row 0..1) -->
+  <g transform="translate(88,28)">
+    <rect x="3" y="3" width="66" height="66" rx="4.5" transform="translate(1.4,2)" fill="rgba(33,31,26,0.2)"/>
+    <rect x="3" y="3" width="66" height="66" rx="4.5" fill="url(#covSq2)" stroke="#2A261E" stroke-width="1.8"/>
+    <rect x="6.5" y="6.5" width="59" height="59" rx="2.5" fill="none" stroke="rgba(255,252,242,0.52)" stroke-width="1"/>
+    <circle cx="36" cy="36" r="5" fill="none" stroke="rgba(33,31,26,0.22)" stroke-width="1.8"/>
+  </g>
+  <!-- Vertical bar (col 2, row 0..1) -->
+  <g transform="translate(160,28)">
+    <rect x="3" y="3" width="30" height="66" rx="4.5" transform="translate(1.4,2)" fill="rgba(33,31,26,0.2)"/>
+    <rect x="3" y="3" width="30" height="66" rx="4.5" fill="url(#covBar)" stroke="#2A261E" stroke-width="1.8"/>
+    <rect x="6.5" y="6.5" width="23" height="59" rx="2.5" fill="none" stroke="rgba(255,252,242,0.52)" stroke-width="1"/>
+    <line x1="18" y1="27" x2="18" y2="45" stroke="rgba(33,31,26,0.22)" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <!-- L-tromino (col 2..3, row 2..3, L1 orientation) -->
+  <g transform="translate(160,100)">
+    <path d="M41 3 H67 Q69 3 69 5 V67 Q69 69 67 69 H5 Q3 69 3 67 V41 Q3 39 5 39 H37 Q39 39 39 37 V5 Q39 3 41 3 Z" transform="translate(1.4,2)" fill="rgba(33,31,26,0.2)"/>
+    <path d="M41 3 H67 Q69 3 69 5 V67 Q69 69 67 69 H5 Q3 69 3 67 V41 Q3 39 5 39 H37 Q39 39 39 37 V5 Q39 3 41 3 Z" fill="url(#covL)" stroke="#2A261E" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M44 6.5 H64 Q65.5 6.5 65.5 8 V64 Q65.5 65.5 64 65.5 H8 Q6.5 65.5 6.5 64 V44 Q6.5 42.5 8 42.5 H41 Q42.5 42.5 42.5 41 V8 Q42.5 6.5 44 6.5 Z" fill="none" stroke="rgba(255,252,242,0.52)" stroke-width="1"/>
+    <circle cx="54" cy="54" r="2.5" fill="rgba(33,31,26,0.24)"/>
+  </g>
+  <!-- Horizontal bar (col 0..1, row 3) -->
+  <g transform="translate(88,136)">
+    <rect x="3" y="3" width="66" height="30" rx="4.5" transform="translate(1.4,2)" fill="rgba(33,31,26,0.2)"/>
+    <rect x="3" y="3" width="66" height="30" rx="4.5" fill="url(#covBar)" stroke="#2A261E" stroke-width="1.8"/>
+    <rect x="6.5" y="6.5" width="59" height="23" rx="2.5" fill="none" stroke="rgba(255,252,242,0.52)" stroke-width="1"/>
+    <line x1="27" y1="18" x2="45" y2="18" stroke="rgba(33,31,26,0.22)" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <!-- Small sq1 (col 1, row 2) -->
+  <g transform="translate(124,100)">
+    <rect x="3" y="3" width="30" height="30" rx="4.5" transform="translate(1.4,2)" fill="rgba(33,31,26,0.2)"/>
+    <rect x="3" y="3" width="30" height="30" rx="4.5" fill="url(#covSq1)" stroke="#2A261E" stroke-width="1.8"/>
+    <rect x="6.5" y="6.5" width="23" height="23" rx="2.5" fill="none" stroke="rgba(255,252,242,0.52)" stroke-width="1"/>
+    <circle cx="18" cy="18" r="2.4" fill="rgba(33,31,26,0.24)"/>
+  </g>
+  <!-- Lacquered vermilion ball in left bay -->
+  <g transform="translate(70,100)">
+    <circle cx="1.2" cy="2" r="13" fill="rgba(33,31,26,0.22)"/>
+    <circle r="13" fill="url(#covBall)" stroke="#2A261E" stroke-width="2"/>
+    <circle r="9.4" fill="none" stroke="rgba(255,245,235,0.45)" stroke-width="0.9"/>
+    <ellipse cx="-4.6" cy="-5.2" rx="3.5" ry="2.2" transform="rotate(-32 -4.6 -5.2)" fill="rgba(255,250,245,0.55)"/>
+  </g>
+  <!-- Wing labels -->
+  <text x="66" y="71" font-family="monospace" font-size="6.8" font-weight="700" letter-spacing="0.5" text-anchor="middle" fill="#5D5747">INICIO</text>
+  <text x="254" y="71" font-family="monospace" font-size="6.8" font-weight="700" letter-spacing="0.5" text-anchor="middle" fill="#0B564E">SALIDA</text>
+</svg>

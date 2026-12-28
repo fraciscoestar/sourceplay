@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <rect width="320" height="200" fill="#ECE7D6"/>
+  <g stroke="rgba(33,31,26,0.055)" stroke-width="1">
+    <line x1="0" y1="25" x2="320" y2="25"/><line x1="0" y1="50" x2="320" y2="50"/><line x1="0" y1="75" x2="320" y2="75"/>
+    <line x1="0" y1="100" x2="320" y2="100"/><line x1="0" y1="125" x2="320" y2="125"/><line x1="0" y1="150" x2="320" y2="150"/><line x1="0" y1="175" x2="320" y2="175"/>
+    <line x1="32" y1="0" x2="32" y2="200"/><line x1="64" y1="0" x2="64" y2="200"/><line x1="96" y1="0" x2="96" y2="200"/><line x1="128" y1="0" x2="128" y2="200"/>
+    <line x1="160" y1="0" x2="160" y2="200"/><line x1="192" y1="0" x2="192" y2="200"/><line x1="224" y1="0" x2="224" y2="200"/><line x1="256" y1="0" x2="256" y2="200"/><line x1="288" y1="0" x2="288" y2="200"/>
+  </g>
+  <!-- Background grid dots -->
+  <g fill="#B8AF93">
+    <circle cx="64" cy="50" r="2.2"/><circle cx="112" cy="50" r="2.2"/><circle cx="160" cy="50" r="2.2"/><circle cx="208" cy="50" r="2.2"/><circle cx="256" cy="50" r="2.2"/>
+    <circle cx="64" cy="100" r="2.2"/><circle cx="112" cy="100" r="2.2"/><circle cx="160" cy="100" r="2.2"/><circle cx="208" cy="100" r="2.2"/><circle cx="256" cy="100" r="2.2"/>
+    <circle cx="64" cy="150" r="2.2"/><circle cx="112" cy="150" r="2.2"/><circle cx="160" cy="150" r="2.2"/><circle cx="208" cy="150" r="2.2"/><circle cx="256" cy="150" r="2.2"/>
+  </g>
+  <!-- Settled teal bridges (no crossings!) -->
+  <g stroke="#0F6E64" stroke-width="4.5" stroke-linecap="round">
+    <!-- (64,50) == (160,50) double -->
+    <line x1="64" y1="45.5" x2="160" y2="45.5"/>
+    <line x1="64" y1="54.5" x2="160" y2="54.5"/>
+    <!-- (160,50) - (256,50) single -->
+    <line x1="160" y1="50" x2="256" y2="50"/>
+  </g>
+  <!-- Unsettled ink bridges -->
+  <g stroke="#211F1A" stroke-width="4.5" stroke-linecap="round">
+    <!-- (160,50) - (160,150) single -->
+    <line x1="160" y1="50" x2="160" y2="150"/>
+    <line x1="64" y1="150" x2="160" y2="150"/>
+    <!-- (256,50) == (256,150) double -->
+    <line x1="251.5" y1="50" x2="251.5" y2="150"/>
+    <line x1="260.5" y1="50" x2="260.5" y2="150"/>
+  </g>
+  <!-- Islands -->
+  <g font-family="monospace" font-weight="700" font-size="19" text-anchor="middle" dominant-baseline="central">
+    <!-- (64,50): 2 satisfied -->
+    <circle cx="64" cy="50" r="19" fill="#CFE7E1" stroke="#0B564E" stroke-width="3.2"/>
+    <text x="64" y="50" fill="#0B564E">2</text>
+    <!-- (160,50): 4 satisfied -->
+    <circle cx="160" cy="50" r="19" fill="#CFE7E1" stroke="#0B564E" stroke-width="3.2"/>
+    <text x="160" y="50" fill="#0B564E">4</text>
+    <!-- (256,50): 3 satisfied -->
+    <circle cx="256" cy="50" r="19" fill="#CFE7E1" stroke="#0B564E" stroke-width="3.2"/>
+    <text x="256" y="50" fill="#0B564E">3</text>
+    <!-- (64,150): 1 satisfied -->
+    <circle cx="64" cy="150" r="19" fill="#CFE7E1" stroke="#0B564E" stroke-width="3.2"/>
+    <text x="64" y="150" fill="#0B564E">1</text>
+    <!-- (160,150): 3 active -->
+    <circle cx="160" cy="150" r="19" fill="#E1DAC3" stroke="#211F1A" stroke-width="3.2"/>
+    <text x="160" y="150" fill="#211F1A">3</text>
+    <!-- (256,150): 3 active -->
+    <circle cx="256" cy="150" r="19" fill="#E1DAC3" stroke="#211F1A" stroke-width="3.2"/>
+    <text x="256" y="150" fill="#211F1A">3</text>
+  </g>
+</svg>

@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "install:all": "npm install",
-    "dev": "concurrently \"npm run dev:selector\" \"npm run dev:sudoku\" \"npm run dev:nonogram\" \"npm run dev:wordsearch\" \"npm run dev:sliding-puzzle\" \"npm run dev:lights-out\" \"npm run dev:wordle\" \"npm run dev:block-escape\"",
+    "dev": "concurrently \"npm run dev:selector\" \"npm run dev:sudoku\" \"npm run dev:nonogram\" \"npm run dev:wordsearch\" \"npm run dev:sliding-puzzle\" \"npm run dev:lights-out\" \"npm run dev:wordle\" \"npm run dev:block-escape\" \"npm run dev:circuit\" \"npm run dev:ice-slider\" \"npm run dev:bridges\"",
     "dev:selector": "npm run dev --workspace=@sourceplay/selector",
     "dev:sudoku": "npm run dev --workspace=@sourceplay/sudoku",
     "dev:nonogram": "npm run dev --workspace=@sourceplay/nonogram",
@@ -18,6 +18,9 @@
     "dev:lights-out": "npm run dev --workspace=@sourceplay/lights-out",
     "dev:wordle": "npm run dev --workspace=@sourceplay/wordle",
     "dev:block-escape": "npm run dev --workspace=@sourceplay/block-escape",
+    "dev:circuit": "npm run dev --workspace=@sourceplay/circuit",
+    "dev:ice-slider": "npm run dev --workspace=@sourceplay/ice-slider",
+    "dev:bridges": "npm run dev --workspace=@sourceplay/bridges",
     "build:all": "npm run build --workspaces --if-present && npm run assemble",
     "assemble": "node scripts/assemble-build.js"
   },

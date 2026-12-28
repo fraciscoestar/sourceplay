@@ -1,12 +1,15 @@
 import {
   DIFFICULTIES,
   DIFF_ORDER,
-  applySlide,
+  applyMove,
+  applyStep,
   buildPuzzleDefinition,
   generatePuzzle,
   getOptimalHint,
-  getPieceSlideBounds,
+  getPieceReachableMap,
+  getPieceReachablePath,
   isSolved,
+  posToRowCol,
   solvePuzzle,
 } from './core';
 import { mulberry32, parseSeed } from './rng';
@@ -25,63 +28,64 @@ function assertEq<T>(actual: T, expected: T, msg: string): void {
   passed++;
 }
 
-// 1. Hand-built 4x4 tests: ball slide straight through, blocked by wall/piece, pocket exclusivity
-{
-  const open = buildPuzzleDefinition(
-    'facil',
-    4,
-    4,
-    1,
-    [],
-    ['ball', 'sq2'],
-    [16, 8], // ball at LEFT_POCKET, 2x2 block at row 2 col 0 (clear of row 1)
-    0
-  );
-  assert(!isSolved(open, open.initialPositions), 'not solved at left pocket');
-  const bBounds = getPieceSlideBounds(open, open.initialPositions, 0);
-  assertEq(bBounds, { minDx: 0, maxDx: 5, minDy: 0, maxDy: 0 }, 'ball slides straight across open row to right pocket');
-
-  const won = applySlide(open, open.initialPositions, 0, 5, 0);
-  assert(won !== null && isSolved(open, won), 'single straight slide solves open row');
-
-  const openRes = solvePuzzle(open, open.initialPositions);
-  assert(openRes !== null && openRes.optimalMoves === 1, 'exact optimal move count is 1');
-
-  // Yellow block cannot enter pocket
-  const blockNearDoor = buildPuzzleDefinition(
-    'facil',
-    4,
-    4,
-    1,
-    [],
-    ['ball', 'sq1'],
-    [16, 4], // sq1 at (row 1, col 0) right next to LEFT_POCKET
-    0
-  );
-  const sqBounds = getPieceSlideBounds(blockNearDoor, blockNearDoor.initialPositions, 1);
-  assertEq(sqBounds.minDx, 0, 'yellow block cannot slide left into LEFT_POCKET');
-  assert(applySlide(blockNearDoor, blockNearDoor.initialPositions, 1, -1, 0) === null, 'applySlide rejects yellow block in pocket');
-
-  // Wall blocks straight-line slide
-  const walled = buildPuzzleDefinition(
-    'facil',
-    4,
-    4,
-    1,
-    [6], // wall at row 1, col 2
-    ['ball'],
-    [16],
-    0
-  );
-  const wBounds = getPieceSlideBounds(walled, walled.initialPositions, 0);
-  assertEq(wBounds.maxDx, 2, 'wall stops ball slide');
-  assert(applySlide(walled, walled.initialPositions, 0, 3, 0) === null, 'cannot jump over wall');
-  const blockedCol = buildPuzzleDefinition('facil', 4, 4, 1, [2, 6, 10, 14], ['ball'], [16], 0);
-  assert(solvePuzzle(blockedCol, blockedCol.initialPositions) === null, 'full wall column is unsolvable');
+// Verify each consecutive pair in pathPositions is a single 1-cell orthogonal step
+function assertValidStepPath(
+  puzzle: ReturnType<typeof buildPuzzleDefinition>,
+  positions: number[],
+  pieceIndex: number,
+  pathPositions: number[],
+  label: string
+): void {
+  assert(pathPositions.length >= 2, `${label}: path length >= 2`);
+  assertEq(pathPositions[0], positions[pieceIndex], `${label}: path starts at piece pos`);
+  let sim = positions.slice();
+  for (let i = 1; i < pathPositions.length; i++) {
+    const prev = posToRowCol(puzzle, pathPositions[i - 1]);
+    const next = posToRowCol(puzzle, pathPositions[i]);
+    const dx = next.c - prev.c;
+    const dy = next.r - prev.r;
+    assertEq(Math.abs(dx) + Math.abs(dy), 1, `${label}: step ${i} is 1 orthogonal cell`);
+    const stepped = applyStep(puzzle, sim, pieceIndex, dx, dy);
+    assert(stepped !== null && stepped[pieceIndex] === pathPositions[i], `${label}: step ${i} is legal`);
+    sim = stepped!;
+  }
 }
 
-// 2. Hand-built L-tromino clearance test + symmetry canonicalization
+// 1. Hand-built 4x4 tests: around-the-corner 1-move for ball, wall blocking, pocket exclusivity
 {
+  // Ball at LEFT_POCKET (16), single wall blocking (row 1, col 2) = cell 6 -> ball goes around via row 0 or 2 in 1 MOVE!
+  const aroundWall = buildPuzzleDefinition('facil', 4, 4, 1, [6], ['ball'], [16], 0);
+  const res = solvePuzzle(aroundWall, aroundWall.initialPositions);
+  assert(res !== null && res.optimalMoves === 1, `ball navigates around wall in 1 move (got ${res?.optimalMoves})`);
+  assertValidStepPath(aroundWall, aroundWall.initialPositions, 0, res!.firstMove!.pathPositions, 'ball around wall');
+  const won = applyMove(aroundWall, aroundWall.initialPositions, 0, aroundWall.rightPocketIdx);
+  assert(won !== null && isSolved(aroundWall, won), 'single continuous move reaches RIGHT_POCKET');
+
+  // Cannot teleport through a disconnected full wall column
+  const blockedCol = buildPuzzleDefinition('facil', 4, 4, 1, [2, 6, 10, 14], ['ball'], [16], 0);
+  assert(solvePuzzle(blockedCol, blockedCol.initialPositions) === null, 'full wall column is unsolvable');
+  assert(applyMove(blockedCol, blockedCol.initialPositions, 0, blockedCol.rightPocketIdx) === null, 'cannot jump across wall');
+
+  // Yellow block cannot enter left or right pocket
+  const blockNearDoor = buildPuzzleDefinition('facil', 4, 4, 1, [], ['ball', 'sq1'], [16, 4], 0);
+  const sqReach = getPieceReachableMap(blockNearDoor, blockNearDoor.initialPositions, 1);
+  assert(!sqReach.has(blockNearDoor.leftPocketIdx), 'yellow block cannot reach LEFT_POCKET');
+  assert(!sqReach.has(blockNearDoor.rightPocketIdx), 'yellow block cannot reach RIGHT_POCKET');
+  assert(applyMove(blockNearDoor, blockNearDoor.initialPositions, 1, blockNearDoor.leftPocketIdx) === null, 'applyMove rejects pocket');
+}
+
+// 2. L-tromino moving horizontally AND vertically in a single continuous move
+{
+  const lFree = buildPuzzleDefinition('medio', 4, 5, 2, [], ['ball', 'L0'], [20, 0], 0);
+  // Move L0 from (0,0) right to (0,2) then down to (3,2) = pos 14
+  const target = 3 * 4 + 2;
+  const path = getPieceReachablePath(lFree, lFree.initialPositions, 1, target);
+  assert(path !== null && path.length === 6, `L0 reaches (3,2) in 5 1-cell steps (got ${path?.length})`);
+  assertValidStepPath(lFree, lFree.initialPositions, 1, path!, 'L0 continuous corner move');
+  const moved = applyMove(lFree, lFree.initialPositions, 1, target);
+  assert(moved !== null && moved[1] === target, 'applyMove places L0 at (3,2) in 1 move');
+
+  // Multi-move L-tromino clearance + hint strictly decreases optimal moves by 1
   const lPuzzle = buildPuzzleDefinition(
     'medio',
     4,
@@ -89,28 +93,22 @@ function assertEq<T>(actual: T, expected: T, msg: string): void {
     2,
     [],
     ['ball', 'L1', 'sq1', 'sq1'],
-    [20, 6, 8, 12], // L1 at (1,2),(2,1),(2,2) blocking row 2
+    [20, 6, 8, 12],
     0
   );
   const res = solvePuzzle(lPuzzle, lPuzzle.initialPositions);
-  assert(res !== null && res.optimalMoves >= 2, `L-tromino puzzle solvable (got ${res?.optimalMoves})`);
+  assert(res !== null && res.optimalMoves >= 1, `L-tromino puzzle solvable (got ${res?.optimalMoves})`);
   let cur = lPuzzle.initialPositions.slice();
   for (const mv of res!.path) {
-    const next = applySlide(lPuzzle, cur, mv.pieceIndex, mv.dx, mv.dy);
-    assert(next !== null, `replay step legal: piece ${mv.pieceIndex} (${mv.dx},${mv.dy})`);
+    assertValidStepPath(lPuzzle, cur, mv.pieceIndex, mv.pathPositions, 'L-puzzle replay');
+    const next = applyMove(lPuzzle, cur, mv.pieceIndex, mv.targetPos);
+    assert(next !== null, 'L-puzzle applyMove legal');
     cur = next!;
   }
-  assert(isSolved(lPuzzle, cur), 'L-tromino replay solves puzzle');
-
-  // Hint strictly reduces optimal moves by 1
-  const h = getOptimalHint(lPuzzle, lPuzzle.initialPositions);
-  assert(h !== null, 'hint exists');
-  const afterH = applySlide(lPuzzle, lPuzzle.initialPositions, h!.pieceIndex, h!.dx, h!.dy)!;
-  const res2 = solvePuzzle(lPuzzle, afterH);
-  assertEq(res2!.optimalMoves, res!.optimalMoves - 1, 'hint reduces optimal moves by exactly 1');
+  assert(isSolved(lPuzzle, cur), 'L-puzzle replay wins');
 }
 
-// 3. Benchmark & verify 20 seeds per difficulty
+// 3. Benchmark & verify 20 seeds per difficulty under continuous-move metric
 for (const diff of DIFF_ORDER) {
   const cfg = DIFFICULTIES[diff];
   let totalMs = 0;
@@ -134,26 +132,25 @@ for (const diff of DIFF_ORDER) {
     assertEq(p.rows, cfg.rows, `${diff} rows`);
     assertEq(p.initialPositions[0], p.leftPocketIdx, `${diff} seed ${seed} ball starts at LEFT_POCKET`);
     assert(p.optimalMoves >= cfg.minOptimal, `${diff} seed ${seed} optimalMoves (${p.optimalMoves}) >= ${cfg.minOptimal}`);
-    assert(p.walls.length >= cfg.minWalls && p.walls.length <= cfg.maxWalls, `${diff} seed ${seed} walls (${p.walls.length})`);
+    assert(p.walls.length >= cfg.minWalls && p.walls.length <= cfg.maxWalls, `${diff} seed ${seed} walls`);
 
-    // Independently verify exact shortest path and step-by-step legality
     const solved = solvePuzzle(p, p.initialPositions, 120000);
     assert(solved !== null, `${diff} seed ${seed} solvable`);
     assertEq(solved!.optimalMoves, p.optimalMoves, `${diff} seed ${seed} optimalMoves exact`);
 
     let cur = p.initialPositions.slice();
     for (const mv of solved!.path) {
-      const next = applySlide(p, cur, mv.pieceIndex, mv.dx, mv.dy);
-      assert(next !== null, `${diff} seed ${seed} replay step legal`);
+      assertValidStepPath(p, cur, mv.pieceIndex, mv.pathPositions, `${diff} seed ${seed}`);
+      const next = applyMove(p, cur, mv.pieceIndex, mv.targetPos);
+      assert(next !== null, `${diff} seed ${seed} applyMove legal`);
       cur = next!;
     }
     assert(isSolved(p, cur), `${diff} seed ${seed} replay wins`);
 
-    // Verify hint reduces optimal by 1 on first seed
     if (i === 0) {
       const hint = getOptimalHint(p, p.initialPositions, 120000);
       assert(hint !== null, `${diff} hint exists`);
-      const afterHint = applySlide(p, p.initialPositions, hint!.pieceIndex, hint!.dx, hint!.dy)!;
+      const afterHint = applyMove(p, p.initialPositions, hint!.pieceIndex, hint!.targetPos)!;
       const nextSolve = solvePuzzle(p, afterHint, 120000);
       assertEq(nextSolve!.optimalMoves, p.optimalMoves - 1, `${diff} hint reduces optimal moves by 1`);
     }
