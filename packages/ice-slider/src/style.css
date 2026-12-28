@@ -1,0 +1,293 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --ice-floor: #E2EDED;
+  --ice-sheen: rgba(255, 255, 255, 0.55);
+  --ice-boulder: #9C9684;
+  --ice-boulder-top: #B8B29F;
+  --ice-boulder-shade: #787262;
+  --ice-red: #C93B2B;
+  --ice-helper: #233A5E;
+  --ice-shine: rgba(255, 255, 255, 0.36);
+  --ice-line: rgba(35, 58, 94, 0.16);
+}
+
+.dark-theme {
+  --ice-floor: #212C2E;
+  --ice-sheen: rgba(160, 220, 220, 0.08);
+  --ice-boulder: #4B483E;
+  --ice-boulder-top: #5E5A4F;
+  --ice-boulder-shade: #34322B;
+  --ice-red: #E25B4A;
+  --ice-helper: #6A98DC;
+  --ice-shine: rgba(255, 255, 255, 0.28);
+  --ice-line: rgba(127, 166, 222, 0.18);
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.ice-puck-switch {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ice-puck-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+}
+
+.ice-puck-pill.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ice-puck-pill:active {
+  transform: translateY(1px);
+}
+
+.ice-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  flex-shrink: 0;
+}
+
+.ice-dot.red {
+  background: var(--ice-red);
+}
+
+.ice-dot.helper {
+  background: var(--ice-helper);
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 52dvh, 470px);
+  padding: 6px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#boardSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 48dvh;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ice-bg {
+  fill: var(--ice-floor);
+}
+
+.ice-sheen-line {
+  stroke: var(--ice-sheen);
+  stroke-width: 0.045;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.ice-grid-line {
+  stroke: var(--ice-line);
+  stroke-width: 0.025;
+  pointer-events: none;
+}
+
+.ice-outer-frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.095;
+}
+
+.ice-boulder-base {
+  fill: var(--ice-boulder);
+  stroke: var(--ink);
+  stroke-width: 0.055;
+  stroke-linejoin: round;
+}
+
+.ice-boulder-top {
+  fill: var(--ice-boulder-top);
+  pointer-events: none;
+}
+
+.ice-boulder-shade {
+  fill: var(--ice-boulder-shade);
+  pointer-events: none;
+}
+
+.ice-goal-bg {
+  fill: color-mix(in srgb, var(--teal) 16%, transparent);
+}
+
+.ice-goal-ring {
+  fill: none;
+  stroke: var(--teal-deep);
+  stroke-width: 0.05;
+  stroke-dasharray: 0.14 0.1;
+}
+
+.ice-flag-pole {
+  stroke: var(--ink);
+  stroke-width: 0.065;
+  stroke-linecap: round;
+}
+
+.ice-flag-pennant {
+  fill: var(--teal);
+  stroke: var(--ink);
+  stroke-width: 0.045;
+  stroke-linejoin: round;
+}
+
+.ice-target-dot {
+  fill: color-mix(in srgb, var(--teal) 26%, transparent);
+  stroke: var(--teal-deep);
+  stroke-width: 0.04;
+  stroke-dasharray: 0.1 0.08;
+  cursor: pointer;
+}
+
+.ice-target-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.ice-lane-line {
+  stroke: color-mix(in srgb, var(--teal) 35%, transparent);
+  stroke-width: 0.07;
+  stroke-dasharray: 0.16 0.14;
+  pointer-events: none;
+}
+
+.ice-trail {
+  stroke: var(--teal);
+  stroke-width: 0.2;
+  stroke-linecap: round;
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.ice-trail.fade {
+  opacity: 0;
+}
+
+.ice-puck {
+  cursor: pointer;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.2, 0.85, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ice-puck-body {
+  stroke: var(--ink);
+  stroke-width: 0.07;
+}
+
+.ice-puck.red .ice-puck-body {
+  fill: var(--ice-red);
+}
+
+.ice-puck.helper .ice-puck-body {
+  fill: var(--ice-helper);
+}
+
+.ice-puck-inner {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 0.04;
+  pointer-events: none;
+}
+
+.ice-puck-diamond {
+  fill: #ECE7D6;
+  stroke: var(--ink);
+  stroke-width: 0.03;
+  pointer-events: none;
+}
+
+.ice-puck-shine {
+  fill: var(--ice-shine);
+  pointer-events: none;
+}
+
+.ice-puck-select {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 0.07;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.ice-puck.active .ice-puck-select {
+  opacity: 1;
+}
+
+@keyframes iceHintPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.ice-hint-layer {
+  pointer-events: none;
+  animation: iceHintPulse 0.85s ease-in-out infinite;
+}
+
+.ice-hint-line {
+  stroke: var(--navy);
+  stroke-width: 0.1;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.ice-hint-head {
+  fill: var(--navy);
+}
+
+.ice-hint-ring {
+  fill: color-mix(in srgb, var(--amber) 24%, transparent);
+  stroke: var(--navy);
+  stroke-width: 0.065;
+  stroke-dasharray: 0.16 0.1;
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.win-optimal {
+  font-size: 11.5px;
+  margin-top: 6px;
+}

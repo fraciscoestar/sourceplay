@@ -100,4 +100,37 @@ if (fs.existsSync(blockEscapeDist)) {
   console.warn('Advertencia: Compilación de Desbloqueo no encontrada.');
 }
 
+const circuitDist = path.join(__dirname, '../packages/circuit/dist');
+const targetCircuitPath = path.join(selectorDist, 'games/circuit');
+
+if (fs.existsSync(circuitDist)) {
+  console.log(`Copiando build de Circuito de ${circuitDist} a ${targetCircuitPath}...`);
+  copyDirSync(circuitDist, targetCircuitPath);
+  console.log('¡Circuito copiado con éxito!');
+} else {
+  console.warn('Advertencia: Compilación de Circuito no encontrada.');
+}
+
+const iceSliderDist = path.join(__dirname, '../packages/ice-slider/dist');
+const targetIceSliderPath = path.join(selectorDist, 'games/ice-slider');
+
+if (fs.existsSync(iceSliderDist)) {
+  console.log(`Copiando build de Deslizar sobre Hielo de ${iceSliderDist} a ${targetIceSliderPath}...`);
+  copyDirSync(iceSliderDist, targetIceSliderPath);
+  console.log('¡Deslizar sobre Hielo copiado con éxito!');
+} else {
+  console.warn('Advertencia: Compilación de Deslizar sobre Hielo no encontrada.');
+}
+
+const bridgesDist = path.join(__dirname, '../packages/bridges/dist');
+const targetBridgesPath = path.join(selectorDist, 'games/bridges');
+
+if (fs.existsSync(bridgesDist)) {
+  console.log(`Copiando build de Puentes de ${bridgesDist} a ${targetBridgesPath}...`);
+  copyDirSync(bridgesDist, targetBridgesPath);
+  console.log('¡Puentes copiado con éxito!');
+} else {
+  console.warn('Advertencia: Compilación de Puentes no encontrada.');
+}
+
 console.log('Ensamblado completado con éxito.');

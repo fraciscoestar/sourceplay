@@ -1,0 +1,221 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --cc-wire-off: #9C947C;
+  --cc-wire-on: #0F6E64;
+  --cc-wire-loop: #B43622;
+  --cc-led-off: #C5BCA2;
+  --cc-led-on: #E7B23A;
+  --cc-tile-lock: rgba(35, 58, 94, 0.1);
+}
+
+.dark-theme {
+  --cc-wire-off: #5E5A4C;
+  --cc-wire-on: #33ACA0;
+  --cc-wire-loop: #E56A5A;
+  --cc-led-off: #3B3930;
+  --cc-led-on: #E7B23A;
+  --cc-tile-lock: rgba(127, 166, 222, 0.14);
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.cc-nodes-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 54dvh, 480px);
+  padding: 6px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#boardSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 50dvh;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cc-board-bg {
+  fill: var(--paper);
+}
+
+.cc-grid-line {
+  stroke: var(--line);
+  stroke-width: 0.02;
+  opacity: 0.7;
+}
+
+.cc-outer-frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.08;
+}
+
+.cc-outer-frame.wrap {
+  stroke: var(--teal-deep);
+  stroke-width: 0.075;
+  stroke-dasharray: 0.24 0.14;
+}
+
+.cc-wrap-notch {
+  stroke: var(--teal-deep);
+  stroke-width: 0.06;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.cc-tile {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cc-tile-hit {
+  fill: transparent;
+  transition: fill 0.12s ease;
+}
+
+.cc-tile:hover .cc-tile-hit {
+  fill: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.cc-tile.locked .cc-tile-hit {
+  fill: var(--cc-tile-lock);
+}
+
+.cc-tile.cursor .cc-tile-cursor {
+  opacity: 1;
+}
+
+.cc-tile-cursor {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 0.06;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cc-lock-pin {
+  fill: var(--navy);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.cc-tile.locked .cc-lock-pin {
+  opacity: 0.85;
+}
+
+.cc-rotator {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cc-wire-casing {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.28;
+  stroke-linecap: square;
+  stroke-linejoin: round;
+}
+
+.cc-wire-core {
+  fill: none;
+  stroke: var(--cc-wire-off);
+  stroke-width: 0.15;
+  stroke-linecap: square;
+  stroke-linejoin: round;
+  transition: stroke 0.18s ease;
+}
+
+.cc-tile.energized .cc-wire-core {
+  stroke: var(--cc-wire-on);
+}
+
+.cc-tile.in-loop .cc-wire-core {
+  stroke: var(--cc-wire-loop);
+}
+
+.cc-cap-node {
+  fill: var(--cc-led-off);
+  stroke: var(--ink);
+  stroke-width: 0.055;
+  transition: fill 0.18s ease;
+}
+
+.cc-tile.energized .cc-cap-node {
+  fill: var(--cc-led-on);
+}
+
+.cc-tile.in-loop .cc-cap-node {
+  fill: var(--cc-wire-loop);
+}
+
+.cc-source-ring {
+  fill: var(--amber);
+  stroke: var(--ink);
+  stroke-width: 0.065;
+}
+
+.cc-source-core {
+  fill: var(--ink);
+}
+
+@keyframes ccHintPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.cc-tile.hinted .cc-hint-ring {
+  opacity: 1;
+  animation: ccHintPulse 0.85s ease-in-out infinite;
+}
+
+.cc-hint-ring {
+  fill: color-mix(in srgb, var(--amber) 22%, transparent);
+  stroke: var(--navy);
+  stroke-width: 0.07;
+  stroke-dasharray: 0.18 0.12;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.win-optimal {
+  font-size: 11.5px;
+  margin-top: 6px;
+}
+
+#lockModeBtn.active {
+  background-color: var(--navy);
+  color: var(--paper);
+  border-color: var(--navy);
+}

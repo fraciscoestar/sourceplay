@@ -1,0 +1,171 @@
+@import "@sourceplay/shared/style.css";
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 54dvh, 480px);
+  padding: 6px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#boardSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 50dvh;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.br-grid-dot {
+  fill: var(--line);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.br-edge-hit {
+  stroke: transparent;
+  stroke-width: 0.44;
+  stroke-linecap: round;
+  cursor: pointer;
+  transition: stroke 0.12s ease;
+}
+
+.br-edge-group:hover .br-edge-hit {
+  stroke: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.br-bridge-line {
+  stroke: var(--ink);
+  stroke-width: 0.075;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition: stroke 0.16s ease;
+}
+
+.br-edge-group.settled .br-bridge-line {
+  stroke: var(--teal);
+}
+
+.br-edge-group.conflict .br-bridge-line,
+.br-edge-group.conflict .br-edge-hit {
+  stroke: var(--danger);
+}
+
+.br-edge-group.conflict .br-edge-hit {
+  stroke-width: 0.24;
+  opacity: 0.35;
+}
+
+@keyframes brHintPulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.br-hint-line {
+  stroke: var(--navy);
+  stroke-width: 0.14;
+  stroke-dasharray: 0.2 0.14;
+  stroke-linecap: round;
+  pointer-events: none;
+  animation: brHintPulse 0.85s ease-in-out infinite;
+}
+
+.br-hint-line.remove {
+  stroke: var(--danger);
+}
+
+.br-drag-line {
+  stroke: var(--navy);
+  stroke-width: 0.12;
+  stroke-dasharray: 0.16 0.12;
+  stroke-linecap: round;
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.br-island {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.br-island-halo {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 0.07;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.br-island.selected .br-island-halo {
+  opacity: 1;
+}
+
+.br-island.neighbor .br-island-halo {
+  stroke: var(--teal-deep);
+  stroke-dasharray: 0.12 0.09;
+  opacity: 0.75;
+}
+
+.br-island-body {
+  fill: var(--paper-deep);
+  stroke: var(--ink);
+  stroke-width: 0.06;
+  transition: fill 0.16s ease, stroke 0.16s ease;
+}
+
+.br-island.satisfied .br-island-body {
+  fill: var(--same);
+  stroke: var(--teal-deep);
+}
+
+.br-island.overloaded .br-island-body {
+  fill: color-mix(in srgb, var(--danger) 20%, var(--paper));
+  stroke: var(--danger);
+}
+
+.br-island-text {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 0.44px;
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  user-select: none;
+}
+
+.br-island.satisfied .br-island-text {
+  fill: var(--teal-deep);
+}
+
+.br-island.overloaded .br-island-text {
+  fill: var(--danger);
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.win-optimal {
+  font-size: 11.5px;
+  margin-top: 6px;
+}

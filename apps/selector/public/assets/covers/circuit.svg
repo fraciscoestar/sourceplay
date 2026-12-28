@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <rect width="320" height="200" fill="#ECE7D6"/>
+  <g stroke="rgba(33,31,26,0.06)" stroke-width="1">
+    <line x1="0" y1="20" x2="320" y2="20"/><line x1="0" y1="40" x2="320" y2="40"/><line x1="0" y1="60" x2="320" y2="60"/>
+    <line x1="0" y1="80" x2="320" y2="80"/><line x1="0" y1="100" x2="320" y2="100"/><line x1="0" y1="120" x2="320" y2="120"/>
+    <line x1="0" y1="140" x2="320" y2="140"/><line x1="0" y1="160" x2="320" y2="160"/><line x1="0" y1="180" x2="320" y2="180"/>
+    <line x1="40" y1="0" x2="40" y2="200"/><line x1="80" y1="0" x2="80" y2="200"/><line x1="120" y1="0" x2="120" y2="200"/>
+    <line x1="160" y1="0" x2="160" y2="200"/><line x1="200" y1="0" x2="200" y2="200"/><line x1="240" y1="0" x2="240" y2="200"/><line x1="280" y1="0" x2="280" y2="200"/>
+  </g>
+  <!-- Frame -->
+  <rect x="44" y="24" width="232" height="152" rx="4" fill="#ECE7D6" stroke="#211F1A" stroke-width="4"/>
+  <!-- Inner blueprint cells (5x3, cell=46.4 x 50.6) -->
+  <g stroke="#B8AF93" stroke-width="1.2" opacity="0.8">
+    <line x1="90" y1="24" x2="90" y2="176"/>
+    <line x1="136" y1="24" x2="136" y2="176"/>
+    <line x1="183" y1="24" x2="183" y2="176"/>
+    <line x1="229" y1="24" x2="229" y2="176"/>
+    <line x1="44" y1="75" x2="276" y2="75"/>
+    <line x1="44" y1="125" x2="276" y2="125"/>
+  </g>
+  <!-- Energized wire casings -->
+  <g fill="none" stroke="#211F1A" stroke-width="14" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M160 100 H67 V50 H113"/>
+    <path d="M160 100 V50 H206"/>
+    <path d="M160 100 H252 V150 H206"/>
+    <path d="M160 100 V150 H113"/>
+    <path d="M67 150 V125"/>
+    <path d="M252 50 H229"/>
+  </g>
+  <!-- Energized wire cores -->
+  <g fill="none" stroke="#0F6E64" stroke-width="7.5" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M160 100 H67 V50 H113"/>
+    <path d="M160 100 V50 H206"/>
+    <path d="M160 100 H252 V150 H206"/>
+    <path d="M160 100 V150 H113"/>
+  </g>
+  <!-- Unpowered wire cores -->
+  <g fill="none" stroke="#9C947C" stroke-width="7.5" stroke-linecap="square" stroke-linejoin="round">
+    <path d="M67 150 V125"/>
+    <path d="M252 50 H229"/>
+  </g>
+  <!-- Lit socket nodes -->
+  <g stroke="#211F1A" stroke-width="2.5">
+    <circle cx="113" cy="50" r="8.5" fill="#E7B23A"/>
+    <circle cx="206" cy="50" r="8.5" fill="#E7B23A"/>
+    <circle cx="206" cy="150" r="8.5" fill="#E7B23A"/>
+    <circle cx="113" cy="150" r="8.5" fill="#E7B23A"/>
+    <circle cx="67" cy="150" r="8.5" fill="#C5BCA2"/>
+    <circle cx="252" cy="50" r="8.5" fill="#C5BCA2"/>
+  </g>
+  <!-- Center power source diamond -->
+  <polygon points="160,82 178,100 160,118 142,100" fill="#E7B23A" stroke="#211F1A" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="160" cy="100" r="4.5" fill="#211F1A"/>
+</svg>

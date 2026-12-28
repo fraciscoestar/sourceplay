@@ -1,23 +1,57 @@
 @import "@sourceplay/shared/style.css";
 
 :root, .light-theme {
-  --be-ball: #C93B2B;
-  --be-ball-shine: rgba(255, 255, 255, 0.35);
-  --be-block-gold: #E7B23A;
-  --be-block-ochre: #DF9E2C;
-  --be-block-amber: #EFC663;
-  --be-block-sand: #F1D996;
-  --be-wall-bg: #C8BF9E;
+  --be-floor: #DFD8C4;
+  --be-tray-rim: #CFC6AE;
+  --be-recess-shadow: rgba(33, 31, 26, 0.11);
+  --be-shadow: rgba(33, 31, 26, 0.20);
+  --be-piece-stroke: #2A261E;
+  --be-inlay: rgba(255, 252, 242, 0.52);
+  --be-mark: rgba(33, 31, 26, 0.22);
+  --be-sq2-top: #DFB968;
+  --be-sq2-bot: #C9993E;
+  --be-l-top: #D5A672;
+  --be-l-bot: #BC844B;
+  --be-bar-top: #E4CB8E;
+  --be-bar-bot: #CFAF68;
+  --be-sq1-top: #ECE0BC;
+  --be-sq1-bot: #D8C592;
+  --be-wall-top: #7F796B;
+  --be-wall-bot: #625D51;
+  --be-wall-hatch: rgba(33, 31, 26, 0.30);
+  --be-wall-rivet: #B5AE9C;
+  --be-ball-hi: #E36352;
+  --be-ball-mid: #C53828;
+  --be-ball-lo: #8F2317;
+  --be-ball-ring: rgba(255, 245, 235, 0.45);
+  --be-ball-shine: rgba(255, 250, 245, 0.55);
 }
 
 .dark-theme {
-  --be-ball: #E25B4A;
-  --be-ball-shine: rgba(255, 255, 255, 0.28);
-  --be-block-gold: #C99318;
-  --be-block-ochre: #B57F14;
-  --be-block-amber: #D2A233;
-  --be-block-sand: #BC9944;
-  --be-wall-bg: #3B3830;
+  --be-floor: #141310;
+  --be-tray-rim: #2E2C26;
+  --be-recess-shadow: rgba(0, 0, 0, 0.45);
+  --be-shadow: rgba(0, 0, 0, 0.52);
+  --be-piece-stroke: #0E0D0B;
+  --be-inlay: rgba(255, 244, 218, 0.22);
+  --be-mark: rgba(14, 13, 11, 0.38);
+  --be-sq2-top: #C9983A;
+  --be-sq2-bot: #A67822;
+  --be-l-top: #BC854F;
+  --be-l-bot: #996334;
+  --be-bar-top: #CCA95C;
+  --be-bar-bot: #AA863E;
+  --be-sq1-top: #B89E68;
+  --be-sq1-bot: #947C4B;
+  --be-wall-top: #46433B;
+  --be-wall-bot: #312F29;
+  --be-wall-hatch: rgba(0, 0, 0, 0.38);
+  --be-wall-rivet: #787366;
+  --be-ball-hi: #F07464;
+  --be-ball-mid: #D64838;
+  --be-ball-lo: #97291E;
+  --be-ball-ring: rgba(255, 245, 235, 0.40);
+  --be-ball-shine: rgba(255, 250, 245, 0.48);
 }
 
 body.sp-game-page .app {
@@ -34,9 +68,8 @@ body.sp-game-page .app {
 }
 
 .board-wrap {
-  width: 100%;
-  max-width: min(100%, 54dvh * 1.45, 520px);
-  padding: 8px;
+  width: min(100%, calc(48dvh * var(--be-aspect, 1.4)), 520px);
+  padding: 10px;
   margin: auto;
   display: flex;
   align-items: center;
@@ -47,57 +80,167 @@ body.sp-game-page .app {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 46dvh;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   overflow: visible;
 }
 
+/* Reactive SVG gradient stops (respond live to theme toggles) */
+.be-stop-wall-top { stop-color: var(--be-wall-top); }
+.be-stop-wall-bot { stop-color: var(--be-wall-bot); }
+.be-stop-sq2-top { stop-color: var(--be-sq2-top); }
+.be-stop-sq2-bot { stop-color: var(--be-sq2-bot); }
+.be-stop-l-top { stop-color: var(--be-l-top); }
+.be-stop-l-bot { stop-color: var(--be-l-bot); }
+.be-stop-bar-top { stop-color: var(--be-bar-top); }
+.be-stop-bar-bot { stop-color: var(--be-bar-bot); }
+.be-stop-sq1-top { stop-color: var(--be-sq1-top); }
+.be-stop-sq1-bot { stop-color: var(--be-sq1-bot); }
+.be-stop-ball-hi { stop-color: var(--be-ball-hi); }
+.be-stop-ball-mid { stop-color: var(--be-ball-mid); }
+.be-stop-ball-lo { stop-color: var(--be-ball-lo); }
+
+/* Tray casing & recessed floor */
+.be-tray-shadow {
+  fill: var(--be-shadow);
+  pointer-events: none;
+}
+
+.be-tray-casing {
+  fill: var(--be-tray-rim);
+  stroke: var(--ink);
+  stroke-width: 0.065;
+  stroke-linejoin: round;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
 .be-chamber-bg {
-  fill: var(--paper);
+  fill: var(--be-floor);
+  transition: fill 0.25s ease;
 }
 
 .be-pocket-bg {
-  fill: var(--paper-deep);
+  fill: color-mix(in srgb, var(--be-floor) 82%, var(--paper-deep));
+  transition: fill 0.25s ease;
 }
 
 .be-pocket-exit {
-  fill: color-mix(in srgb, var(--teal) 14%, var(--paper-deep));
+  fill: color-mix(in srgb, var(--teal) 15%, var(--be-floor));
+  transition: fill 0.25s ease;
+}
+
+.be-recess-shadow {
+  fill: var(--be-recess-shadow);
+  pointer-events: none;
 }
 
 .be-grid-line {
   stroke: var(--line);
-  stroke-width: 0.025;
+  stroke-width: 0.018;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.be-grid-dot {
+  fill: var(--ink-soft);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.be-portal-line {
+  stroke: var(--ink-soft);
+  stroke-width: 0.028;
+  stroke-dasharray: 0.09 0.09;
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .be-outer-wall {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 0.095;
+  stroke-width: 0.06;
   stroke-linecap: square;
   stroke-linejoin: miter;
+}
+
+.be-start-ring {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 0.032;
+  stroke-dasharray: 0.11 0.09;
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .be-exit-ring {
   fill: none;
   stroke: var(--teal-deep);
-  stroke-width: 0.045;
-  stroke-dasharray: 0.14 0.1;
+  stroke-width: 0.04;
+  stroke-dasharray: 0.12 0.09;
   opacity: 0.85;
+  pointer-events: none;
 }
 
-.be-exit-arrow {
+.be-exit-ring-inner {
+  fill: none;
+  stroke: var(--teal-deep);
+  stroke-width: 0.02;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.be-exit-chevron {
+  fill: none;
+  stroke: var(--teal-deep);
+  stroke-width: 0.065;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.be-wing-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.165px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-anchor: middle;
+  fill: var(--ink-soft);
+  pointer-events: none;
+  user-select: none;
+}
+
+.be-wing-label.exit {
   fill: var(--teal-deep);
-  opacity: 0.85;
 }
 
+/* Bolted architectural slate fixed walls */
 .be-wall-tile {
-  fill: url(#beWallHatch);
-  stroke: var(--ink);
-  stroke-width: 0.06;
+  fill: url(#beGradWall);
+  stroke: var(--be-piece-stroke);
+  stroke-width: 0.05;
 }
 
+.be-wall-hatch {
+  fill: url(#beWallHatch);
+  pointer-events: none;
+}
+
+.be-wall-inlay {
+  fill: none;
+  stroke: rgba(255, 252, 242, 0.22);
+  stroke-width: 0.022;
+  pointer-events: none;
+}
+
+.be-wall-rivet {
+  fill: var(--be-wall-rivet);
+  stroke: var(--be-piece-stroke);
+  stroke-width: 0.022;
+  pointer-events: none;
+}
+
+/* Crafted timber polyominoes & lacquered enamel ball */
 .be-piece {
   cursor: grab;
   -webkit-tap-highlight-color: transparent;
@@ -107,53 +250,107 @@ body.sp-game-page .app {
   cursor: grabbing;
 }
 
-.be-block-shape {
-  stroke: var(--ink);
-  stroke-width: 0.06;
-  stroke-linejoin: round;
-  transition: filter 0.12s ease, stroke 0.12s ease, stroke-width 0.12s ease;
+.be-block-shadow {
+  fill: var(--be-shadow);
+  pointer-events: none;
+  transition: opacity 0.12s ease;
 }
 
-.be-piece:hover .be-block-shape {
+.be-piece.dragging .be-block-shadow {
+  opacity: 0.65;
+}
+
+.be-select-halo {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 0.095;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+
+.be-piece.selected .be-select-halo {
+  opacity: 0.92;
+}
+
+.be-block-shape {
+  stroke: var(--be-piece-stroke);
+  stroke-width: 0.05;
+  stroke-linejoin: round;
+  transition: filter 0.12s ease;
+}
+
+.be-piece:hover .be-block-shape,
+.be-piece.dragging .be-block-shape {
   filter: brightness(1.05);
 }
 
 .be-piece.shape-sq2 .be-block-shape {
-  fill: var(--be-block-gold);
+  fill: url(#beGradSq2);
 }
 
 .be-piece.shape-L .be-block-shape {
-  fill: var(--be-block-ochre);
+  fill: url(#beGradL);
 }
 
 .be-piece.shape-bar .be-block-shape {
-  fill: var(--be-block-amber);
+  fill: url(#beGradBar);
 }
 
 .be-piece.shape-sq1 .be-block-shape {
-  fill: var(--be-block-sand);
+  fill: url(#beGradSq1);
+}
+
+.be-block-inlay {
+  fill: none;
+  stroke: var(--be-inlay);
+  stroke-width: 0.026;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.be-block-mark {
+  fill: var(--be-mark);
+  stroke: none;
+  pointer-events: none;
+}
+
+.be-block-mark-stroke {
+  fill: none;
+  stroke: var(--be-mark);
+  stroke-width: 0.045;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.be-ball-shadow {
+  fill: var(--be-shadow);
+  pointer-events: none;
 }
 
 .be-ball-body {
-  fill: var(--be-ball);
-  stroke: var(--ink);
-  stroke-width: 0.065;
-  transition: filter 0.12s ease, stroke 0.12s ease, stroke-width 0.12s ease;
+  fill: url(#beGradBall);
+  stroke: var(--be-piece-stroke);
+  stroke-width: 0.052;
+  transition: filter 0.12s ease;
 }
 
-.be-piece:hover .be-ball-body {
+.be-piece:hover .be-ball-body,
+.be-piece.dragging .be-ball-body {
   filter: brightness(1.06);
+}
+
+.be-ball-ring {
+  fill: none;
+  stroke: var(--be-ball-ring);
+  stroke-width: 0.024;
+  pointer-events: none;
 }
 
 .be-ball-shine {
   fill: var(--be-ball-shine);
   pointer-events: none;
-}
-
-.be-piece.selected .be-block-shape,
-.be-piece.selected .be-ball-body {
-  stroke: var(--navy);
-  stroke-width: 0.09;
 }
 
 /* Hint ghost & directional line */
@@ -168,7 +365,7 @@ body.sp-game-page .app {
 }
 
 .be-hint-ghost {
-  fill: color-mix(in srgb, var(--teal) 22%, transparent);
+  fill: color-mix(in srgb, var(--teal) 20%, transparent);
   stroke: var(--navy);
   stroke-width: 0.06;
   stroke-dasharray: 0.16 0.1;
@@ -178,6 +375,7 @@ body.sp-game-page .app {
   stroke: var(--navy);
   stroke-width: 0.085;
   stroke-linecap: round;
+  stroke-linejoin: round;
   fill: none;
 }
 

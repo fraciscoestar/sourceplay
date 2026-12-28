@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Desbloqueo — SourcePlay</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23211F1A'/%3E%3Crect x='15' y='6' width='11' height='20' rx='3' fill='%23E7B23A'/%3E%3Ccircle cx='9.5' cy='16' r='5.5' fill='%23D64535'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232A261E'/%3E%3Crect x='15' y='6' width='11' height='20' rx='3' fill='%23DFB968' stroke='%232A261E' stroke-width='1.5'/%3E%3Ccircle cx='9.5' cy='16' r='5.5' fill='%23C53828'/%3E%3C/svg%3E">
   <link class="game-stylesheet" rel="stylesheet" href="/src/style.css">
   <script>
     (function() {
@@ -15,8 +15,10 @@
           localStorage.setItem('sourceplay-theme', themeParam);
         }
       } catch (e) {}
-      var savedTheme = localStorage.getItem('sourceplay-theme');
-      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var savedTheme = null;
+      try { savedTheme = localStorage.getItem('sourceplay-theme'); } catch (e) {}
+      var prefersDark = false;
+      try { prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
       if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
         document.documentElement.classList.add('dark-theme');
         document.documentElement.classList.remove('light-theme');
@@ -116,16 +118,17 @@
       <h2 id="helpModalTitle">Cómo jugar</h2>
       <section class="help-section">
         <h3>Objetivo</h3>
-        <p>Lleva la <b>bola roja</b> desde el hueco izquierdo hasta la salida derecha. Solo la bola puede entrar en los huecos laterales; los bloques amarillos se mueven dentro de la cámara y los muros rayados son fijos.</p>
+        <p>Lleva la <b>bola roja</b> desde la bahía de inicio hasta la salida derecha. Solo la bola puede entrar en las bahías laterales; los bloques de madera se deslizan dentro de la bandeja y los bloques oscuros remachados permanecen fijos.</p>
       </section>
       <section class="help-section">
         <h3>Movimientos</h3>
-        <p>Deslizar una pieza cualquier distancia en línea recta (horizontal o vertical) cuenta como <b>1 movimiento</b>.</p>
+        <p>Puedes mover una pieza a cualquier posición alcanzable sin soltarla (incluso doblando esquinas, como izquierda y arriba) y todo cuenta como <b>1 movimiento</b>.</p>
       </section>
       <section class="help-section">
         <h3>Controles</h3>
-        <p><b>Arrastrar:</b> mueve la bola o cualquier bloque en línea recta.</p>
-        <p><b>Teclado:</b> <b>Tab</b> cambia de pieza, <b>B</b> selecciona la bola, <b>Flechas / WASD</b> desplazan 1 casilla y <b>Mayús + Flechas</b> deslizan al máximo.</p>
+        <p><b>Arrastrar:</b> mueve la bola o cualquier bloque libremente por el espacio disponible, incluso doblando esquinas.</p>
+        <p><b>Tocar destino:</b> con una pieza seleccionada, pulsa cualquier casilla libre alcanzable para llevarla allí en 1 movimiento.</p>
+        <p><b>Teclado:</b> <b>Tab</b> cambia de pieza, <b>B</b> selecciona la bola, <b>Flechas / WASD</b> desplazan 1 casilla (los pasos seguidos con la misma pieza cuentan como 1 movimiento) y <b>Mayús + Flechas</b> deslizan al máximo en línea recta.</p>
         <p><b>H:</b> muestra la siguiente jugada óptima. <b>Ctrl+Z / Ctrl+Y (o Ctrl+Shift+Z):</b> deshacer y rehacer.</p>
       </section>
       <div class="modal-actions-row">

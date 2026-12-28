@@ -56,7 +56,28 @@ const GAMES_REGISTRY: GameInfo[] = [
     title: 'Desbloqueo',
     description: 'Desliza los bloques de distintas formas para abrir paso y llevar la bola hasta la salida en los mínimos movimientos.',
     url: import.meta.env.DEV ? 'http://localhost:5180/' : './games/block-escape/index.html',
-    imageUrl: './assets/covers/block-escape.png'
+    imageUrl: './assets/covers/block-escape.svg'
+  },
+  {
+    id: 'circuit',
+    title: 'Circuito',
+    description: 'Gira los cables del plano hasta energizar todos los nodos desde la fuente sin crear bucles. Bordes unidos en Experto.',
+    url: import.meta.env.DEV ? 'http://localhost:5181/' : './games/circuit/index.html',
+    imageUrl: './assets/covers/circuit.svg'
+  },
+  {
+    id: 'ice-slider',
+    title: 'Deslizar sobre Hielo',
+    description: 'Impulsa la ficha sobre el hielo hasta detenerla en la bandera en los mínimos deslizamientos. Dos fichas en Difícil y Experto.',
+    url: import.meta.env.DEV ? 'http://localhost:5182/' : './games/ice-slider/index.html',
+    imageUrl: './assets/covers/ice-slider.svg'
+  },
+  {
+    id: 'bridges',
+    title: 'Puentes',
+    description: 'Conecta todas las islas con puentes simples o dobles sin cruzarlos hasta igualar cada número en un único grupo.',
+    url: import.meta.env.DEV ? 'http://localhost:5183/' : './games/bridges/index.html',
+    imageUrl: './assets/covers/bridges.svg'
   }
 ];
 
