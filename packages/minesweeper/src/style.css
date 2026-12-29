@@ -1,0 +1,220 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --ms-cover: #D8D0B8;
+  --ms-cover-hi: #EAE4D2;
+  --ms-cover-lo: #B5AC92;
+  --ms-open: #F3EFE3;
+  --ms-grid-line: rgba(33, 31, 26, 0.24);
+  --ms-n1: #233A5E;
+  --ms-n2: #0F6E64;
+  --ms-n3: #B43622;
+  --ms-n4: #5C3A6E;
+  --ms-n5: #8E4A1D;
+  --ms-n6: #1D6E7C;
+  --ms-n7: #211F1A;
+  --ms-n8: #615B4C;
+}
+
+.dark-theme {
+  --ms-cover: #34322B;
+  --ms-cover-hi: #444138;
+  --ms-cover-lo: #1F1E19;
+  --ms-open: #1F1E1A;
+  --ms-grid-line: rgba(236, 231, 214, 0.16);
+  --ms-n1: #7FA6DE;
+  --ms-n2: #4DB6AC;
+  --ms-n3: #E57363;
+  --ms-n4: #C09AD6;
+  --ms-n5: #E09C63;
+  --ms-n6: #6BC5D4;
+  --ms-n7: #ECE7D6;
+  --ms-n8: #A39D89;
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.ms-tool-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ms-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ms-tool-pill.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ms-tool-pill svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 51dvh, 470px);
+  padding: 6px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-board {
+  display: grid;
+  width: 100%;
+  aspect-ratio: var(--ms-aspect, 1);
+  grid-template-columns: repeat(var(--ms-cols, 12), 1fr);
+  grid-template-rows: repeat(var(--ms-rows, 12), 1fr);
+  border: 2.5px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--ms-grid-line);
+  gap: 1px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.ms-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: var(--ms-cover);
+  box-shadow: inset 1.5px 1.5px 0 var(--ms-cover-hi), inset -1.5px -1.5px 0 var(--ms-cover-lo);
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--ink);
+}
+
+.ms-cell:hover:not(.revealed) {
+  filter: brightness(1.04);
+}
+
+.ms-cell.revealed {
+  background: var(--ms-open);
+  box-shadow: none;
+  cursor: default;
+}
+
+.ms-cell.revealed.num {
+  cursor: pointer;
+}
+
+.ms-cell-num {
+  font-size: 62cqw;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.ms-cell.n-1 .ms-cell-num { color: var(--ms-n1); }
+.ms-cell.n-2 .ms-cell-num { color: var(--ms-n2); }
+.ms-cell.n-3 .ms-cell-num { color: var(--ms-n3); }
+.ms-cell.n-4 .ms-cell-num { color: var(--ms-n4); }
+.ms-cell.n-5 .ms-cell-num { color: var(--ms-n5); }
+.ms-cell.n-6 .ms-cell-num { color: var(--ms-n6); }
+.ms-cell.n-7 .ms-cell-num { color: var(--ms-n7); }
+.ms-cell.n-8 .ms-cell-num { color: var(--ms-n8); }
+
+@keyframes msStartPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--teal) 50%, transparent); }
+  50% { box-shadow: inset 0 0 0 2.5px var(--teal-deep); }
+}
+
+.ms-cell.ms-start-cell {
+  background: color-mix(in srgb, var(--teal) 24%, var(--ms-cover));
+  animation: msStartPulse 1.2s ease-in-out infinite;
+}
+
+.ms-start-dot {
+  width: 38%;
+  height: 38%;
+  border-radius: 50%;
+  background: var(--teal-deep);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+@keyframes msHintPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--navy) 45%, transparent); }
+  50% { box-shadow: inset 0 0 0 3px var(--navy); }
+}
+
+.ms-cell.hinted {
+  animation: msHintPulse 0.85s ease-in-out infinite;
+  z-index: 3;
+}
+
+.ms-cell.boom {
+  background: var(--danger) !important;
+  color: var(--paper);
+}
+
+.ms-cell.wrong-flag {
+  background: color-mix(in srgb, var(--danger) 28%, var(--ms-open));
+}
+
+.ms-icon {
+  width: 66%;
+  height: 66%;
+  display: block;
+  pointer-events: none;
+}
+
+.ms-flag-pole { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.ms-flag-cloth { fill: var(--danger); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.ms-mine-body { fill: var(--ink); }
+.ms-cell.boom .ms-mine-body { fill: var(--paper); }
+.ms-mine-spike { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.ms-cell.boom .ms-mine-spike { stroke: var(--paper); }
+.ms-wrong-x { stroke: var(--danger); stroke-width: 2.6; stroke-linecap: round; }
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-mines-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

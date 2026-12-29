@@ -133,4 +133,24 @@ if (fs.existsSync(bridgesDist)) {
   console.warn('Advertencia: Compilación de Puentes no encontrada.');
 }
 
+const extraGames = [
+  ['queens', 'Coronas'],
+  ['minesweeper', 'Buscaminas Sin Suerte'],
+  ['binary', 'Binario'],
+  ['spelling-bee', 'Panal de Letras'],
+  ['codebreaker', 'Código Secreto'],
+];
+
+for (const [id, label] of extraGames) {
+  const src = path.join(__dirname, `../packages/${id}/dist`);
+  const dest = path.join(selectorDist, `games/${id}`);
+  if (fs.existsSync(src)) {
+    console.log(`Copiando build de ${label} de ${src} a ${dest}...`);
+    copyDirSync(src, dest);
+    console.log(`¡${label} copiado con éxito!`);
+  } else {
+    console.warn(`Advertencia: Compilación de ${label} no encontrada.`);
+  }
+}
+
 console.log('Ensamblado completado con éxito.');

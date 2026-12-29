@@ -1,0 +1,222 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --q-inner-line: rgba(33, 31, 26, 0.22);
+  --q-reg-0: #E8D5C4;
+  --q-reg-1: #C8DDD7;
+  --q-reg-2: #E8DFB5;
+  --q-reg-3: #D4CFE2;
+  --q-reg-4: #D8E2C6;
+  --q-reg-5: #E6C9C9;
+  --q-reg-6: #C8D7E4;
+  --q-reg-7: #E4CFC0;
+  --q-reg-8: #D8D2C5;
+  --q-x-color: rgba(33, 31, 26, 0.56);
+  --q-crown-fill: #211F1A;
+}
+
+.dark-theme {
+  --q-inner-line: rgba(236, 231, 214, 0.16);
+  --q-reg-0: #4A382B;
+  --q-reg-1: #23403B;
+  --q-reg-2: #4A4324;
+  --q-reg-3: #36304A;
+  --q-reg-4: #31412A;
+  --q-reg-5: #4A2E30;
+  --q-reg-6: #26384A;
+  --q-reg-7: #483529;
+  --q-reg-8: #38352E;
+  --q-x-color: rgba(236, 231, 214, 0.55);
+  --q-crown-fill: #ECE7D6;
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.q-autox-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.q-autox-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.q-autox-pill:hover {
+  background: var(--paper);
+}
+
+.q-autox-pill.active {
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
+  color: var(--paper);
+}
+
+.q-autox-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: transparent;
+}
+
+.q-autox-pill.active .q-autox-dot {
+  background: currentColor;
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 50dvh, 450px);
+  padding: 8px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.q-board {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  grid-template-columns: repeat(var(--q-size, 7), 1fr);
+  grid-template-rows: repeat(var(--q-size, 7), 1fr);
+  border: 3px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  background: var(--ink);
+}
+
+.q-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-top: 1px solid var(--q-inner-line);
+  border-left: 1px solid var(--q-inner-line);
+  background: var(--q-reg-0);
+  color: var(--ink);
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 0.1s ease, box-shadow 0.12s ease;
+}
+
+.q-cell.r-0 { background: var(--q-reg-0); }
+.q-cell.r-1 { background: var(--q-reg-1); }
+.q-cell.r-2 { background: var(--q-reg-2); }
+.q-cell.r-3 { background: var(--q-reg-3); }
+.q-cell.r-4 { background: var(--q-reg-4); }
+.q-cell.r-5 { background: var(--q-reg-5); }
+.q-cell.r-6 { background: var(--q-reg-6); }
+.q-cell.r-7 { background: var(--q-reg-7); }
+.q-cell.r-8 { background: var(--q-reg-8); }
+
+.q-cell.bt { border-top: 2.5px solid var(--ink); }
+.q-cell.bl { border-left: 2.5px solid var(--ink); }
+.q-cell.first-row { border-top: 0; }
+.q-cell.first-col { border-left: 0; }
+
+.q-cell:hover {
+  filter: brightness(0.95);
+}
+
+.dark-theme .q-cell:hover {
+  filter: brightness(1.12);
+}
+
+.q-cell.cursor {
+  box-shadow: inset 0 0 0 2.5px var(--navy);
+  z-index: 2;
+}
+
+.q-cell.conflict {
+  box-shadow: inset 0 0 0 3px var(--danger);
+  z-index: 3;
+}
+
+.q-cell.conflict::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--danger) 24%, transparent);
+  pointer-events: none;
+}
+
+@keyframes qHintPulse {
+  0%, 100% { box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--navy) 45%, transparent); }
+  50% { box-shadow: inset 0 0 0 3.5px var(--navy); }
+}
+
+.q-cell.hinted {
+  animation: qHintPulse 0.85s ease-in-out infinite;
+  z-index: 4;
+}
+
+.q-cell.hinted.remove {
+  box-shadow: inset 0 0 0 3.5px var(--danger);
+  animation: none;
+}
+
+.q-x {
+  width: 40%;
+  height: 40%;
+  stroke: var(--q-x-color);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.q-crown {
+  width: 66%;
+  height: 66%;
+  position: relative;
+  z-index: 1;
+  fill: var(--amber);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(33, 31, 26, 0.25));
+}
+
+.q-cell.conflict .q-crown {
+  fill: var(--danger);
+  stroke: var(--paper);
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
