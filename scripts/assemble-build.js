@@ -139,6 +139,12 @@ const extraGames = [
   ['binary', 'Binario'],
   ['spelling-bee', 'Panal de Letras'],
   ['codebreaker', 'Código Secreto'],
+  ['akari', 'Ilumina'],
+  ['tents', 'Tiendas y Árboles'],
+  ['number-sums', 'Sumas de Cuadrícula'],
+  ['zip', 'Camino Numérico'],
+  ['powers-2048', '2048 de Papel'],
+  ['word-ladder', 'Escalera de Palabras'],
 ];
 
 for (const [id, label] of extraGames) {

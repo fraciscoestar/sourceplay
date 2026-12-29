@@ -27,7 +27,9 @@ interface GameState {
   outerOrder: string[];
   currentInput: string;
   foundSet: Set<string>;
-  foundDisplay: Array<{ norm: string; display: string; isPangram: boolean }>;
+  foundDisplay: Array<{ norm: string; display: string; isPangram: boolean; isBonus: boolean }>;
+  coreFoundCount: number;
+  bonusFoundCount: number;
   score: number;
   winModalShown: boolean;
   masterModalShown: boolean;
@@ -244,7 +246,10 @@ function renderProgressAndFound(): void {
   const targetPct = puzzle.totalScore > 0 ? Math.min(100, (puzzle.winTarget / puzzle.totalScore) * 100) : 50;
   targetMarkEl.style.left = `${targetPct}%`;
 
-  wordsLabelEl.textContent = `Palabras: ${foundDisplay.length}/${puzzle.validWords.size}`;
+  wordsLabelEl.textContent =
+    state.bonusFoundCount > 0
+      ? `Palabras: ${state.coreFoundCount}/${puzzle.validWords.size} (+${state.bonusFoundCount})`
+      : `Palabras: ${state.coreFoundCount}/${puzzle.validWords.size}`;
   targetLabelEl.textContent = `Meta: ${puzzle.winTarget} pts`;
 
   foundChipsEl.innerHTML = '';
@@ -258,7 +263,8 @@ function renderProgressAndFound(): void {
     for (let i = foundDisplay.length - 1; i >= 0; i--) {
       const item = foundDisplay[i];
       const chip = document.createElement('span');
-      chip.className = `sb-chip${item.isPangram ? ' pangram' : ''}`;
+      chip.className = `sb-chip${item.isPangram ? ' pangram' : ''}${item.isBonus ? ' bonus' : ''}`;
+      if (item.isBonus) chip.title = 'Palabra extra';
       chip.textContent = item.display;
       foundChipsEl.appendChild(chip);
     }
@@ -268,7 +274,10 @@ function renderProgressAndFound(): void {
 function openWordsModal(): void {
   if (!state) return;
   const sorted = state.foundDisplay.slice().sort((a, b) => a.display.localeCompare(b.display, 'es'));
-  wordsModalSubEl.textContent = `${sorted.length} de ${state.puzzle.validWords.size} palabras · ${state.score} / ${state.puzzle.totalScore} pts`;
+  wordsModalSubEl.textContent =
+    state.bonusFoundCount > 0
+      ? `${state.coreFoundCount} de ${state.puzzle.validWords.size} base + ${state.bonusFoundCount} extra · ${state.score} / ${state.puzzle.totalScore} pts`
+      : `${state.coreFoundCount} de ${state.puzzle.validWords.size} palabras · ${state.score} / ${state.puzzle.totalScore} pts`;
   wordsModalGridEl.innerHTML = '';
   if (sorted.length === 0) {
     const empty = document.createElement('p');
@@ -277,8 +286,15 @@ function openWordsModal(): void {
   } else {
     for (const item of sorted) {
       const chip = document.createElement('span');
-      chip.className = `sb-chip${item.isPangram ? ' pangram' : ''}`;
+      chip.className = `sb-chip${item.isPangram ? ' pangram' : ''}${item.isBonus ? ' bonus' : ''}`;
+      if (item.isBonus) chip.title = 'Palabra extra';
       chip.textContent = `${item.display} (+${scoreWord(item.norm, item.isPangram)})`;
+      if (item.isBonus) {
+        const tag = document.createElement('span');
+        tag.className = 'sb-chip-tag';
+        tag.textContent = 'extra';
+        chip.appendChild(tag);
+      }
       wordsModalGridEl.appendChild(chip);
     }
   }
@@ -321,7 +337,12 @@ function submitWord(): void {
   state.currentInput = '';
   renderInput();
 
-  if (res.status !== 'ok' && res.status !== 'pangram') {
+  if (
+    res.status !== 'ok' &&
+    res.status !== 'pangram' &&
+    res.status !== 'bonus' &&
+    res.status !== 'bonus-pangram'
+  ) {
     triggerShake();
     showToast(res.message);
     return;
@@ -329,27 +350,37 @@ function submitWord(): void {
 
   const norm = res.norm!;
   const display = res.display!;
-  const isPangram = res.status === 'pangram';
+  const isPangram = res.status === 'pangram' || res.status === 'bonus-pangram';
+  const isBonus = res.status === 'bonus' || res.status === 'bonus-pangram';
   state.foundSet.add(norm);
-  state.foundDisplay.push({ norm, display, isPangram });
+  state.foundDisplay.push({ norm, display, isPangram, isBonus });
+  if (isBonus) state.bonusFoundCount++;
+  else state.coreFoundCount++;
   state.score += res.points!;
   renderProgressAndFound();
   showToast(res.message);
 
-  if (state.foundSet.size === state.puzzle.validWords.size && !state.masterModalShown) {
+  if (state.coreFoundCount === state.puzzle.validWords.size && !state.masterModalShown) {
     state.masterModalShown = true;
     state.winModalShown = true;
     stopTimer();
     winModalTitleEl.textContent = '¡Maestro del Panal!';
-    winStatsEl.textContent = `Completaste el 100% (${state.foundDisplay.length} palabras, ${state.score} pts) en ${formatTime(getElapsedSeconds())}.`;
-    winSubEl.textContent = 'Has encontrado absolutamente todas las palabras.';
+    winStatsEl.textContent =
+      state.bonusFoundCount > 0
+        ? `Completaste las ${state.coreFoundCount} palabras base y ${state.bonusFoundCount} extra (${state.score} pts) en ${formatTime(getElapsedSeconds())}.`
+        : `Completaste el 100% (${state.coreFoundCount} palabras, ${state.score} pts) en ${formatTime(getElapsedSeconds())}.`;
+    winSubEl.textContent = 'Has encontrado todas las palabras base de este panal.';
     winContinueBtnEl.classList.add('hidden');
     winOverlayEl.classList.add('show');
   } else if (state.score >= state.puzzle.winTarget && !state.winModalShown) {
     state.winModalShown = true;
     winModalTitleEl.textContent = '¡Meta Alcanzada!';
-    winStatsEl.textContent = `Llegaste a ${state.score} pts con ${state.foundDisplay.length} palabras en ${formatTime(getElapsedSeconds())}.`;
-    winSubEl.textContent = `Puedes seguir buscando hasta las ${state.puzzle.validWords.size} palabras (${state.puzzle.totalScore} pts).`;
+    const wordsDetail =
+      state.bonusFoundCount > 0
+        ? `${state.coreFoundCount} base + ${state.bonusFoundCount} extra`
+        : `${state.coreFoundCount} palabras`;
+    winStatsEl.textContent = `Llegaste a ${state.score} pts (${wordsDetail}) en ${formatTime(getElapsedSeconds())}.`;
+    winSubEl.textContent = `Puedes seguir buscando hasta completar las ${state.puzzle.validWords.size} palabras base (${state.puzzle.totalScore} pts).`;
     winContinueBtnEl.classList.remove('hidden');
     winOverlayEl.classList.add('show');
   }
@@ -359,7 +390,7 @@ function showHint(): void {
   if (!state) return;
   const hint = getBeeHint(state.puzzle, state.foundSet);
   if (!hint) {
-    showToast('¡Ya encontraste todas las palabras!');
+    showToast('¡Ya encontraste todas las palabras base!');
     return;
   }
   const kind = hint.isPangram ? 'Pangrama' : 'Palabra';
@@ -395,6 +426,8 @@ function startNewGame(diff: DifficultyKey, seedInput: string): void {
       currentInput: '',
       foundSet: new Set(),
       foundDisplay: [],
+      coreFoundCount: 0,
+      bonusFoundCount: 0,
       score: 0,
       winModalShown: false,
       masterModalShown: false,
@@ -407,28 +440,23 @@ function startNewGame(diff: DifficultyKey, seedInput: string): void {
     startTimer();
   };
 
-  if (cfg.mode === 'common') {
-    // Load full dictionary silently in the background for helpful 'not-common' toast
-    void ensureFullDictionary().catch(() => {});
-    pendingGenTimeout = window.setTimeout(() => {
-      pendingGenTimeout = null;
-      finalize();
-    }, 20);
-  } else {
-    void ensureFullDictionary()
-      .then(() => {
-        pendingGenTimeout = window.setTimeout(() => {
-          pendingGenTimeout = null;
-          finalize();
-        }, 10);
-      })
-      .catch(() => {
-        if (myToken !== genToken) return;
-        loadingVeilEl.classList.remove('show');
-        showToast('No se pudo cargar el diccionario ampliado.');
-        exitToMenu();
-      });
-  }
+  void ensureFullDictionary()
+    .then(() => {
+      pendingGenTimeout = window.setTimeout(() => {
+        pendingGenTimeout = null;
+        finalize();
+      }, 10);
+    })
+    .catch(() => {
+      if (myToken !== genToken) return;
+      if (cfg.mode === 'common') {
+        finalize();
+        return;
+      }
+      loadingVeilEl.classList.remove('show');
+      showToast('No se pudo cargar el diccionario ampliado.');
+      exitToMenu();
+    });
 }
 
 function restartCurrentGame(): void {
@@ -436,6 +464,8 @@ function restartCurrentGame(): void {
   state.currentInput = '';
   state.foundSet.clear();
   state.foundDisplay = [];
+  state.coreFoundCount = 0;
+  state.bonusFoundCount = 0;
   state.score = 0;
   state.winModalShown = false;
   state.masterModalShown = false;

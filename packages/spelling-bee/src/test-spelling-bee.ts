@@ -44,6 +44,15 @@ async function run(): Promise<void> {
       assert(p.validWords.size >= 10, `${diff} seed ${seed}: has >= 10 words (got ${p.validWords.size})`);
       assert(p.winTarget >= 1 && p.winTarget <= p.totalScore, `${diff} seed ${seed}: valid winTarget`);
 
+      if (diff === 'experto') {
+        assert(p.bonusWords.size === 0, `${diff} seed ${seed}: no bonusWords in full mode`);
+      } else {
+        assert(p.bonusWords.size > 0, `${diff} seed ${seed}: has bonusWords (got ${p.bonusWords.size})`);
+        for (const bw of p.bonusWords.keys()) {
+          assert(!p.validWords.has(bw), `${diff} seed ${seed}: bonus word ${bw} not in validWords`);
+        }
+      }
+
       if (p.validWords.size < minWords) minWords = p.validWords.size;
       if (p.validWords.size > maxWords) maxWords = p.validWords.size;
 
@@ -53,13 +62,32 @@ async function run(): Promise<void> {
         assert(submitBeeWord(p, found, 'ZZZZ').status === 'bad-letter', `${diff}: rejects foreign letters`);
         const missingCenterWord = p.outer[0].repeat(4);
         assert(submitBeeWord(p, found, missingCenterWord).status === 'missing-center', `${diff}: rejects missing center`);
+        const fakeWord = p.center.repeat(4);
+        if (!p.validWords.has(fakeWord) && !p.bonusWords.has(fakeWord)) {
+          assert(submitBeeWord(p, found, fakeWord).status === 'invalid', `${diff}: rejects invalid word ${fakeWord}`);
+        }
         const firstNorm = Array.from(p.validWords.keys())[0];
         const okRes = submitBeeWord(p, found, firstNorm);
         assert(okRes.status === 'ok' || okRes.status === 'pangram', `${diff}: accepts valid word`);
         found.add(firstNorm);
         assert(submitBeeWord(p, found, firstNorm).status === 'already-found', `${diff}: rejects duplicate`);
+
+        if (diff !== 'experto') {
+          const firstBonus = Array.from(p.bonusWords.keys())[0];
+          const bonusRes = submitBeeWord(p, found, firstBonus);
+          assert(
+            (bonusRes.status === 'bonus' || bonusRes.status === 'bonus-pangram') &&
+              bonusRes.isBonus === true &&
+              (bonusRes.points ?? 0) >= 1,
+            `${diff}: accepts bonus word ${firstBonus}`
+          );
+          found.add(firstBonus);
+          assert(submitBeeWord(p, found, firstBonus).status === 'already-found', `${diff}: rejects duplicate bonus word`);
+        }
+
         const h = getBeeHint(p, found);
         assert(h !== null && h.length >= 4 && h.prefix.length === 2, `${diff}: hint returns valid prefix`);
+        assert(getBeeHint(p, new Set(p.validWords.keys())) === null, `${diff}: hints only cover core words`);
       }
 
       const p2 = generateBeePuzzle(seed, diff);

@@ -252,6 +252,28 @@ body.sp-game-page .app {
   color: var(--amber-ink);
 }
 
+.sb-chip.bonus {
+  border-style: dashed;
+  border-color: var(--teal);
+  background: color-mix(in srgb, var(--teal) 14%, var(--paper));
+}
+
+.sb-chip.pangram.bonus {
+  background: var(--amber);
+  border-style: dashed;
+  border-color: var(--amber-border);
+  color: var(--amber-ink);
+}
+
+.sb-chip-tag {
+  font-size: 8.5px;
+  font-weight: 700;
+  opacity: 0.78;
+  margin-left: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
 .sb-found-empty {
   font-size: 10.5px;
   color: var(--ink-soft);

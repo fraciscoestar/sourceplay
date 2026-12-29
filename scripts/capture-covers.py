@@ -42,6 +42,12 @@ DEFAULT_GAMES = [
     "binary",
     "spelling-bee",
     "codebreaker",
+    "akari",
+    "tents",
+    "number-sums",
+    "zip",
+    "powers-2048",
+    "word-ladder",
 ]
 TARGET_WIDTH = 520
 PAD_PX = 36
@@ -54,6 +60,10 @@ HIDE_CHROME_CSS = """
 .ice-puck-switch,
 .q-autox-bar,
 .ms-tool-bar,
+.ak-tool-bar,
+.tn-tool-bar,
+.ns-tool-bar,
+.p2-score-strip,
 .bin-legend,
 .cb-legend,
 .cb-palette,
@@ -124,7 +134,9 @@ def start_with_seed(page: Page, diff: str | None, seed: str | None) -> None:
 
 def capture_board(page: Page, game_id: str, pad_px: int = PAD_PX, width_out: int = TARGET_WIDTH) -> Path:
     page.mouse.move(0, 0)
-    page.evaluate("() => document.querySelectorAll('.cursor').forEach(el => el.classList.remove('cursor'))")
+    page.evaluate(
+        "() => document.querySelectorAll('.cursor, .hinted, .selected').forEach(el => { el.classList.remove('cursor', 'hinted', 'selected'); })"
+    )
     page.add_style_tag(content=HIDE_CHROME_CSS)
     page.wait_for_timeout(120)
 
@@ -370,6 +382,128 @@ def stage_codebreaker(page: Page, port: int) -> None:
     page.wait_for_timeout(180)
 
 
+def stage_akari(page: Page, port: int) -> None:
+    open_game(page, port, "akari", 720, 860)
+    start_with_seed(page, "medio", "42")
+    for _ in range(45):
+        if page.locator("#winOverlay.show").count() > 0 or page.locator(".ak-cell.bulb").count() >= 6:
+            break
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(35)
+        hinted = page.locator(".ak-cell.hinted")
+        if hinted.count() == 0:
+            break
+        toast_text = (page.locator("#toast").text_content() or "").lower()
+        idx = hinted.first.get_attribute("data-idx")
+        el = page.locator(f'.ak-cell[data-idx="{idx}"]')
+        if "sin bombilla" in toast_text:
+            page.locator("#toolMarkBtn").click()
+            el.click()
+            page.locator("#toolBulbBtn").click()
+        else:
+            el.click()
+        page.wait_for_timeout(35)
+    page.wait_for_timeout(180)
+
+
+def stage_tents(page: Page, port: int) -> None:
+    open_game(page, port, "tents", 720, 860)
+    start_with_seed(page, "medio", "42")
+    # Clear 0-tally rows/columns in one click first so subsequent hints place tents
+    for i in range(page.locator(".tn-clue.exact").count()):
+        page.locator(".tn-clue.exact").nth(i).click()
+        page.wait_for_timeout(25)
+    for _ in range(35):
+        if page.locator("#winOverlay.show").count() > 0 or page.locator('.tn-cell[data-val="1"]').count() >= 6:
+            break
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(35)
+        hinted = page.locator(".tn-cell.hinted")
+        if hinted.count() == 0:
+            break
+        toast_text = (page.locator("#toast").text_content() or "").lower()
+        idx = hinted.first.get_attribute("data-idx")
+        el = page.locator(f'.tn-cell[data-idx="{idx}"]')
+        if "hierba" in toast_text:
+            page.locator("#toolGrassBtn").click()
+            el.click()
+            page.locator("#toolTentBtn").click()
+        else:
+            el.click()
+        page.wait_for_timeout(35)
+    page.wait_for_timeout(180)
+
+
+def stage_number_sums(page: Page, port: int) -> None:
+    open_game(page, port, "number-sums", 720, 860)
+    start_with_seed(page, "dificil", "42")
+    for _ in range(16):
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(40)
+        hinted = page.locator(".ns-cell.hinted")
+        if hinted.count() == 0:
+            break
+        toast_text = (page.locator("#toast").text_content() or "").lower()
+        idx = hinted.first.get_attribute("data-idx")
+        el = page.locator(f'.ns-cell[data-idx="{idx}"]')
+        if "descart" in toast_text:
+            page.locator("#toolDropBtn").click()
+            el.click()
+            page.locator("#toolKeepBtn").click()
+        else:
+            el.click()
+        page.wait_for_timeout(35)
+    page.wait_for_timeout(180)
+
+
+def stage_zip(page: Page, port: int) -> None:
+    open_game(page, port, "zip", 720, 860)
+    start_with_seed(page, "medio", "42")
+    for _ in range(19):
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(35)
+        hinted = page.locator(".zip-cell.hinted")
+        if hinted.count() == 0:
+            break
+        box = hinted.first.bounding_box()
+        if not box:
+            break
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.wait_for_timeout(35)
+    page.wait_for_timeout(180)
+
+
+def stage_powers_2048(page: Page, port: int) -> None:
+    open_game(page, port, "powers-2048", 560, 760)
+    start_with_seed(page, "experto", "42")
+    seq = ["ArrowLeft", "ArrowDown", "ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"] * 7
+    for key in seq:
+        if page.locator("#winOverlay.show, #loseOverlay.show").count() > 0:
+            break
+        page.keyboard.press(key)
+        page.wait_for_timeout(35)
+    page.wait_for_timeout(200)
+
+
+def stage_word_ladder(page: Page, port: int) -> None:
+    open_game(page, port, "word-ladder", 540, 800)
+    start_with_seed(page, "medio", "42")
+    # Optimal path for medio seed 42: LIMAR -> TIMAR -> TIRAR -> MIRAR -> MORAR -> MORAL
+    for idx, ch in [(0, "T"), (2, "R"), (0, "M")]:
+        tiles = page.locator("#activeRungRow .wl-tile.active")
+        tiles.nth(idx).click()
+        page.wait_for_timeout(35)
+        page.keyboard.press(ch)
+        page.wait_for_timeout(35)
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(90)
+    # Type partial next step (MORAR) on row 4 without submitting
+    page.locator("#activeRungRow .wl-tile.active").nth(1).click()
+    page.wait_for_timeout(35)
+    page.keyboard.press("O")
+    page.wait_for_timeout(180)
+
+
 def stage_generic(page: Page, port: int, game_id: str, diff: str | None, seed: str | None) -> None:
     open_game(page, port, game_id, 720, 860)
     start_with_seed(page, diff, seed)
@@ -387,6 +521,12 @@ STAGERS = {
     "binary": stage_binary,
     "spelling-bee": stage_spelling_bee,
     "codebreaker": stage_codebreaker,
+    "akari": stage_akari,
+    "tents": stage_tents,
+    "number-sums": stage_number_sums,
+    "zip": stage_zip,
+    "powers-2048": stage_powers_2048,
+    "word-ladder": stage_word_ladder,
 }
 
 

@@ -1,0 +1,12 @@
+{
+  "name": "@sourceplay/powers-2048",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build"
+  },
+  "dependencies": {
+    "@sourceplay/shared": "*"
+  }
+}

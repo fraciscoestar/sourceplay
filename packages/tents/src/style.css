@@ -1,0 +1,203 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --tn-cell-bg: #F3EFE3;
+  --tn-grass-bg: #D5E3C8;
+  --tn-grid-line: rgba(33, 31, 26, 0.22);
+  --tn-tree-fill: #2E6B53;
+  --tn-tent-fill: #D97A2B;
+  --tn-grass-mark: #4F7A47;
+}
+
+.dark-theme {
+  --tn-cell-bg: #25231E;
+  --tn-grass-bg: #253827;
+  --tn-grid-line: rgba(236, 231, 214, 0.16);
+  --tn-tree-fill: #4BA17D;
+  --tn-tent-fill: #E0923E;
+  --tn-grass-mark: #7FB278;
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.tn-tool-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.tn-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.tn-tool-pill.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tn-tool-pill svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 50dvh, 460px);
+  padding: 6px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tn-frame {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 0.78fr repeat(var(--tn-size, 8), 1fr);
+  grid-template-rows: 0.78fr repeat(var(--tn-size, 8), 1fr);
+  gap: 2px;
+  align-items: stretch;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tn-corner {
+  display: block;
+}
+
+.tn-clue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(9px, 2.5vw, 13px);
+  border-radius: 3px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tn-clue.exact {
+  color: var(--teal-deep);
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.tn-clue.over {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+}
+
+.tn-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 1px solid var(--tn-grid-line);
+  border-radius: 3px;
+  background: var(--tn-cell-bg);
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.tn-cell.tree {
+  cursor: default;
+}
+
+.tn-cell.grass {
+  background: var(--tn-grass-bg);
+}
+
+.tn-cell.conflict {
+  box-shadow: inset 0 0 0 2.5px var(--danger);
+  background: color-mix(in srgb, var(--danger) 24%, var(--tn-cell-bg));
+  z-index: 2;
+}
+
+.tn-cell.cursor:not(.tree) {
+  box-shadow: inset 0 0 0 2px var(--navy);
+  z-index: 2;
+}
+
+@keyframes tnHintPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--navy) 45%, transparent); }
+  50% { box-shadow: inset 0 0 0 3px var(--navy); }
+}
+
+.tn-cell.hinted {
+  animation: tnHintPulse 0.85s ease-in-out infinite;
+  z-index: 3;
+}
+
+.tn-cell.hinted.remove {
+  box-shadow: inset 0 0 0 3px var(--danger);
+  animation: none;
+}
+
+.tn-svg {
+  width: 76%;
+  height: 76%;
+  display: block;
+  pointer-events: none;
+}
+
+.tn-grass-tuft {
+  width: 52%;
+  height: 52%;
+  display: block;
+  pointer-events: none;
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.tn-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
