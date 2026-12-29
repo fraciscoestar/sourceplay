@@ -1,6 +1,6 @@
 # SourcePlay — Game Roadmap & Technical Catalog
 
-This document is the **living roadmap** of **unimplemented** candidate minijuegos for **SourcePlay**. All 15 shipped games live in `apps/selector/src/main.ts` (occupying dev ports `5174–5188`).
+This document is the **living roadmap** of **unimplemented** candidate minijuegos for **SourcePlay**. All 21 shipped games live in `apps/selector/src/main.ts` (occupying dev ports `5174–5194`).
 
 > **Roadmap maintenance rule**: Every entry here is a future candidate only. Whenever a game is implemented and merged into the selector, **remove it** from the catalog (§2), the comparison matrix (§3), and the implementation waves (§4) so this file stays strictly accurate and never collects stale items.
 
@@ -20,19 +20,19 @@ Every new game added from this roadmap must conform to the shared architecture a
   - Inline SVG data-URI favicon (no `/favicon.ico` 404s) and zero hardcoded `localhost` links in production bundles.
 - **Core UX baseline**: Undo/Redo where reversible, per-session Checkpoints (DOM-built / XSS-safe via `safeGetStorage`), Hint button powered by the real solver, Help modal (`?`), live timer synced at `250ms`, and clean keyboard + pointer/touch interactions.
 - **Mobile-first & touch parity**: Every game and the selector **must** work cleanly on mobile phones (`375×667`, zero horizontal overflow). Never rely exclusively on right-click, hover, or physical keyboard shortcuts — every action needs an explicit tap/touch control, on-screen tool toggle, or on-screen keyboard. Use `touch-action: manipulation` (tap grids/buttons) or `touch-action: none` (drag/swipe boards) with `user-select: none`, `@media (hover: none)`-safe tooltips, and `min-width: 0` / viewport-bounded sizing so even `Experto` boards keep legible, comfortable tap targets.
-- **Sequential dev ports**: Shipped games occupy `5174–5188`. New candidate packages start at port **`5189`** (`5189–5207` reserved below).
+- **Sequential dev ports**: Shipped games occupy `5174–5194`. New candidate packages start at port **`5195`** (`5195–5207` reserved below).
 - **Verification**: Standalone core test suite (`esbuild` + `node`) checking solvability, uniqueness/optimality, determinism, edge cases, and generation speed; strict `tsc --noEmit`; `npm run build:all`; real light-theme `.jpg` cover capture (`scripts/capture-covers.py`); desktop and `375×667` mobile browser check (including `Experto` boards).
 
 ---
 
 ## 2. Candidate Games Catalog
 
-19 candidate games organized across five categories, designed for crisp tactile play in SourcePlay's editorial paper-and-ink aesthetic.
+13 candidate games organized across five categories, designed for crisp tactile play in SourcePlay's editorial paper-and-ink aesthetic.
 
 ### 2.1 Pure Logic & Paper-and-Pencil Classics (Nikoli & Placement)
 
 #### 1. Cerca / Bucle (*Slitherlink*)
-- **Package & dev port**: `packages/slitherlink` (`@sourceplay/slitherlink`), port `5189`.
+- **Package & dev port**: `packages/slitherlink` (`@sourceplay/slitherlink`), port `5195`.
 - **Core rules**: A dot lattice displays `0–3` numeric clues inside cells. Draw segments between adjacent dots to form a **single closed, non-crossing, non-branching loop** so every clued cell has exactly that many loop edges around it. Unclued cells may have any number of edges (`0–3`).
 - **Difficulty scaling**:
   - `Fácil`: `5×5` cell grid (`6×6` dots), dense clues (~55–65%), generous `0` and `3` anchors.
@@ -54,53 +54,8 @@ Every new game added from this roadmap must conform to the shared architecture a
   - *Visual & cover*: Looks extraordinary in `#ECE7D6` cream paper — crisp charcoal dots, serif numerals, bold hand-inked `--teal` loop winding around muted clue cells, subtle dashed `×` marks. Center the mid-game loop cluster cleanly for `16:10`.
 - **Reused assets & estimated effort**: Shared header/timer/undo/checkpoints; custom SVG/CSS edge grid. **Effort: High** (richest propagation solver + crisp edge hit-testing).
 
-#### 2. Ilumina (*Akari / Light Up*)
-- **Package & dev port**: `packages/akari` (`@sourceplay/akari`), port `5190`.
-- **Core rules**: Place light bulbs on white cells inside a grid containing black wall cells. Each bulb illuminates its row and column orthogonally until blocked by a wall or board edge. Win when **every white cell is illuminated**, **no two bulbs see each other**, and **every numbered wall (`0–4`)** has that exact number of orthogonally adjacent bulbs.
-- **Difficulty scaling**:
-  - `Fácil`: `7×7` grid, ~20–24% walls, ~75% of walls numbered.
-  - `Medio`: `9×9` grid, ~22–26% walls, ~60% numbered.
-  - `Difícil`: `11×11` grid, ~24–28% walls, ~48% numbered.
-  - `Experto`: `13×13` grid, ~25–28% walls, ~38% numbered (zero trivial `4`-walls).
-- **Deterministic generation, solver guarantee & performance**:
-  - *Construction*: Place a symmetric-or-organic seeded pattern of wall cells (avoiding isolated 1-cell pockets that force trivial single-bulb rooms), then greedily populate a valid maximal non-seeing set of bulbs covering all white cells (backtracking quickly if a pocket goes dark). Record orthogonal counts on every wall, then strip wall numbers one by one while verifying **unique solvability**.
-  - *Uniqueness solver*: Track white cells as `unknown / bulb / mark-no-bulb`. Propagation:
-    1. Wall count rules (`0` marks all neighbors off; remaining unknowns == deficit forces bulbs; satisfied wall marks rest off).
-    2. Illumination visibility (placing a bulb marks its entire orthogonal line-of-sight off).
-    3. Single-witness coverage (if an unlit white cell has only 1 remaining candidate cell — including itself — capable of illuminating it, force a bulb there).
-    4. MRV backtracking capped at 2 solutions.
-  - *Target JS latency & mitigations*: `7×7`: `< 3 ms`; `9×9`: `3–12 ms`; `11×11`: `10–35 ms`; `13×13`: `20–80 ms`. Precompute each white cell's `rowSpan` / `colSpan` index arrays so light-line propagation is allocation-free.
-- **Controls, UX, accessibility & `16:10` cover visual**:
-  - *Controls*: Click/tap cycles `empty → bulb → dot/X` (plus explicit Bulb / Mark tool toggle for mobile); right-click places/clears dot; keyboard arrows + `B`/`Space`/`X`.
-  - *Hint*: Reports the next logically forced bulb or exclusion mark (or highlights conflicting mutually visible bulbs / overloaded walls).
-  - *Visual & cover*: Warm golden `--amber` illuminated corridors crossing across cream paper, dark `--ink` architectural walls with bold serif numbers, glowing bulb SVG tokens, live dimming/check tint on satisfied wall numbers.
-- **Reused assets & estimated effort**: Shared shell + Nonogram-style tool toggle. **Effort: Low–Medium**.
-
-#### 3. Tiendas y Árboles (*Tents & Trees*)
-- **Package & dev port**: `packages/tents` (`@sourceplay/tents`), port `5191`.
-- **Core rules**: A meadow grid contains trees and numeric row/column edge tallies. Place **tents** so every tree pairs 1-to-1 with an orthogonally adjacent tent, **no two tents touch** (not even diagonally), and each row/column matches its tent count.
-- **Difficulty scaling**:
-  - `Fácil`: `6×6` grid, ~6–8 trees.
-  - `Medio`: `8×8` grid, ~12–15 trees.
-  - `Difícil`: `10×10` grid, ~19–23 trees.
-  - `Experto`: `12×12` grid, ~28–33 trees (tight 0-free lines and dense pairings).
-- **Deterministic generation, solver guarantee & performance**:
-  - *Construction*: Place seeded tents randomly on empty cells obeying the 8-neighbor non-touching constraint until reaching target density, then assign each tent one distinct orthogonally adjacent empty cell as its paired tree. Record row/column sums.
-  - *Uniqueness solver*: Note that because the player only needs *a valid pairing* rather than knowing which tree owns which tent, uniqueness must be verified over **tent placements** (not tent-tree matchings). Propagation:
-    1. `0`-tally lines and satisfied lines mark remaining cells as grass.
-    2. Cells with zero orthogonally adjacent trees are grass.
-    3. Lines where `unknown == remaining` force tents; placing a tent marks all 8 neighbors as grass.
-    4. Forced tree pairing (if a tree has only 1 adjacent non-grass cell, force a tent there) + Hopcroft-Karp / DFS bipartite matching sanity check to prune unpairable states.
-    5. MRV backtracking on rows/trees capped at 2 distinct tent sets.
-  - *Target JS latency & mitigations*: `6×6`: `< 2 ms`; `8×8`: `2–10 ms`; `10×10`: `8–30 ms`; `12×12`: `20–70 ms`. Bitboard row masks keep 8-neighbor checks constant-time.
-- **Controls, UX, accessibility & `16:10` cover visual**:
-  - *Controls*: Click/tap cycles `empty → grass → tent` (or toggle tool `Tienda / Hierba`); click a row/column tally header once satisfied to auto-fill remaining empties with grass; keyboard navigation + Space/G.
-  - *Hint*: Highlights the next logically deducible tent or grass tile with a concise Spanish reason toast.
-  - *Visual & cover*: Sage-green tree SVGs, crisp amber/terracotta canvas tent SVGs, soft tinted grass squares, bold serif margin tallies turning `--teal` when met and `--danger` on conflict.
-- **Reused assets & estimated effort**: Shared shell + edge-counter layout + Nonogram-style 2-tool bar. **Effort: Low–Medium**.
-
-#### 4. Sin Repetir (*Hitori*)
-- **Package & dev port**: `packages/hitori` (`@sourceplay/hitori`), port `5192`.
+#### 2. Sin Repetir (*Hitori*)
+- **Package & dev port**: `packages/hitori` (`@sourceplay/hitori`), port `5196`.
 - **Core rules**: A grid is completely filled with numbers `1..N`. Shade (darken) a subset of cells so that: (1) **no unshaded number repeats** in any row or column, (2) **no two shaded cells touch orthogonally**, and (3) **all unshaded cells form one orthogonally connected group**.
 - **Difficulty scaling**:
   - `Fácil`: `5×5` grid (numbers `1–5`), generous `A-B-A` and `A-A-A` patterns.
@@ -122,8 +77,8 @@ Every new game added from this roadmap must conform to the shared architecture a
   - *Visual & cover*: Stark editorial typography — cream numbered tiles, crisp ink-shaded blocks, delicate `--teal` rings around confirmed keepers. Super legible in `16:10` even at `9×9`.
 - **Reused assets & estimated effort**: Shared shell + clean CSS grid. **Effort: Low–Medium**.
 
-#### 5. Islas y Mar (*Nurikabe*)
-- **Package & dev port**: `packages/nurikabe` (`@sourceplay/nurikabe`), port `5193`.
+#### 3. Islas y Mar (*Nurikabe*)
+- **Package & dev port**: `packages/nurikabe` (`@sourceplay/nurikabe`), port `5197`.
 - **Core rules**: Paint cells either **sea** (dark/teal-slate) or **island** (cream). Every numbered clue belongs to an orthogonally connected island whose total cell count equals that number. Every island contains **exactly one clue**, no two islands touch orthogonally, all sea cells form a **single connected ocean**, and **no `2×2` block of sea** is allowed.
 - **Difficulty scaling**:
   - `Fácil`: `5×5` grid, 4–5 small islands (max size 4).
@@ -151,8 +106,8 @@ Every new game added from this roadmap must conform to the shared architecture a
 
 ### 2.2 Arithmetic & Numeric Deduction
 
-#### 6. Calcudoku (*KenKen / MathDoku*)
-- **Package & dev port**: `packages/calcudoku` (`@sourceplay/calcudoku`), port `5194`.
+#### 4. Calcudoku (*KenKen / MathDoku*)
+- **Package & dev port**: `packages/calcudoku` (`@sourceplay/calcudoku`), port `5198`.
 - **Core rules**: Fill an `N×N` grid with digits `1..N` so no digit repeats in any row or column (Latin square). Thick-bordered cages show a target number and operator (`+`, `−`, `×`, `÷`); the digits inside each cage must combine to equal the target (order-independent for `−` and `÷` on 2-cell cages).
 - **Difficulty scaling**:
   - `Fácil`: `4×4`, operators `+` and `−`, 1–2 cell/3-cell cages, 1–2 single-cell givens.
@@ -169,8 +124,8 @@ Every new game added from this roadmap must conform to the shared architecture a
   - *Visual & cover*: Directly harmonizes with Sudoku — thick `--ink` cage perimeters, crisp corner operator labels (`12×`, `2÷`, `9+`), warm `#ECE7D6` paper cells, subtle pale tint differentiating cages in light & dark mode.
 - **Reused assets & estimated effort**: Reuses Sudoku's number-pad, pencil-note state, and Latin-bitmask patterns. **Effort: Medium**.
 
-#### 7. Rascacielos (*Skyscrapers*)
-- **Package & dev port**: `packages/skyscrapers` (`@sourceplay/skyscrapers`), port `5195`.
+#### 5. Rascacielos (*Skyscrapers*)
+- **Package & dev port**: `packages/skyscrapers` (`@sourceplay/skyscrapers`), port `5199`.
 - **Core rules**: Fill an `N×N` grid with building heights `1..N` (unique per row and column). Clues printed around all four edges indicate how many buildings are **visible** looking straight along that row or column (taller buildings block shorter ones behind them).
 - **Difficulty scaling**:
   - `Fácil`: `4×4` grid, ~75–85% of edge clues visible (+ optional 1–2 cell givens).
@@ -187,8 +142,8 @@ Every new game added from this roadmap must conform to the shared architecture a
   - *Visual & cover*: Architectural blueprint charm — clean outer margin clues with subtle directional arrowheads, crisp serif digits paired with graduated translucent `--teal`/`--amber` building silhouettes.
 - **Reused assets & estimated effort**: Reuses Sudoku grid/notes/numpad UX. **Effort: Low–Medium**.
 
-#### 8. Kakuro (*Sumas Cruzadas*)
-- **Package & dev port**: `packages/kakuro` (`@sourceplay/kakuro`), port `5196`.
+#### 6. Kakuro (*Sumas Cruzadas*)
+- **Package & dev port**: `packages/kakuro` (`@sourceplay/kakuro`), port `5200`.
 - **Core rules**: A crossword-like grid of black clue triangles and white cells. Fill every white cell with digits `1–9` so every horizontal or vertical white run sums to its triangle clue **with no repeated digits within the same run**.
 - **Difficulty scaling**:
   - `Fácil`: `6×6` playable area (`7×7` incl. header), run lengths `2–4`, ~14–18 white cells.
@@ -205,30 +160,12 @@ Every new game added from this roadmap must conform to the shared architecture a
   - *Visual & cover*: Classic split-diagonal dark clue cells (`down \ across`) with crisp light typography, warm cream input cells, unmistakable crossword-puzzle geometry in `16:10`.
 - **Reused assets & estimated effort**: Reuses Sudoku input/notes UX; static `SUM_MASKS` helper. **Effort: Medium–High** (mask generation + uniqueness tuning for dense `9×9`).
 
-#### 9. Sumas de Cuadrícula (*Number Sums*)
-- **Package & dev port**: `packages/number-sums` (`@sourceplay/number-sums`), port `5197`.
-- **Core rules**: A grid starts completely filled with printed digits `1–9`. Decide for each cell whether to **circle (keep)** it or **erase (cross out)** it so that kept digits sum to every row target, every column target, and — on `Difícil` / `Experto` — every **colored region sum** inside the board.
-- **Difficulty scaling**:
-  - `Fácil`: `5×5`, row + column sums only, digits `1–7`, ~55% kept.
-  - `Medio`: `6×6`, row + column sums only, digits `1–9`, ~55% kept.
-  - `Difícil`: `7×7`, row + column + **irregular colored region sums**, digits `1–9`.
-  - `Experto`: `8×8`, row + column + **irregular colored region sums**, digits `1–9`, tighter keep ratios.
-- **Deterministic generation, solver guarantee & performance**:
-  - *Construction*: Fill a seeded grid with digits `1–9` (avoiding too many identical `1`s or `9`s that create trivial ambiguity), sample a balanced binary keep/drop mask (50–65% kept per line), grow contiguous regions (for `Difícil`/`Experto`), and compute exact target sums for every row, column, and region.
-  - *Uniqueness solver*: Because every constraint involves at most `N ≤ 8` cells, exact **subset-sum enumeration** checks all `≤ 2^8 = 256` assignments per line/region instantaneously! For each group, compute `mustKeepMask` (bits `1` in all feasible subsets matching the remaining sum) and `mustDropMask` (bits `0` in all feasible subsets). Propagate iteratively across rows, columns, and regions; backtrack with MRV (capped at 2 solutions) to guarantee a **unique keep/drop solution**.
-  - *Target JS latency & mitigations*: `5×5`: `< 2 ms`; `6×6`: `2–5 ms`; `7×7`: `5–15 ms`; `8×8`: `10–35 ms`. Keep region sizes `≤ 8` so bitmask enumeration stays instant.
-- **Controls, UX, accessibility & `16:10` cover visual**:
-  - *Controls*: Click/tap toggles according to active tool (`Conservar / Descartar`), matching Nonogram's ergonomics; right-click performs the opposite action; row/column/region targets display live remaining sum or strikethrough checkmark when satisfied.
-  - *Hint*: Identifies a digit forced kept or dropped by subset-sum exhaustion on a specific row/column/region.
-  - *Visual & cover*: Warm printed ledger feel — bold serif numerals, inked `--teal` rings around kept numbers, subtle cross-outs / faded ink on dropped numbers, muted vintage pastel regions on `Difícil`/`Experto` (with bold region borders for colorblind clarity).
-- **Reused assets & estimated effort**: Reuses Nonogram 2-tool UX and region border styling. **Effort: Low**.
-
 ---
 
 ### 2.3 Spatial, Routing, Paths & Optics
 
-#### 10. Flujo (*Numberlink / Flow*)
-- **Package & dev port**: `packages/flow` (`@sourceplay/flow`), port `5198`.
+#### 7. Flujo (*Numberlink / Flow*)
+- **Package & dev port**: `packages/flow` (`@sourceplay/flow`), port `5201`.
 - **Core rules**: Connect each pair of matching colored/numbered endpoints with a continuous orthogonal pipe. Pipes **cannot cross, branch, or overlap**, and **100% of grid cells must be filled** to complete the board.
 - **Difficulty scaling**:
   - `Fácil`: `5×5` grid, `4–5` pairs.
@@ -245,26 +182,8 @@ Every new game added from this roadmap must conform to the shared architecture a
   - *Visual & cover*: Vibrant vintage fountain-pen inks (teal, amber, terracotta, navy, plum, sage, ochre, slate) forming rounded continuous SVG tubes between crisp numbered endpoint discs on cream graph paper.
 - **Reused assets & estimated effort**: Shared shell + smooth drag-path mechanics + vintage palette tokens. **Effort: Medium**.
 
-#### 11. Camino Numérico (*Zip / Hidato*)
-- **Package & dev port**: `packages/zip` (`@sourceplay/zip`), port `5199`.
-- **Core rules**: Draw **one continuous orthogonal path** starting at `1`, passing through numbered checkpoints `2, 3, …, K` in strict ascending order, and visiting **every single cell on the grid** exactly once. `Difícil` and `Experto` add thin **barrier walls** between specific cell edges that the path cannot cross.
-- **Difficulty scaling**:
-  - `Fácil`: `5×5` grid, `5–6` checkpoints, no walls.
-  - `Medio`: `6×6` grid, `6–7` checkpoints, optional `2–3` thin edge walls.
-  - `Difícil`: `7×7` grid, `7–9` checkpoints, `4–6` thin edge walls.
-  - `Experto`: `8×8` grid, `8–10` checkpoints, `6–10` thin edge walls (long open stretches between numbers).
-- **Deterministic generation, solver guarantee & performance**:
-  - *Construction*: Start from a serpentine Hamiltonian path on the `N×N` grid and run **backbite MCMC** (`~200–400` deterministic edge-reversal moves in `< 2 ms`) to produce an organic, deeply winding Hamiltonian path visiting all `N²` cells. Place `1` at the start, `K` at the end, and distribute intermediate checkpoints along the path; optionally insert thin walls across *non-path* adjacent edges to tighten corridor logic.
-  - *Uniqueness solver*: Strip/adjust checkpoints until a constrained DFS verifies a **unique Hamiltonian path** hitting checkpoints in order. Prune aggressively via: (1) Manhattan-distance reachability to the next checkpoint within remaining steps, (2) parity check on bipartite checkerboard coloring, (3) forced degree-1 unvisited neighbors (dead-end must be entered immediately or is fatal), (4) connectivity BFS over remaining unvisited cells. Cap at 2 solutions.
-  - *Target JS latency & mitigations*: `5×5`: `< 2 ms`; `6×6`: `3–15 ms`; `7×7`: `10–40 ms`; `8×8`: `25–110 ms`. Adding a wall along an alternate-branch edge resolves ambiguities far faster than adding extra clues!
-- **Controls, UX, accessibility & `16:10` cover visual**:
-  - *Controls*: Press and drag seamlessly from the path head (or tap adjacent cells / arrow keys); drag backward along the ribbon to retract; tapping an earlier cell rewinds directly to it; live progress pill (`14 / 36`).
-  - *Hint*: Extends the path along the next 1–2 guaranteed cells (or rewinds back to the last correct cell if the player diverged).
-  - *Visual & cover*: Thick rounded `--teal` ribbon winding through cream cells, crisp numbered `--ink` milestone badges, bold dark ink barrier walls along blocked edges. Instantly readable and gorgeous at `16:10`.
-- **Reused assets & estimated effort**: Shared shell + continuous drag-ribbon SVG. **Effort: Medium**.
-
-#### 12. Láseres y Espejos (*Laser Optics*)
-- **Package & dev port**: `packages/lasers` (`@sourceplay/lasers`), port `5200`.
+#### 8. Láseres y Espejos (*Laser Optics*)
+- **Package & dev port**: `packages/lasers` (`@sourceplay/lasers`), port `5202`.
 - **Core rules**: Place angled double-sided mirrors (`/` and `\`) on empty grid squares to guide laser beam(s) around solid opaque blocks so that **every target sensor** is illuminated (and every required checkpoint crystal is crossed on higher tiers) using **as few mirrors as possible**.
 - **Difficulty scaling**:
   - `Fácil`: `6×6`, 1 emitter, 1 target, ~4–6 blockers, optimal `2–3` mirrors.
@@ -281,8 +200,8 @@ Every new game added from this roadmap must conform to the shared architecture a
   - *Visual & cover*: Blueprint optics lab! Crisp geometric wall blocks, brass/amber emitter arrow, crisp tilted steel mirror bars, luminous `--amber`/`--teal` laser beams zig-zagging across `#ECE7D6` graph paper into target bullseyes.
 - **Reused assets & estimated effort**: Shared shell + clean SVG raycast layer. **Effort: Medium**.
 
-#### 13. Almacén (*Sokoban*)
-- **Package & dev port**: `packages/sokoban` (`@sourceplay/sokoban`), port `5201`.
+#### 9. Almacén (*Sokoban*)
+- **Package & dev port**: `packages/sokoban` (`@sourceplay/sokoban`), port `5203`.
 - **Core rules**: Control a warehouse worker pushing crates orthogonally onto target floor markers. Only **one crate** can be pushed at a time, crates can **never be pulled**, and crates trapped in un-goalable corners become deadlocks. Complete the room in as few pushes as possible (tracking both *pushes* and *steps*).
 - **Difficulty scaling**:
   - `Fácil`: `6×6` interior, `2` crates, optimal `~6–12` pushes.
@@ -299,8 +218,8 @@ Every new game added from this roadmap must conform to the shared architecture a
   - *Visual & cover*: Warm woodblock print vibe — hatched stone walls, stamped `--amber` crate boxes (turning `--teal` with checkmark when parked on goal), clear diamond goal pads, bold worker token on cream floor tiles.
 - **Reused assets & estimated effort**: Shared shell + Undo/CP/keyboard + pathfinding helper. **Effort: High** (solver optimization + room-generator tuning for consistently fun, non-trivial layouts).
 
-#### 14. Recorrido del Caballo (*Knight's Tour*)
-- **Package & dev port**: `packages/knights-tour` (`@sourceplay/knights-tour`), port `5202`.
+#### 10. Recorrido del Caballo (*Knight's Tour*)
+- **Package & dev port**: `packages/knights-tour` (`@sourceplay/knights-tour`), port `5204`.
 - **Core rules**: Move a chess knight in `L`-jumps (`±1, ±2`) across a board to visit **every open square exactly once**. Higher tiers add ordered numbered milestones (`1 → … → K`), blocked squares, or require a **closed tour** (final jump returns to square `1`).
 - **Difficulty scaling**:
   - `Fácil`: `5×5` board (25 squares), open tour, starting square fixed.
@@ -320,8 +239,8 @@ Every new game added from this roadmap must conform to the shared architecture a
 
 ### 2.4 Classic Combinatorial & Board-Craft Solo Puzzles
 
-#### 15. Solitario de Fichas (*Peg Solitaire / Senku*)
-- **Package & dev port**: `packages/peg-solitaire` (`@sourceplay/peg-solitaire`), port `5203`.
+#### 11. Solitario de Fichas (*Peg Solitaire / Senku*)
+- **Package & dev port**: `packages/peg-solitaire` (`@sourceplay/peg-solitaire`), port `5205`.
 - **Core rules**: Jump one peg orthogonally over an adjacent peg into an empty hole, removing the jumped peg. Reduce the board until **only 1 peg remains** — ideally landing in the **highlighted center target hole** for a perfect finish.
 - **Difficulty scaling**:
   - `Fácil`: Seeded mini-cross / compact layout (`10–14` pegs), guaranteed solvable to the center hole.
@@ -337,8 +256,8 @@ Every new game added from this roadmap must conform to the shared architecture a
   - *Visual & cover*: Classic heirloom wooden solitaire board adapted to warm SourcePlay paper — circular recessed holes, tactile glossy-flat amber/navy peg discs with soft contact shadows, crisp `--teal` target ring around the center hole.
 - **Reused assets & estimated effort**: Shared shell + Undo/CP. **Effort: Medium** (Pagoda pruning & `D4` symmetry for fast mid-game Hints).
 
-#### 16. Mosaico de Pentominós (*Pentomino Packing*)
-- **Package & dev port**: `packages/pentomino` (`@sourceplay/pentomino`), port `5204`.
+#### 12. Mosaico de Pentominós (*Pentomino Packing*)
+- **Package & dev port**: `packages/pentomino` (`@sourceplay/pentomino`), port `5206`.
 - **Core rules**: Place every polyomino piece from the tray onto the board (allowing rotation and optional flip on higher tiers) so **every playable cell is covered exactly once** with zero overlaps and zero gaps.
 - **Difficulty scaling**:
   - `Fácil`: `5×4` or `4×6` grid with **tetrominoes / small polyominoes** (rotation only, no flip needed; 1–2 pieces pre-locked).
@@ -355,45 +274,11 @@ Every new game added from this roadmap must conform to the shared architecture a
   - *Visual & cover*: Tactile wooden tangram/pentomino mosaic — 12 muted vintage paper/ink colors paired with crisp letter labels (`F, I, L, N, P, T, U, V, W, X, Y, Z`) toggleable for accessibility and strong ink seams between pieces. Stunning visual variety in `16:10`!
 - **Reused assets & estimated effort**: Shared shell + clean drag/snap grid + reusable DLX module (can even help future exact-cover puzzles). **Effort: High** (pointer drag/rotate/flip polish on `375×667` mobile + DLX implementation).
 
-#### 17. 2048 de Papel (*Seeded 2048*)
-- **Package & dev port**: `packages/powers-2048` (`@sourceplay/powers-2048`), port `5205`.
-- **Core rules**: Slide numbered tiles orthogonally across a grid; matching adjacent values collide and merge into their sum (`2+2→4`, `4+4→8`, …). After every valid move, a new tile (`2` or `4`) spawns deterministically into an empty cell from the game's `#seed` stream. Reach the target tile (`1024`, `2048`, or `4096`) to win, then optionally continue chasing high score!
-- **Difficulty scaling**:
-  - `Fácil`: `5×5` grid, target `1024`, 10% `4`-spawns, Undo/Redo enabled.
-  - `Medio`: `4×4` classic grid, target `2048`, 10% `4`-spawns, Undo/Redo enabled.
-  - `Difícil`: `4×4` grid, target `2048`, **20% `4`-spawns**, **sin deshacer** (strict single-run scoring).
-  - `Experto`: `4×4` grid, target `4096` (or `2048` with **1 seeded immovable stone blocker tile**), 20% `4`-spawns, sin deshacer.
-- **Deterministic generation, solver guarantee & performance**:
-  - *Reproducible seeded runs*: Unlike vanilla random 2048, every `#seed` drives a deterministic `mulberry32` spawn queue so two players sharing the same seed face identical spawn sequences and can compare final scores/move counts fairly! Undo deterministically rolls back the PRNG step counter (`spawnStep`) so players cannot abuse Undo to re-roll spawns.
-  - *Hint & AI advisor*: Implement a fast depth-3 **Expectimax** heuristic evaluator (weighting monotonicity, corner anchor, smoothness, and empty-cell count) running in **`< 5 ms`** to power the optional **Hint** arrow (`↑ ↓ ← →`). *(Note: 2048 is stochastic/survival rather than guaranteed-solvable from arbitrary play, clearly noted in the help modal.)*
-  - *Target JS latency*: Instant (`< 1 ms` per move, `< 5 ms` per Hint).
-- **Controls, UX, accessibility & `16:10` cover visual**:
-  - *Controls*: Keyboard Arrows/WASD, smooth touch/mouse swipes anywhere on the board, buttery CSS transform slide/merge/pop animations respecting `prefers-reduced-motion`, best score persisted per difficulty via `safeGetStorage`.
-  - *Visual & cover*: Distinct vintage stationery palette progressing from cream `2`/`4` tiles through warm ochre `8`/`16`, terracotta `32`/`64`, golden amber `128`/`256`/`512`, teal `1024`, and deep navy/ink `2048+` — zero neon gradients, pure printed-card charm!
-- **Reused assets & estimated effort**: Shared shell + `safeGetStorage` high scores + swipe gesture handler. **Effort: Low**.
-
 ---
 
 ### 2.5 Spanish Word Puzzles (Reusing `@sourceplay/wordle` Dictionary)
 
-#### 18. Escalera de Palabras (*Word Ladder / Dobletes*)
-- **Package & dev port**: `packages/word-ladder` (`@sourceplay/word-ladder`), port `5206`.
-- **Core rules**: Transform a **starting Spanish word** into a **target word** of the same length by changing **exactly one letter per step** (accent-insensitive input; proper Spanish tildes displayed). Every intermediate rung must be a valid Spanish word. Reach the target in the **exact minimum number of steps** (par).
-- **Difficulty scaling**:
-  - `Fácil`: `4`-letter words, optimal ladder `3–4` steps, start/target from common everyday lemmas.
-  - `Medio`: `5`-letter words, optimal ladder `4–5` steps.
-  - `Difícil`: `5`-letter words, optimal ladder `6–8` steps (longer semantic bridges).
-  - `Experto`: `6`-letter words, optimal ladder `6–9` steps (strictly accepts valid lemmas/inflections from the full Spanish dictionary).
-- **Deterministic generation, solver guarantee & performance**:
-  - *Reused dictionary*: Imports `@sourceplay/wordle/src/words` (`SECRET_POOL`) for clean, non-vulgar start/target anchors and lazy-imports `@sourceplay/wordle/src/dictionary-data` (code-split chunk, zero initial bundle bloat) for the full validated Spanish ladder graph.
-  - *Exact shortest-path solver*: Build a **wildcard-bucket adjacency graph** (e.g., `C_SA → [CASA, CESA, COSA]`, `O(L · |V|)` construction in `< 15 ms` once per word length, cached in memory). Run BFS from the seeded start word to find connected pairs whose **exact shortest path length** falls inside the tier's target range (`[minPar, maxPar]`), preferring common lemmas as rungs so solutions feel natural rather than obscure.
-  - *Dynamic Hint*: Re-runs instant `< 1 ms` BFS from the **player's current rung** toward the target word, displaying a 1-letter mask hint (e.g., `"Cambia la posición 2 → P_LO"`) or warning if the player's current word is farther from the target than par allows.
-- **Controls, UX, accessibility & `16:10` cover visual**:
-  - *Controls*: **Full on-screen Spanish QWERTY keyboard** (reusing `packages/wordle`'s `#keyboard` component) alongside physical keyboard support so mobile players never depend on native OS keyboards; tap any rung to edit/rewind, changed letter highlighted in bold `--teal` on each completed rung, accent-insensitive matching (displaying real tildes like `ÁRBOL`, `CARTA`).
-  - *Visual & cover*: Vertical editorial word-ladder ticket — starting word in cream, active rung with crisp navy border, target word pinned at the bottom in warm `--amber`, changed letter tile accented per step. Effortlessly crisp in `16:10`!
-- **Reused assets & estimated effort**: **Directly reuses `@sourceplay/wordle` dictionary chunk** + Wordle tile styling. **Effort: Low–Medium**.
-
-#### 19. Cuadro de Letras (*Letter Boxed*)
+#### 13. Cuadro de Letras (*Letter Boxed*)
 - **Package & dev port**: `packages/letter-boxed` (`@sourceplay/letter-boxed`), port `5207`.
 - **Core rules**: Arrange **12 distinct Spanish letters** around the four sides of a square (3 letters per side). Form valid Spanish words (`3+` or `4+` letters) subject to two chaining rules: (1) consecutive letters in a word **cannot sit on the same side** of the square, and (2) every new word **must start with the last letter of the previous word**. Use **all 12 letters** at least once within the puzzle's target word count (par).
 - **Difficulty scaling**:
@@ -417,58 +302,44 @@ Every new game added from this roadmap must conform to the shared architecture a
 
 | # | Game | Category | Package / Port | Guarantee / Solver | Optimal Par / Hint | Target Gen Time | Reused Assets | Effort |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **Cerca / Bucle** (*Slitherlink*) | Logic | `slitherlink` / `5189` | Polyomino loop + unique solver | Logical edge Hint | `5–140 ms` | Shared UI + SVG | High |
-| 2 | **Ilumina** (*Akari*) | Logic | `akari` / `5190` | Maximal cover + unique solver | Logical bulb/mark Hint | `2–80 ms` | Shared UI + 2-tool UX | Low–Med |
-| 3 | **Tiendas y Árboles** (*Tents*) | Logic | `tents` / `5191` | Non-touching + bipartite unique | Logical tent/grass Hint | `2–70 ms` | Shared UI + 2-tool UX | Low–Med |
-| 4 | **Sin Repetir** (*Hitori*) | Logic | `hitori` / `5192` | Latin square + unique solver | Logical shade/circle Hint | `2–90 ms` | Shared UI | Low–Med |
-| 5 | **Islas y Mar** (*Nurikabe*) | Logic | `nurikabe` / `5193` | Repair + unique propagator | Logical rule Hint | `5–150 ms` | Shared UI + drag-paint | High |
-| 6 | **Calcudoku** (*KenKen*) | Arithmetic | `calcudoku` / `5194` | Latin + cage-tuple unique | Forced cell Hint | `2–100 ms` | Sudoku notes/numpad | Medium |
-| 7 | **Rascacielos** (*Skyscrapers*) | Arithmetic | `skyscrapers` / `5195` | Line-perm bitset unique | Forced height Hint | `2–120 ms` | Sudoku notes/numpad | Low–Med |
-| 8 | **Kakuro** (*Sumas Cruzadas*) | Arithmetic | `kakuro` / `5196` | Mask + `SUM_MASKS` unique | Combo-mask Hint | `5–120 ms` | Sudoku notes/numpad | Med–High |
-| 9 | **Sumas de Cuadrícula** | Arithmetic | `number-sums` / `5197` | Subset-sum DP unique | Forced keep/drop Hint | `2–35 ms` | 2-tool UX + regions | Low |
-| 10 | **Flujo** (*Numberlink*) | Spatial | `flow` / `5198` | Full-cover MRV unique | Next path segment Hint | `3–120 ms` | Shared UI + SVG drag | Medium |
-| 11 | **Camino Numérico** (*Zip*) | Spatial | `zip` / `5199` | Backbite MCMC + unique DFS | Next path cell Hint | `2–110 ms` | Shared UI + SVG ribbon | Medium |
-| 12 | **Láseres y Espejos** | Optics | `lasers` / `5200` | Raycast + mirror BFS | Yes (exact min mirrors) | `2–60 ms` | Shared UI + SVG rays | Medium |
-| 13 | **Almacén** (*Sokoban*) | Spatial | `sokoban` / `5201` | Reverse-pull + push A\* | Yes (exact min pushes) | `5–180 ms` | Shared UI + Undo/CP | High |
-| 14 | **Recorrido del Caballo** | Spatial | `knights-tour` / `5202` | Warnsdorff + backtrack | Valid next jump Hint | `< 2 ms` | Shared UI + SVG arcs | Low |
-| 15 | **Solitario de Fichas** (*Senku*) | Combinatorial | `peg-solitaire` / `5203` | Reverse-jump + Pagoda DFS | Winning jump Hint | `< 20 ms` | Shared UI + Undo/CP | Medium |
-| 16 | **Mosaico de Pentominós** | Combinatorial | `pentomino` / `5204` | Exact-cover DLX | Live DLX placement / alert | `< 5 ms` | Shared UI + drag/snap | High |
-| 17 | **2048 de Papel** | Combinatorial | `powers-2048` / `5205` | Deterministic spawn stream | Expectimax depth-3 arrow | `< 1 ms` | Shared UI + storage | Low |
-| 18 | **Escalera de Palabras** | Word (ES) | `word-ladder` / `5206` | Wildcard graph BFS | Yes (exact min steps) | `< 15 ms` | **Wordle dictionary** | Low–Med |
-| 19 | **Cuadro de Letras** | Word (ES) | `letter-boxed` / `5207` | 2-word chain + side CSP | Prefix / coverage Hint | `< 10 ms` | **Wordle dictionary** | Low–Med |
+| 1 | **Cerca / Bucle** (*Slitherlink*) | Logic | `slitherlink` / `5195` | Polyomino loop + unique solver | Logical edge Hint | `5–140 ms` | Shared UI + SVG | High |
+| 2 | **Sin Repetir** (*Hitori*) | Logic | `hitori` / `5196` | Latin square + unique solver | Logical shade/circle Hint | `2–90 ms` | Shared UI | Low–Med |
+| 3 | **Islas y Mar** (*Nurikabe*) | Logic | `nurikabe` / `5197` | Repair + unique propagator | Logical rule Hint | `5–150 ms` | Shared UI + drag-paint | High |
+| 4 | **Calcudoku** (*KenKen*) | Arithmetic | `calcudoku` / `5198` | Latin + cage-tuple unique | Forced cell Hint | `2–100 ms` | Sudoku notes/numpad | Medium |
+| 5 | **Rascacielos** (*Skyscrapers*) | Arithmetic | `skyscrapers` / `5199` | Line-perm bitset unique | Forced height Hint | `2–120 ms` | Sudoku notes/numpad | Low–Med |
+| 6 | **Kakuro** (*Sumas Cruzadas*) | Arithmetic | `kakuro` / `5200` | Mask + `SUM_MASKS` unique | Combo-mask Hint | `5–120 ms` | Sudoku notes/numpad | Med–High |
+| 7 | **Flujo** (*Numberlink*) | Spatial | `flow` / `5201` | Full-cover MRV unique | Next path segment Hint | `3–120 ms` | Shared UI + SVG drag | Medium |
+| 8 | **Láseres y Espejos** | Optics | `lasers` / `5202` | Raycast + mirror BFS | Yes (exact min mirrors) | `2–60 ms` | Shared UI + SVG rays | Medium |
+| 9 | **Almacén** (*Sokoban*) | Spatial | `sokoban` / `5203` | Reverse-pull + push A\* | Yes (exact min pushes) | `5–180 ms` | Shared UI + Undo/CP | High |
+| 10 | **Recorrido del Caballo** | Spatial | `knights-tour` / `5204` | Warnsdorff + backtrack | Valid next jump Hint | `< 2 ms` | Shared UI + SVG arcs | Low |
+| 11 | **Solitario de Fichas** (*Senku*) | Combinatorial | `peg-solitaire` / `5205` | Reverse-jump + Pagoda DFS | Winning jump Hint | `< 20 ms` | Shared UI + Undo/CP | Medium |
+| 12 | **Mosaico de Pentominós** | Combinatorial | `pentomino` / `5206` | Exact-cover DLX | Live DLX placement / alert | `< 5 ms` | Shared UI + drag/snap | High |
+| 13 | **Cuadro de Letras** | Word (ES) | `letter-boxed` / `5207` | 2-word chain + side CSP | Prefix / coverage Hint | `< 10 ms` | **Wordle dictionary** | Low–Med |
 
 ---
 
 ## 4. Suggested Implementation Waves
 
-Grouping the 19 games into four balanced waves keeps velocity high while spreading complex solvers across iterations:
+Grouping the 13 remaining games into three balanced waves keeps velocity high while spreading complex solvers across iterations:
 
-- **Wave 1 — High-Impact Quick Wins** *(lowest risk, instant variety across logic, math, board, and Spanish word)*
-  1. **Ilumina** (*Akari*) — golden paper aesthetics, fast bit-span propagation.
-  2. **Tiendas y Árboles** (*Tents & Trees*) — beloved tactile deduction, compact bipartite solver.
-  3. **Sumas de Cuadrícula** (*Number Sums*) — instant subset-sum uniqueness, great mobile play.
-  4. **2048 de Papel** — seeded deterministic runs, fresh kinetic rhythm.
-  5. **Escalera de Palabras** — immediate reuse of Wordle's Spanish dictionary + exact BFS par.
+- **Wave 1 — Iconic Paper Logic & Math** *(deepens Sudoku-sibling deduction)*
+  1. **Calcudoku** (*KenKen*) — natural evolution of Sudoku with arithmetic cages.
+  2. **Rascacielos** (*Skyscrapers*) — crisp architectural silhouettes and fast line-permutation solving.
+  3. **Sin Repetir** (*Hitori*) — sharp editorial contrast and clean propagation rules.
+  4. **Recorrido del Caballo** — classic chess puzzle with instant Warnsdorff generation.
 
-- **Wave 2 — Iconic Paper Logic & Math** *(deepens Sudoku-sibling deduction)*
-  6. **Calcudoku** (*KenKen*) — natural evolution of Sudoku with arithmetic cages.
-  7. **Rascacielos** (*Skyscrapers*) — crisp architectural silhouettes and fast line-permutation solving.
-  8. **Sin Repetir** (*Hitori*) — sharp editorial contrast and clean propagation rules.
-  9. **Camino Numérico** (*Zip*) — addictive continuous-ribbon drag UX with backbite MCMC.
+- **Wave 2 — Tactile Spatial, Optics & Board Craft** *(signature visual centerpieces)*
+  5. **Flujo** (*Numberlink*) — colorblind-safe numbered pipes with silky touch dragging.
+  6. **Láseres y Espejos** — real-time SVG raycasting with exact minimum-mirror BFS.
+  7. **Solitario de Fichas** (*Senku*) — guaranteed center-finish layouts via reverse-jump expansion.
+  8. **Cuadro de Letras** (*Letter Boxed*) — Spanish word sibling with iconic zig-zag threads.
 
-- **Wave 3 — Tactile Spatial, Optics & Board Craft** *(signature visual centerpieces)*
-  10. **Flujo** (*Numberlink*) — colorblind-safe numbered pipes with silky touch dragging.
-  11. **Láseres y Espejos** — real-time SVG raycasting with exact minimum-mirror BFS.
-  12. **Recorrido del Caballo** — classic chess puzzle with instant Warnsdorff generation.
-  13. **Solitario de Fichas** (*Senku*) — guaranteed center-finish layouts via reverse-jump expansion.
-  14. **Cuadro de Letras** (*Letter Boxed*) — second Spanish word sibling with iconic zig-zag threads.
-
-- **Wave 4 — Deep Algorithmic Flagships** *(highest solver craft & visual prestige)*
-  15. **Cerca / Bucle** (*Slitherlink*) — crown jewel of Nikoli loop deduction.
-  16. **Kakuro** (*Sumas Cruzadas*) — rich crossword-math layout backed by `SUM_MASKS` lookup.
-  17. **Islas y Mar** (*Nurikabe*) — deep island/ocean constraint propagator.
-  18. **Almacén** (*Sokoban*) — canonicalized push A\* with click-to-walk mobile controls.
-  19. **Mosaico de Pentominós** — Knuth's Dancing Links exact-cover engine with rotate/flip snapping.
+- **Wave 3 — Deep Algorithmic Flagships** *(highest solver craft & visual prestige)*
+  9. **Cerca / Bucle** (*Slitherlink*) — crown jewel of Nikoli loop deduction.
+  10. **Kakuro** (*Sumas Cruzadas*) — rich crossword-math layout backed by `SUM_MASKS` lookup.
+  11. **Islas y Mar** (*Nurikabe*) — deep island/ocean constraint propagator.
+  12. **Almacén** (*Sokoban*) — canonicalized push A\* with click-to-walk mobile controls.
+  13. **Mosaico de Pentominós** — Knuth's Dancing Links exact-cover engine with rotate/flip snapping.
 
 ---
 

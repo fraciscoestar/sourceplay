@@ -1,0 +1,243 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --ns-cell-bg: #F6F2E7;
+  --ns-line: rgba(33, 31, 26, 0.22);
+  --ns-reg-0: #E8D5C4;
+  --ns-reg-1: #C8DDD7;
+  --ns-reg-2: #E8DFB5;
+  --ns-reg-3: #D4CFE2;
+  --ns-reg-4: #D8E2C6;
+  --ns-reg-5: #E6C9C9;
+  --ns-reg-6: #C8D7E4;
+  --ns-reg-7: #E4CFC0;
+  --ns-reg-8: #D8D2C5;
+  --ns-badge-bg: #211F1A;
+  --ns-badge-fg: #ECE7D6;
+}
+
+.dark-theme {
+  --ns-cell-bg: #24221D;
+  --ns-line: rgba(236, 231, 214, 0.16);
+  --ns-reg-0: #4A382B;
+  --ns-reg-1: #23403B;
+  --ns-reg-2: #4A4324;
+  --ns-reg-3: #36304A;
+  --ns-reg-4: #31412A;
+  --ns-reg-5: #4A2E30;
+  --ns-reg-6: #26384A;
+  --ns-reg-7: #483529;
+  --ns-reg-8: #38352E;
+  --ns-badge-bg: #ECE7D6;
+  --ns-badge-fg: #1B1A17;
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.ns-tool-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.ns-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ns-tool-pill.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ns-tool-pill svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 50dvh, 460px);
+  padding: 6px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ns-frame {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 0.86fr repeat(var(--ns-size, 6), 1fr);
+  grid-template-rows: 0.86fr repeat(var(--ns-size, 6), 1fr);
+  gap: 0;
+  align-items: stretch;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ns-clue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: clamp(9.5px, 2.7vw, 13px);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  padding: 2px;
+  border-radius: 3px;
+}
+
+.ns-clue.exact {
+  color: var(--teal-deep);
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+
+.ns-clue.over {
+  color: var(--danger);
+}
+
+.ns-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 0;
+  border-top: 1px solid var(--ns-line);
+  border-left: 1px solid var(--ns-line);
+  background: var(--ns-cell-bg);
+  color: var(--ink);
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ns-cell.outer-t { border-top: 2.5px solid var(--ink); }
+.ns-cell.outer-l { border-left: 2.5px solid var(--ink); }
+.ns-cell.outer-r { border-right: 2.5px solid var(--ink); }
+.ns-cell.outer-b { border-bottom: 2.5px solid var(--ink); }
+
+.ns-cell.r-0 { background: var(--ns-reg-0); }
+.ns-cell.r-1 { background: var(--ns-reg-1); }
+.ns-cell.r-2 { background: var(--ns-reg-2); }
+.ns-cell.r-3 { background: var(--ns-reg-3); }
+.ns-cell.r-4 { background: var(--ns-reg-4); }
+.ns-cell.r-5 { background: var(--ns-reg-5); }
+.ns-cell.r-6 { background: var(--ns-reg-6); }
+.ns-cell.r-7 { background: var(--ns-reg-7); }
+.ns-cell.r-8 { background: var(--ns-reg-8); }
+
+.ns-cell.bt { border-top: 2.5px solid var(--ink); }
+.ns-cell.bl { border-left: 2.5px solid var(--ink); }
+
+.ns-digit {
+  font-size: 50cqw;
+  line-height: 1;
+  width: 74%;
+  height: 74%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 0.1s ease, opacity 0.12s ease, border-color 0.12s ease;
+}
+
+.ns-cell.kept .ns-digit {
+  border: 2.5px solid var(--teal-deep);
+  background: color-mix(in srgb, var(--teal) 16%, transparent);
+}
+
+.ns-cell.dropped .ns-digit {
+  opacity: 0.28;
+  text-decoration: line-through;
+}
+
+.ns-reg-badge {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(7px, 1.9vw, 9px);
+  font-weight: 700;
+  line-height: 1;
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: var(--ns-badge-bg);
+  color: var(--ns-badge-fg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ns-reg-badge.exact {
+  background: var(--teal-deep);
+  color: var(--paper);
+}
+
+.ns-reg-badge.over {
+  background: var(--danger);
+  color: var(--paper);
+}
+
+.ns-cell.cursor {
+  box-shadow: inset 0 0 0 2px var(--navy);
+  z-index: 2;
+}
+
+@keyframes nsHintPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--navy) 45%, transparent); }
+  50% { box-shadow: inset 0 0 0 3px var(--navy); }
+}
+
+.ns-cell.hinted {
+  animation: nsHintPulse 0.85s ease-in-out infinite;
+  z-index: 3;
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.ns-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
