@@ -60,7 +60,7 @@ let pangramMasks: number[] | null = null;
 // Lazy async full dictionary index (reuses Wordle's dictionary-data chunk)
 let lemmaEntries: WordEntry[] | null = null;
 let rulesByFlag: Map<string, AffixRule[]> | null = null;
-let normLemmaSet: Set<string> | null = null;
+let maxRuleStripLen = 0;
 let fullLoadPromise: Promise<void> | null = null;
 
 export function ensureCommonIndex(): { entries: WordEntry[]; pangramMasks: number[] } {
@@ -99,7 +99,6 @@ export function ensureFullDictionary(): Promise<void> {
   fullLoadPromise = import('@sourceplay/wordle/src/dictionary-data')
     .then(({ FLAG_SETS, LEMMAS_PACKED, AFFIX_RULES_PACKED }) => {
       const nextLemmas: WordEntry[] = [];
-      const nextNormSet = new Set<string>();
       const lines = LEMMAS_PACKED.split('\n');
       let prev = '';
 
@@ -122,10 +121,10 @@ export function ensureFullDictionary(): Promise<void> {
         const mask = maskOf(norm);
         if (mask <= 0) continue;
         nextLemmas.push({ display, norm, mask, flags });
-        if (norm.length >= 4) nextNormSet.add(norm);
       }
 
       const nextRules = new Map<string, AffixRule[]>();
+      let nextMaxStrip = 0;
       const ruleLines = AFFIX_RULES_PACKED.split('\n');
       for (let i = 0; i < ruleLines.length; i++) {
         const line = ruleLines[i];
@@ -135,6 +134,7 @@ export function ensureFullDictionary(): Promise<void> {
         const strip = parts[1];
         const add = parts[2];
         const cond = parts[3];
+        if (strip.length > nextMaxStrip) nextMaxStrip = strip.length;
         const rule: AffixRule = {
           strip,
           add,
@@ -147,7 +147,7 @@ export function ensureFullDictionary(): Promise<void> {
 
       lemmaEntries = nextLemmas;
       rulesByFlag = nextRules;
-      normLemmaSet = nextNormSet;
+      maxRuleStripLen = nextMaxStrip;
     })
     .catch((err) => {
       fullLoadPromise = null;
@@ -155,10 +155,6 @@ export function ensureFullDictionary(): Promise<void> {
     });
 
   return fullLoadPromise;
-}
-
-export function isKnownInFullLemmas(normWord: string): boolean {
-  return normLemmaSet !== null && normLemmaSet.has(normWord);
 }
 
 export interface MaskBucket {
@@ -209,7 +205,7 @@ export function extractWordsForMask(mask: number, mode: DictMode): MaskBucket[] 
       if (!expandInflections || !e.flags) continue;
 
       // Fast prefix filter: skip stems whose immutable prefix has disallowed letters
-      const checkLen = e.norm.length > 4 ? e.norm.length - 4 : 0;
+      const checkLen = e.norm.length > maxRuleStripLen ? e.norm.length - maxRuleStripLen : 0;
       let prefixOk = true;
       for (let k = 0; k < checkLen; k++) {
         const bit = letterBit(e.norm.charCodeAt(k));
@@ -228,7 +224,7 @@ export function extractWordsForMask(mask: number, mode: DictMode): MaskBucket[] 
           if (r.condRe && !r.condRe.test(e.display)) continue;
           if (r.strip && !e.display.endsWith(r.strip)) continue;
           const form = (r.strip ? e.display.slice(0, -r.strip.length) : e.display) + r.add;
-          if (form.length < 4 || form.length > 12) continue;
+          if (form.length < 4 || form.length > 14) continue;
           const fn = removeAccents(form);
           const fm = maskOf(fn);
           if (fm > 0 && (fm & invMask) === 0) {
@@ -240,4 +236,67 @@ export function extractWordsForMask(mask: number, mode: DictMode): MaskBucket[] 
   }
 
   return buckets;
+}
+
+export function extractBonusWordsForHive(
+  mask: number,
+  center: string,
+  coreWords: ReadonlyMap<string, string>
+): Map<string, string> {
+  const bonus = new Map<string, string>();
+  if (lemmaEntries === null) return bonus;
+
+  const invMask = ~mask;
+  const centerBit = 1 << letterBit(center.charCodeAt(0));
+
+  for (let i = 0; i < lemmaEntries.length; i++) {
+    const e = lemmaEntries[i];
+    if (
+      (e.mask & invMask) === 0 &&
+      (e.mask & centerBit) !== 0 &&
+      e.norm.length >= 4 &&
+      !coreWords.has(e.norm) &&
+      !bonus.has(e.norm)
+    ) {
+      bonus.set(e.norm, e.display);
+    }
+
+    if (rulesByFlag === null || !e.flags) continue;
+
+    const checkLen = e.norm.length > maxRuleStripLen ? e.norm.length - maxRuleStripLen : 0;
+    let prefixOk = true;
+    for (let k = 0; k < checkLen; k++) {
+      const bit = letterBit(e.norm.charCodeAt(k));
+      if (bit < 0 || (mask & (1 << bit)) === 0) {
+        prefixOk = false;
+        break;
+      }
+    }
+    if (!prefixOk) continue;
+
+    for (let fi = 0; fi < e.flags.length; fi++) {
+      const rules = rulesByFlag.get(e.flags[fi]);
+      if (!rules) continue;
+      for (let ri = 0; ri < rules.length; ri++) {
+        const r = rules[ri];
+        if (r.condRe && !r.condRe.test(e.display)) continue;
+        if (r.strip && !e.display.endsWith(r.strip)) continue;
+        const form = (r.strip ? e.display.slice(0, -r.strip.length) : e.display) + r.add;
+        if (form.length < 4 || form.length > 14) continue;
+        const fn = removeAccents(form);
+        const fm = maskOf(fn);
+        if (
+          fm > 0 &&
+          (fm & invMask) === 0 &&
+          (fm & centerBit) !== 0 &&
+          !coreWords.has(fn) &&
+          !bonus.has(fn)
+        ) {
+          bonus.set(fn, form);
+        }
+      }
+    }
+  }
+
+  return bonus;
 }

@@ -1,8 +1,8 @@
 import {
   DictMode,
   ensureCommonIndex,
+  extractBonusWordsForHive,
   extractWordsForMask,
-  isKnownInFullLemmas,
   letterBit,
   maskOf,
   removeAccents,
@@ -27,7 +27,7 @@ export const DIFFICULTIES: Record<DifficultyKey, DifficultyConfig> = {
   facil: {
     key: 'facil',
     label: 'Fácil',
-    sub: 'Común · meta 40%',
+    sub: 'Base común · meta 40%',
     mode: 'common',
     minWords: 16,
     maxWords: 55,
@@ -36,7 +36,7 @@ export const DIFFICULTIES: Record<DifficultyKey, DifficultyConfig> = {
   medio: {
     key: 'medio',
     label: 'Medio',
-    sub: 'Común · meta 60%',
+    sub: 'Base común · meta 60%',
     mode: 'common',
     minWords: 22,
     maxWords: 90,
@@ -45,7 +45,7 @@ export const DIFFICULTIES: Record<DifficultyKey, DifficultyConfig> = {
   dificil: {
     key: 'dificil',
     label: 'Difícil',
-    sub: 'Amplio · meta 45%',
+    sub: 'Base amplia · meta 45%',
     mode: 'lemmas',
     minWords: 35,
     maxWords: 260,
@@ -83,8 +83,9 @@ export interface BeePuzzle {
   center: string;
   outer: string[]; // length 6
   mask: number;
-  validWords: Map<string, string>; // norm -> accented display
-  pangrams: Set<string>; // norm pangram words
+  validWords: Map<string, string>; // norm -> accented display (core words)
+  bonusWords: Map<string, string>; // norm -> accented display (extra valid Spanish words)
+  pangrams: Set<string>; // norm pangram words (core)
   totalScore: number;
   winTarget: number;
 }
@@ -92,11 +93,12 @@ export interface BeePuzzle {
 export type SubmitStatus =
   | 'ok'
   | 'pangram'
+  | 'bonus'
+  | 'bonus-pangram'
   | 'too-short'
   | 'missing-center'
   | 'bad-letter'
   | 'already-found'
-  | 'not-common'
   | 'invalid';
 
 export interface SubmitResult {
@@ -104,6 +106,7 @@ export interface SubmitResult {
   norm?: string;
   display?: string;
   points?: number;
+  isBonus?: boolean;
   message: string;
 }
 
@@ -202,6 +205,8 @@ function buildBeePuzzle(
     totalScore += scoreWord(norm, pangrams.has(norm));
   }
   const winTarget = Math.max(1, Math.ceil(totalScore * cfg.winRatio));
+  const bonusWords =
+    cfg.mode === 'full' ? new Map<string, string>() : extractBonusWordsForHive(mask, center, words);
   return {
     difficulty: diffKey,
     mode: cfg.mode,
@@ -209,6 +214,7 @@ function buildBeePuzzle(
     outer: shuffle(outer.slice(), rng),
     mask,
     validWords: words,
+    bonusWords,
     pangrams,
     totalScore,
     winTarget,
@@ -240,22 +246,36 @@ export function submitBeeWord(
   }
 
   const display = puzzle.validWords.get(norm);
-  if (!display) {
-    if (puzzle.mode === 'common' && isKnownInFullLemmas(norm)) {
-      return { status: 'not-common', message: 'Válida en el diccionario amplio, pero no en el modo común.' };
-    }
-    return { status: 'invalid', message: 'No está en la lista de palabras de este panal.' };
+  if (display) {
+    const isPangram = puzzle.pangrams.has(norm);
+    const points = scoreWord(norm, isPangram);
+    return {
+      status: isPangram ? 'pangram' : 'ok',
+      norm,
+      display,
+      points,
+      isBonus: false,
+      message: isPangram ? `¡PANGRAMA! ${display} (+${points} pts)` : `${display} (+${points} pts)`,
+    };
   }
 
-  const isPangram = puzzle.pangrams.has(norm);
-  const points = scoreWord(norm, isPangram);
-  return {
-    status: isPangram ? 'pangram' : 'ok',
-    norm,
-    display,
-    points,
-    message: isPangram ? `¡PANGRAMA! ${display} (+${points} pts)` : `${display} (+${points} pts)`,
-  };
+  const bonusDisplay = puzzle.bonusWords.get(norm);
+  if (bonusDisplay) {
+    const isPangram = wm === puzzle.mask;
+    const points = scoreWord(norm, isPangram);
+    return {
+      status: isPangram ? 'bonus-pangram' : 'bonus',
+      norm,
+      display: bonusDisplay,
+      points,
+      isBonus: true,
+      message: isPangram
+        ? `¡PANGRAMA EXTRA! ${bonusDisplay} (+${points} pts)`
+        : `Extra: ${bonusDisplay} (+${points} pts)`,
+    };
+  }
+
+  return { status: 'invalid', message: 'No es una palabra válida en español.' };
 }
 
 export function getBeeHint(puzzle: BeePuzzle, foundSet: ReadonlySet<string>): BeeHint | null {
