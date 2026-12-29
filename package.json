@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "install:all": "npm install",
-    "dev": "concurrently \"npm run dev:selector\" \"npm run dev:sudoku\" \"npm run dev:nonogram\" \"npm run dev:wordsearch\" \"npm run dev:sliding-puzzle\" \"npm run dev:lights-out\" \"npm run dev:wordle\" \"npm run dev:block-escape\" \"npm run dev:circuit\" \"npm run dev:ice-slider\" \"npm run dev:bridges\"",
+    "dev": "concurrently \"npm run dev:selector\" \"npm run dev:sudoku\" \"npm run dev:nonogram\" \"npm run dev:wordsearch\" \"npm run dev:sliding-puzzle\" \"npm run dev:lights-out\" \"npm run dev:wordle\" \"npm run dev:block-escape\" \"npm run dev:circuit\" \"npm run dev:ice-slider\" \"npm run dev:bridges\" \"npm run dev:queens\" \"npm run dev:minesweeper\" \"npm run dev:binary\" \"npm run dev:spelling-bee\" \"npm run dev:codebreaker\"",
     "dev:selector": "npm run dev --workspace=@sourceplay/selector",
     "dev:sudoku": "npm run dev --workspace=@sourceplay/sudoku",
     "dev:nonogram": "npm run dev --workspace=@sourceplay/nonogram",
@@ -21,8 +21,14 @@
     "dev:circuit": "npm run dev --workspace=@sourceplay/circuit",
     "dev:ice-slider": "npm run dev --workspace=@sourceplay/ice-slider",
     "dev:bridges": "npm run dev --workspace=@sourceplay/bridges",
+    "dev:queens": "npm run dev --workspace=@sourceplay/queens",
+    "dev:minesweeper": "npm run dev --workspace=@sourceplay/minesweeper",
+    "dev:binary": "npm run dev --workspace=@sourceplay/binary",
+    "dev:spelling-bee": "npm run dev --workspace=@sourceplay/spelling-bee",
+    "dev:codebreaker": "npm run dev --workspace=@sourceplay/codebreaker",
     "build:all": "npm run build --workspaces --if-present && npm run assemble",
-    "assemble": "node scripts/assemble-build.js"
+    "assemble": "node scripts/assemble-build.js",
+    "capture-covers": "python3 scripts/capture-covers.py"
   },
   "devDependencies": {
     "concurrently": "^10.0.3",

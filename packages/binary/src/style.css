@@ -1,0 +1,186 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --bin-cell-bg: #F3EFE3;
+  --bin-given-bg: #E5DEC9;
+  --bin-line: rgba(33, 31, 26, 0.22);
+  --bin-amber: #E7B23A;
+  --bin-amber-border: #9E7210;
+  --bin-amber-glyph: #694B0A;
+  --bin-teal: #0F6E64;
+  --bin-teal-border: #094D46;
+  --bin-teal-glyph: #E6F4F1;
+}
+
+.dark-theme {
+  --bin-cell-bg: #23221D;
+  --bin-given-bg: #312F29;
+  --bin-line: rgba(236, 231, 214, 0.16);
+  --bin-amber: #D6A126;
+  --bin-amber-border: #F0CB6B;
+  --bin-amber-glyph: #211F1A;
+  --bin-teal: #2EA396;
+  --bin-teal-border: #7AD6CC;
+  --bin-teal-glyph: #13211F;
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 51dvh, 460px);
+  padding: 8px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bin-frame {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(var(--bin-size, 8), 1fr) 0.58fr;
+  grid-template-rows: repeat(var(--bin-size, 8), 1fr) 0.58fr;
+  gap: 2px;
+  align-items: stretch;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bin-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 1.5px solid var(--bin-line);
+  border-radius: 4px;
+  background: var(--bin-cell-bg);
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.bin-cell.given {
+  background: var(--bin-given-bg);
+  border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  cursor: default;
+}
+
+.bin-cell:hover:not(.given) {
+  border-color: var(--ink);
+}
+
+.bin-cell.cursor {
+  border-color: var(--navy);
+  box-shadow: inset 0 0 0 2px var(--navy);
+  z-index: 2;
+}
+
+.bin-cell.conflict {
+  border-color: var(--danger) !important;
+  box-shadow: inset 0 0 0 2.5px var(--danger);
+  z-index: 3;
+}
+
+@keyframes binHintPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--navy) 45%, transparent); }
+  50% { box-shadow: inset 0 0 0 3px var(--navy); }
+}
+
+.bin-cell.hinted {
+  animation: binHintPulse 0.85s ease-in-out infinite;
+  z-index: 4;
+}
+
+.bin-token {
+  width: 72%;
+  height: 72%;
+  display: block;
+  pointer-events: none;
+}
+
+.bin-cell.given .bin-token {
+  width: 76%;
+  height: 76%;
+}
+
+.bin-given-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14%;
+  height: 14%;
+  min-width: 3px;
+  min-height: 3px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.bin-counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(7px, 1.9vw, 10px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ink-soft);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+  border-radius: 3px;
+}
+
+.bin-counter.balanced {
+  color: var(--teal-deep);
+}
+
+.bin-counter.bad {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.bin-legend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.bin-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.bin-legend-item svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es" class="sp-no-transition">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buscaminas Sin Suerte — SourcePlay</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23D8D0B8' stroke='%23211F1A' stroke-width='2'/%3E%3Cline x1='11' y1='8' x2='11' y2='24' stroke='%23211F1A' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpolygon points='11,8 24,13 11,18' fill='%239B3923' stroke='%23211F1A' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link class="game-stylesheet" rel="stylesheet" href="/src/style.css">
+  <script>
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var themeParam = params.get('theme');
+        if (themeParam === 'dark' || themeParam === 'light') {
+          localStorage.setItem('sourceplay-theme', themeParam);
+        }
+      } catch (e) {}
+      var savedTheme = null;
+      try { savedTheme = localStorage.getItem('sourceplay-theme'); } catch (e) {}
+      var prefersDark = false;
+      try { prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark-theme');
+        document.documentElement.classList.remove('light-theme');
+        document.documentElement.style.colorScheme = 'dark';
+      } else {
+        document.documentElement.classList.add('light-theme');
+        document.documentElement.classList.remove('dark-theme');
+        document.documentElement.style.colorScheme = 'light';
+      }
+    })();
+  </script>
+  <script type="module">
+    import { initTheme } from '@sourceplay/shared';
+    initTheme();
+  </script>
+</head>
+<body class="sp-game-page">
+  <div class="app">
+    <!-- START MENU -->
+    <div id="startMenu" class="view">
+      <header class="game-local-header">
+        <p class="menu-subtitle">Despeja todas las casillas seguras usando pura lógica, sin adivinar</p>
+      </header>
+
+      <div class="menu-content">
+        <div class="diff-vertical-grid" id="menuDiffGrid"></div>
+
+        <div class="seed-section">
+          <label class="seed-label" for="menuSeedInput">Semilla personalizada (opcional):</label>
+          <input type="text" id="menuSeedInput" placeholder="Escribe una semilla propia…">
+        </div>
+
+        <div class="menu-actions">
+          <button type="button" class="btn primary bold-btn" id="startGameBtn">Empezar Partida</button>
+          <button type="button" class="btn ghost" id="menuHelpBtn">¿Cómo se juega?</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME AREA -->
+    <div id="gameArea" class="view hidden">
+      <div class="ticket">
+        <span class="ticket-seed">Semilla&nbsp;<b id="seedLabel">—</b></span>
+        <span class="ms-mines-badge" id="minesLeftBadge">Minas: —</span>
+        <span class="tag" id="diffTag">—</span>
+      </div>
+
+      <div class="ms-tool-bar" role="group" aria-label="Herramienta">
+        <button type="button" class="ms-tool-pill active" id="toolDigBtn" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+          Cavar
+        </button>
+        <button type="button" class="ms-tool-pill" id="toolFlagBtn" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4l13 5-13 5" fill="currentColor"/></svg>
+          Bandera
+        </button>
+      </div>
+
+      <div class="board-wrap">
+        <div id="board" class="ms-board" role="grid" aria-label="Tablero de Buscaminas Sin Suerte"></div>
+        <div class="loading-veil" id="loadingVeil" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <span>Generando tablero lógico…</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="row-line icon-row">
+          <button type="button" class="btn icon-btn hint-icon-btn tooltip tooltip-left" id="hintBtn" data-tooltip="Pista (H)" aria-label="Mostrar pista" title="Mostrar pista (H)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          </button>
+          <button type="button" class="btn ghost icon-btn help-icon-btn tooltip tooltip-right" id="helpBtn" data-tooltip="Ayuda" aria-label="Cómo jugar" title="Cómo jugar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
+        </div>
+
+        <div class="row-line">
+          <button type="button" class="btn primary" id="restartGameBtn">Reiniciar</button>
+          <button type="button" class="btn ghost" id="exitToMenuBtn">Salir al menú</button>
+        </div>
+
+        <div class="status-row">
+          <span id="safeLabel">Seguras: 0/0</span>
+          <span id="flagsLabel">Banderas: 0</span>
+          <span id="timer">00:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- HELP MODAL -->
+  <div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal help-modal">
+      <h2 id="helpModalTitle">Cómo jugar</h2>
+      <section class="help-section">
+        <h3>Sin adivinanzas</h3>
+        <p>Cada tablero se genera y verifica por un solucionador lógico determinista: <b>siempre se puede resolver al 100% sin arriesgar 50/50</b>. Empieza abriendo la casilla segura marcada.</p>
+      </section>
+      <section class="help-section">
+        <h3>Controles</h3>
+        <p><b>Cavar / Bandera:</b> alterna la herramienta activa. En ordenador, <b>clic derecho</b> pone o quita bandera; en móvil, <b>mantén pulsado</b> una casilla.</p>
+        <p><b>Acorde:</b> pulsa un número ya descubierto que tenga todas sus banderas puestas para despejar el resto de sus vecinas.</p>
+        <p><b>Pista (H):</b> señala una deducción lógica exacta o una bandera errónea.</p>
+      </section>
+      <div class="modal-actions-row">
+        <button type="button" class="btn primary" id="helpCloseBtn">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <h2 id="confirmTitle">¿Confirmar acción?</h2>
+      <p id="confirmDesc">Se perderá el progreso de la partida actual.</p>
+      <div class="modal-actions-row">
+        <button type="button" class="btn ghost" id="confirmCancelBtn">Cancelar</button>
+        <button type="button" class="btn primary" id="confirmOkBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN MODAL -->
+  <div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
+    <div class="modal">
+      <h2 id="winModalTitle">¡Campo Despejado!</h2>
+      <p id="winStats"></p>
+      <p>Tablero 100% deducible por lógica sin suerte.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="winRestartBtn">Reiniciar Partida</button>
+        <button type="button" class="btn primary" id="winReplayBtn">Nueva Partida</button>
+        <button type="button" class="btn ghost" id="winHomeBtn">Menú Principal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div class="overlay" id="loseOverlay" role="dialog" aria-modal="true" aria-labelledby="loseModalTitle">
+    <div class="modal">
+      <h2 id="loseModalTitle">¡Mina detonada!</h2>
+      <p id="loseStats"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="loseRestartBtn">Reintentar Semilla</button>
+        <button type="button" class="btn primary" id="loseReplayBtn">Nueva Partida</button>
+        <button type="button" class="btn ghost" id="loseHomeBtn">Menú Principal</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
