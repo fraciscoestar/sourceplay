@@ -1,21 +1,76 @@
-import { SPANISH_WORDS } from './words';
-import { mulberry32, parseSeed } from './rng';
+import {
+  getSpanishDict,
+  normalizeForLang,
+  type JaScript,
+  type LanguageCode,
+  type LanguageDict,
+  type LexiconEntry,
+} from './dictionaries';
+import { hashSeed, mulberry32, parseSeed } from './rng';
+
+export type { JaScript, LanguageCode, LanguageDict, LexiconEntry };
 
 export type DifficultyKey = 'facil' | 'medio' | 'dificil' | 'experto';
 
+export interface LanguageMeta {
+  code: LanguageCode;
+  label: string;
+  sub: string;
+  shortTag: string;
+  isLearn: boolean;
+}
+
+export const LANGUAGE_ORDER: LanguageCode[] = ['es', 'en', 'ru', 'ja'];
+
+export const LANGUAGES: Record<LanguageCode, LanguageMeta> = {
+  es: { code: 'es', label: 'Español', sub: 'Modo normal', shortTag: '', isLearn: false },
+  en: { code: 'en', label: 'Inglés', sub: 'Aprender · EN', shortTag: 'EN', isLearn: true },
+  ru: { code: 'ru', label: 'Ruso', sub: 'Aprender · RU', shortTag: 'RU', isLearn: true },
+  ja: { code: 'ja', label: 'Japonés', sub: 'Aprender · JA', shortTag: 'JA', isLearn: true },
+};
+
+export function pickJaScript(seedStr: string): JaScript {
+  const prng = mulberry32((parseSeed(seedStr) ^ 0x9e3779b9) >>> 0);
+  return prng() < 0.75 ? 'hiragana' : 'katakana';
+}
+
 export interface WordEntry {
-  display: string;
-  gridWord: string;
+  clue: string;      // Spanish clue shown in list (equals display in 'es')
+  display: string;   // Target language display (accents / Ё / Kana)
+  gridWord: string;  // Normalized characters placed on grid
+  reading?: string;  // Transliteration (RU) or Hepburn Romaji (JA)
+  kanji?: string;    // Kanji form when applicable (JA)
   start: [number, number]; // [row, col]
   end: [number, number];   // [row, col]
+}
+
+export interface ExtraWordEntry {
+  display: string;
+  gridWord: string;
 }
 
 export interface WordSearchBoard {
   grid: string[][];
   size: number;
   words: WordEntry[];
+  extraWords: Map<string, ExtraWordEntry>;
   seed: string;
   difficulty: DifficultyKey;
+  lang: LanguageCode;
+  jaScript?: JaScript;
+}
+
+export interface HintZone {
+  top: number;
+  left: number;
+  size: number;
+}
+
+export interface WordSearchOptions {
+  lang?: LanguageCode;
+  jaScript?: JaScript;
+  dict?: LanguageDict;
+  wordPool?: readonly string[];
 }
 
 export const DIFFICULTIES: Record<DifficultyKey, { label: string; size: number; wordCount: number; hint: string }> = {
@@ -23,6 +78,13 @@ export const DIFFICULTIES: Record<DifficultyKey, { label: string; size: number; 
   medio: { label: 'Medio', size: 10, wordCount: 7, hint: '10×10 · 7 palabras' },
   dificil: { label: 'Difícil', size: 12, wordCount: 8, hint: '12×12 · 8 palabras' },
   experto: { label: 'Experto', size: 14, wordCount: 10, hint: '14×14 · 10 palabras' },
+};
+
+const MIN_TARGET_EXTRAS: Record<DifficultyKey, number> = {
+  facil: 2,
+  medio: 3,
+  dificil: 4,
+  experto: 5,
 };
 
 interface Direction {
@@ -48,32 +110,20 @@ const BACKWARD_DIRECTIONS: Direction[] = [
 
 const ALL_DIRECTIONS: Direction[] = [...FORWARD_DIRECTIONS, ...BACKWARD_DIRECTIONS];
 
-// Weighted Spanish letter pool (excludes K/W filler spam)
-const SPANISH_FILLER_LETTERS =
-  'EEEEEEEEEEAAAAAAAAAOOOOOOOSSSSSSRRRRRRNNNNNNIIIIIIDDDDDLLLLLCCCCCTTTTTUUUUMMMPPPBBGGVVYYQHFFZJJÑX';
-
 export function cleanWord(word: string): string {
-  return word
-    .toLowerCase()
-    .replace(/[áä]/g, 'a')
-    .replace(/[éë]/g, 'e')
-    .replace(/[íï]/g, 'i')
-    .replace(/[óö]/g, 'o')
-    .replace(/[úü]/g, 'u')
-    .toUpperCase();
+  return normalizeForLang(word, 'es');
 }
 
 export function isPalindrome(word: string): boolean {
-  for (let i = 0, j = word.length - 1; i < j; i++, j--) {
-    if (word[i] !== word[j]) return false;
+  const chars = Array.from(word);
+  for (let i = 0, j = chars.length - 1; i < j; i++, j--) {
+    if (chars[i] !== chars[j]) return false;
   }
   return true;
 }
 
 function reverseStr(s: string): string {
-  let out = '';
-  for (let i = s.length - 1; i >= 0; i--) out += s[i];
-  return out;
+  return Array.from(s).reverse().join('');
 }
 
 function getBackwardProb(difficulty: DifficultyKey): number {
@@ -87,9 +137,7 @@ function getBackwardProb(difficulty: DifficultyKey): number {
 
 function pickDirection(difficulty: DifficultyKey, prng: () => number, requiredType?: 'H' | 'V' | 'D'): Direction {
   const backProb = getBackwardProb(difficulty);
-  const useBackward = difficulty === 'experto'
-    ? prng() < backProb
-    : prng() < backProb;
+  const useBackward = prng() < backProb;
 
   const fwd = requiredType
     ? FORWARD_DIRECTIONS.filter((d) => d.type === requiredType)
@@ -106,12 +154,14 @@ function pickDirection(difficulty: DifficultyKey, prng: () => number, requiredTy
 
 export function countWordOccurrences(grid: string[][], word: string): number {
   const size = grid.length;
-  const len = word.length;
+  const chars = Array.from(word);
+  const len = chars.length;
+  if (len === 0) return 0;
   let count = 0;
 
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
-      if (grid[r][c] !== word[0]) continue;
+      if (grid[r][c] !== chars[0]) continue;
       for (let d = 0; d < ALL_DIRECTIONS.length; d++) {
         const dir = ALL_DIRECTIONS[d];
         const endR = r + dir.dy * (len - 1);
@@ -119,7 +169,7 @@ export function countWordOccurrences(grid: string[][], word: string): number {
         if (endR < 0 || endR >= size || endC < 0 || endC >= size) continue;
         let match = true;
         for (let k = 1; k < len; k++) {
-          if (grid[r + dir.dy * k][c + dir.dx * k] !== word[k]) {
+          if (grid[r + dir.dy * k][c + dir.dx * k] !== chars[k]) {
             match = false;
             break;
           }
@@ -134,31 +184,36 @@ export function countWordOccurrences(grid: string[][], word: string): number {
 function canPlaceWord(
   grid: string[][],
   axisMask: number[][],
-  word: string,
+  chars: string[],
   startR: number,
   startC: number,
-  dir: Direction
+  dir: Direction,
+  requireEmptyOnly = false
 ): { ok: boolean; intersections: number } {
   const size = grid.length;
-  const endR = startR + dir.dy * (word.length - 1);
-  const endC = startC + dir.dx * (word.length - 1);
+  const endR = startR + dir.dy * (chars.length - 1);
+  const endC = startC + dir.dx * (chars.length - 1);
   if (endR < 0 || endR >= size || endC < 0 || endC >= size) {
     return { ok: false, intersections: 0 };
   }
 
   let intersections = 0;
-  for (let k = 0; k < word.length; k++) {
+  for (let k = 0; k < chars.length; k++) {
     const r = startR + dir.dy * k;
     const c = startC + dir.dx * k;
     const existing = grid[r][c];
+    if (requireEmptyOnly) {
+      if (existing !== '') return { ok: false, intersections: 0 };
+      continue;
+    }
     // Prevent collinear sharing of any cell along the exact same line axis
     if ((axisMask[r][c] & dir.axisBit) !== 0) {
       return { ok: false, intersections: 0 };
     }
-    if (existing !== '' && existing !== word[k]) {
+    if (existing !== '' && existing !== chars[k]) {
       return { ok: false, intersections: 0 };
     }
-    if (existing === word[k]) {
+    if (existing === chars[k]) {
       intersections++;
     }
   }
@@ -168,15 +223,15 @@ function canPlaceWord(
 function placeWord(
   grid: string[][],
   axisMask: number[][],
-  word: string,
+  chars: string[],
   startR: number,
   startC: number,
   dir: Direction
 ): void {
-  for (let k = 0; k < word.length; k++) {
+  for (let k = 0; k < chars.length; k++) {
     const r = startR + dir.dy * k;
     const c = startC + dir.dx * k;
-    grid[r][c] = word[k];
+    grid[r][c] = chars[k];
     axisMask[r][c] |= dir.axisBit;
   }
 }
@@ -197,10 +252,162 @@ function hasSubstringConflict(candidate: string, existingList: string[]): boolea
   return false;
 }
 
+export function isValidGridWordForLang(
+  gridWord: string,
+  lang: LanguageCode,
+  jaScript?: JaScript
+): boolean {
+  if (lang === 'ja') {
+    if (jaScript === 'hiragana') return /^[\u3041-\u3096]+$/.test(gridWord);
+    if (jaScript === 'katakana') return /^[\u30A1-\u30FA\u30FC]+$/.test(gridWord);
+    return /^[\u3041-\u3096]+$/.test(gridWord) || /^[\u30A1-\u30FA\u30FC]+$/.test(gridWord);
+  }
+  if (lang === 'ru') {
+    return /^[А-ЯЁ]+$/.test(gridWord);
+  }
+  if (lang === 'en') {
+    return /^[A-Z]+$/.test(gridWord);
+  }
+  return /^[A-ZÑ]+$/.test(gridWord);
+}
+
+export function findExtraWordsOnGrid(
+  grid: string[][],
+  targetGridWords: ReadonlySet<string>,
+  isExtraWord: (gridWord: string) => boolean,
+  displayMap?: ReadonlyMap<string, string>
+): Map<string, ExtraWordEntry> {
+  const size = grid.length;
+  const extras = new Map<string, ExtraWordEntry>();
+
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      for (let d = 0; d < ALL_DIRECTIONS.length; d++) {
+        const dir = ALL_DIRECTIONS[d];
+        let str = '';
+        for (let k = 0; k < size; k++) {
+          const nr = r + dir.dy * k;
+          const nc = c + dir.dx * k;
+          if (nr < 0 || nr >= size || nc < 0 || nc >= size) break;
+          str += grid[nr][nc];
+          if (k >= 1 && !targetGridWords.has(str) && !extras.has(str) && isExtraWord(str)) {
+            extras.set(str, {
+              display: displayMap?.get(str) ?? str,
+              gridWord: str,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  return extras;
+}
+
+export function getHintZoneSize(boardSize: number): number {
+  return Math.max(2, Math.floor(boardSize / 2));
+}
+
+export function computeHintZone(
+  start: [number, number],
+  boardSize: number,
+  seedKey: string,
+  zoneSize = getHintZoneSize(boardSize)
+): HintZone {
+  const clampedSize = Math.min(Math.max(1, zoneSize), boardSize);
+  const [sr, sc] = start;
+
+  const minTop = Math.max(0, sr - clampedSize + 1);
+  const maxTop = Math.min(boardSize - clampedSize, sr);
+  const minLeft = Math.max(0, sc - clampedSize + 1);
+  const maxLeft = Math.min(boardSize - clampedSize, sc);
+
+  const prng = mulberry32(hashSeed(seedKey));
+  const top = minTop + Math.floor(prng() * (maxTop - minTop + 1));
+  const left = minLeft + Math.floor(prng() * (maxLeft - minLeft + 1));
+  return { top, left, size: clampedSize };
+}
+
+function trySoftSeedExtras(
+  grid: string[][],
+  axisMask: number[][],
+  entries: readonly WordEntry[],
+  chosenGridWords: readonly string[],
+  lang: LanguageCode,
+  jaScript: JaScript | undefined,
+  resolvedDiff: DifficultyKey,
+  curatedShortWords: readonly string[],
+  isExtraWord: (gridWord: string) => boolean,
+  displayMap: ReadonlyMap<string, string> | undefined,
+  prng: () => number
+): void {
+  const targetMin = MIN_TARGET_EXTRAS[resolvedDiff];
+  const size = grid.length;
+  const targetSet = new Set(chosenGridWords);
+
+  // Soft-seed only when sparse (e.g. small 8x8 Japanese Katakana boards)
+  const naturalExtras = findExtraWordsOnGrid(grid, targetSet, isExtraWord, displayMap);
+  if (naturalExtras.size >= targetMin) return;
+
+  const candidates: string[] = [];
+  for (let i = 0; i < curatedShortWords.length; i++) {
+    const gw = curatedShortWords[i];
+    const len = Array.from(gw).length;
+    if (len < 2 || len > Math.min(5, size)) continue;
+    if (targetSet.has(gw)) continue;
+    if (!isValidGridWordForLang(gw, lang, jaScript)) continue;
+    if (hasSubstringConflict(gw, chosenGridWords as string[])) continue;
+    candidates.push(gw);
+  }
+  if (candidates.length === 0) return;
+
+  const checkTargetCounts = (): boolean => {
+    for (let i = 0; i < entries.length; i++) {
+      const expected = isPalindrome(entries[i].gridWord) ? 2 : 1;
+      if (countWordOccurrences(grid, entries[i].gridWord) !== expected) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const needed = targetMin - naturalExtras.size;
+  let placedCount = 0;
+  const usedExtras = new Set<string>();
+  const dirs = resolvedDiff === 'facil' ? FORWARD_DIRECTIONS : ALL_DIRECTIONS;
+
+  for (let tries = 0; tries < 90 && placedCount < needed; tries++) {
+    const gw = candidates[Math.floor(prng() * candidates.length)];
+    if (usedExtras.has(gw)) continue;
+    const chars = Array.from(gw);
+    const dir = dirs[Math.floor(prng() * dirs.length)];
+    const r = Math.floor(prng() * size);
+    const c = Math.floor(prng() * size);
+    const check = canPlaceWord(grid, axisMask, chars, r, c, dir, true);
+    if (!check.ok) continue;
+
+    // Place tentatively strictly on empty cells
+    for (let k = 0; k < chars.length; k++) {
+      grid[r + dir.dy * k][c + dir.dx * k] = chars[k];
+    }
+    if (!checkTargetCounts()) {
+      for (let k = 0; k < chars.length; k++) {
+        grid[r + dir.dy * k][c + dir.dx * k] = '';
+      }
+      continue;
+    }
+    for (let k = 0; k < chars.length; k++) {
+      axisMask[r + dir.dy * k][c + dir.dx * k] |= dir.axisBit;
+    }
+    usedExtras.add(gw);
+    placedCount++;
+  }
+}
+
 export function generateWordSearch(
   difficulty: DifficultyKey,
   seedStr: string,
-  wordPool?: readonly string[]
+  wordPoolOrOptions?: readonly string[] | WordSearchOptions
 ): WordSearchBoard {
   const cfg = DIFFICULTIES[difficulty] || DIFFICULTIES.medio;
   const resolvedDiff: DifficultyKey = DIFFICULTIES[difficulty] ? difficulty : 'medio';
@@ -208,37 +415,85 @@ export function generateWordSearch(
   const wordCount = cfg.wordCount;
   const numericSeed = parseSeed(seedStr);
 
-  const sourcePool = wordPool ?? SPANISH_WORDS;
-  const filtered: Array<{ display: string; gridWord: string }> = [];
+  let lang: LanguageCode = 'es';
+  let optJaScript: JaScript | undefined;
+  let customPool: readonly string[] | undefined;
+  let dict: LanguageDict | undefined;
+
+  if (Array.isArray(wordPoolOrOptions)) {
+    customPool = wordPoolOrOptions;
+  } else if (wordPoolOrOptions && typeof wordPoolOrOptions === 'object') {
+    const opts = wordPoolOrOptions as WordSearchOptions;
+    lang = opts.lang ?? 'es';
+    optJaScript = opts.jaScript;
+    dict = opts.dict;
+    customPool = opts.wordPool;
+  }
+
+  const resolvedJaScript: JaScript | undefined =
+    lang === 'ja' ? (dict?.jaScript ?? optJaScript ?? pickJaScript(seedStr)) : undefined;
+
+  const activeDict = dict ?? (lang === 'es' ? getSpanishDict() : undefined);
+  if (!activeDict) {
+    throw new Error(`Dictionary for language '${lang}' must be loaded before generating board`);
+  }
+
+  const fillerChars = Array.from(activeDict.fillerChars);
+  const minTargetLen = lang === 'es' ? 4 : lang === 'ja' ? 2 : 3;
+  const maxTwoKana = lang === 'ja' ? Math.min(2, Math.floor(wordCount / 3) + 1) : 0;
+
+  const filtered: LexiconEntry[] = [];
   const seenGrid = new Set<string>();
-  for (let i = 0; i < sourcePool.length; i++) {
-    const display = sourcePool[i];
-    const gridWord = cleanWord(display);
-    if (gridWord.length < 4 || gridWord.length > size) continue;
-    if (!/^[A-ZÑ]+$/.test(gridWord)) continue;
+  const sourceItems: readonly LexiconEntry[] = customPool
+    ? customPool.map((display) => ({
+        gridWord: normalizeForLang(display, lang),
+        display,
+        clue: display,
+        isTarget: true,
+      }))
+    : activeDict.targetPool;
+
+  for (let i = 0; i < sourceItems.length; i++) {
+    const item = sourceItems[i];
+    const gridWord = item.gridWord || normalizeForLang(item.display, lang);
+    const charLen = Array.from(gridWord).length;
+    if (charLen < minTargetLen || charLen > size) continue;
+    if (!isValidGridWordForLang(gridWord, lang, resolvedJaScript)) continue;
     if (seenGrid.has(gridWord)) continue;
     seenGrid.add(gridWord);
-    filtered.push({ display, gridWord });
+    filtered.push({ ...item, gridWord });
   }
 
   for (let attempt = 0; attempt < 500; attempt++) {
     const prng = mulberry32((numericSeed + attempt) >>> 0);
 
-    // Select wordCount conflict-free words
-    const chosen: Array<{ display: string; gridWord: string }> = [];
+    // Select wordCount conflict-free words (also unique by normalized Spanish clue in Learn mode)
+    const chosen: LexiconEntry[] = [];
     const chosenGridWords: string[] = [];
+    const chosenClues = new Set<string>();
+    let twoKanaCount = 0;
     let guard = 0;
-    while (chosen.length < wordCount && guard < 400 && filtered.length > 0) {
+    while (chosen.length < wordCount && guard < 450 && filtered.length > 0) {
       guard++;
       const pick = filtered[Math.floor(prng() * filtered.length)];
+      const pickLen = lang === 'ja' ? Array.from(pick.gridWord).length : 0;
+      if (lang === 'ja' && pickLen === 2 && twoKanaCount >= maxTwoKana) continue;
       if (hasSubstringConflict(pick.gridWord, chosenGridWords)) continue;
+      if (lang !== 'es') {
+        const clueKey = normalizeForLang(pick.clue, 'es');
+        if (chosenClues.has(clueKey)) continue;
+        chosenClues.add(clueKey);
+      }
       chosen.push(pick);
       chosenGridWords.push(pick.gridWord);
+      if (lang === 'ja' && pickLen === 2) twoKanaCount++;
     }
     if (chosen.length < wordCount) continue;
 
     // Place longest words first for tighter intersections
-    const placementOrder = chosen.slice().sort((a, b) => b.gridWord.length - a.gridWord.length);
+    const placementOrder = chosen
+      .slice()
+      .sort((a, b) => Array.from(b.gridWord).length - Array.from(a.gridWord).length);
     const grid: string[][] = Array.from({ length: size }, () => new Array<string>(size).fill(''));
     const axisMask: number[][] = Array.from({ length: size }, () => new Array<number>(size).fill(0));
     const entries: WordEntry[] = [];
@@ -248,6 +503,7 @@ export function generateWordSearch(
 
     for (let idx = 0; idx < placementOrder.length; idx++) {
       const item = placementOrder[idx];
+      const chars = Array.from(item.gridWord);
       const reqType = idx < requiredTypes.length ? requiredTypes[idx] : undefined;
       let placed = false;
 
@@ -263,7 +519,7 @@ export function generateWordSearch(
           if (isBack && prng() > backProb * 1.15) continue;
           for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {
-              const check = canPlaceWord(grid, axisMask, item.gridWord, r, c, dir);
+              const check = canPlaceWord(grid, axisMask, chars, r, c, dir);
               if (check.ok && check.intersections > 0) {
                 candidates.push({ r, c, dir, score: check.intersections });
               }
@@ -271,18 +527,20 @@ export function generateWordSearch(
           }
         }
         if (candidates.length > 0) {
-          // Pick randomly among best intersections
           const maxScore = Math.max(...candidates.map((x) => x.score));
           const top = candidates.filter((x) => x.score === maxScore);
           const pick = top[Math.floor(prng() * top.length)];
-          placeWord(grid, axisMask, item.gridWord, pick.r, pick.c, pick.dir);
+          placeWord(grid, axisMask, chars, pick.r, pick.c, pick.dir);
           entries.push({
+            clue: item.clue,
             display: item.display,
             gridWord: item.gridWord,
+            reading: item.reading,
+            kanji: item.kanji,
             start: [pick.r, pick.c],
             end: [
-              pick.r + pick.dir.dy * (item.gridWord.length - 1),
-              pick.c + pick.dir.dx * (item.gridWord.length - 1),
+              pick.r + pick.dir.dy * (chars.length - 1),
+              pick.c + pick.dir.dx * (chars.length - 1),
             ],
           });
           placed = true;
@@ -294,16 +552,19 @@ export function generateWordSearch(
           const dir = pickDirection(resolvedDiff, prng, reqType);
           const r = Math.floor(prng() * size);
           const c = Math.floor(prng() * size);
-          const check = canPlaceWord(grid, axisMask, item.gridWord, r, c, dir);
+          const check = canPlaceWord(grid, axisMask, chars, r, c, dir);
           if (check.ok) {
-            placeWord(grid, axisMask, item.gridWord, r, c, dir);
+            placeWord(grid, axisMask, chars, r, c, dir);
             entries.push({
+              clue: item.clue,
               display: item.display,
               gridWord: item.gridWord,
+              reading: item.reading,
+              kanji: item.kanji,
               start: [r, c],
               end: [
-                r + dir.dy * (item.gridWord.length - 1),
-                c + dir.dx * (item.gridWord.length - 1),
+                r + dir.dy * (chars.length - 1),
+                c + dir.dx * (chars.length - 1),
               ],
             });
             placed = true;
@@ -320,11 +581,29 @@ export function generateWordSearch(
 
     if (!placedAll) continue;
 
-    // Fill empty cells with weighted Spanish filler letters
+    // For non-Spanish Learn modes (especially Japanese Kana), gently seed a few extra words
+    // strictly inside empty cells before random filler so every board has extras to discover.
+    if (lang !== 'es' && !customPool) {
+      trySoftSeedExtras(
+        grid,
+        axisMask,
+        entries,
+        chosenGridWords,
+        lang,
+        resolvedJaScript,
+        resolvedDiff,
+        activeDict.curatedShortWords,
+        activeDict.isExtraWord,
+        activeDict.curatedDisplayMap,
+        prng
+      );
+    }
+
+    // Fill remaining empty cells with weighted language filler characters
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
         if (grid[r][c] === '') {
-          grid[r][c] = SPANISH_FILLER_LETTERS[Math.floor(prng() * SPANISH_FILLER_LETTERS.length)];
+          grid[r][c] = fillerChars[Math.floor(prng() * fillerChars.length)];
         }
       }
     }
@@ -340,19 +619,30 @@ export function generateWordSearch(
     }
     if (!validCounts) continue;
 
-    // Sort display list alphabetically in Spanish (never leak placement order)
-    entries.sort((a, b) => a.display.localeCompare(b.display, 'es'));
+    const targetGridWordSet = new Set(entries.map((e) => e.gridWord));
+    const extraWords = findExtraWordsOnGrid(
+      grid,
+      targetGridWordSet,
+      activeDict.isExtraWord,
+      activeDict.curatedDisplayMap
+    );
+
+    // Sort display list alphabetically by Spanish clue (never leak placement order)
+    entries.sort((a, b) => a.clue.localeCompare(b.clue, 'es'));
 
     return {
       grid,
       size,
       words: entries,
+      extraWords,
       seed: seedStr,
       difficulty: resolvedDiff,
+      lang,
+      jaScript: resolvedJaScript,
     };
   }
 
-  throw new Error(`Could not generate valid wordsearch for difficulty=${resolvedDiff}, seed=${seedStr}`);
+  throw new Error(`Could not generate valid wordsearch for lang=${lang}, difficulty=${resolvedDiff}, seed=${seedStr}`);
 }
 
 const OCTANT_DIRS: ReadonlyArray<[number, number]> = [
@@ -412,4 +702,26 @@ export function matchSelectionPath(
     }
   }
   return null;
+}
+
+export function matchExtraPath(
+  grid: string[][],
+  path: [number, number][],
+  extraWords: ReadonlyMap<string, ExtraWordEntry>,
+  alreadyFound?: ReadonlySet<string> | ReadonlyMap<string, unknown>
+): ExtraWordEntry | null {
+  if (path.length < 2) return null;
+  let fwd = '';
+  for (let i = 0; i < path.length; i++) {
+    const [r, c] = path[i];
+    fwd += grid[r][c];
+  }
+  const bwd = reverseStr(fwd);
+  const fEntry = extraWords.get(fwd) ?? null;
+  const bEntry = extraWords.get(bwd) ?? null;
+  if (alreadyFound) {
+    if (fEntry && !alreadyFound.has(fEntry.gridWord)) return fEntry;
+    if (bEntry && !alreadyFound.has(bEntry.gridWord)) return bEntry;
+  }
+  return fEntry ?? bEntry;
 }
