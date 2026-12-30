@@ -13,9 +13,7 @@ body {
 }
 
 .app {
-  max-width: 1024px;
-  margin: 0 auto;
-  padding: 0 16px;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -26,7 +24,9 @@ body {
 .hero {
   text-align: center;
   margin: 20px 0 20px;
-  max-width: 600px;
+  width: 100%;
+  max-width: 632px;
+  padding: 0 16px;
   flex-shrink: 0;
 }
 
@@ -63,7 +63,7 @@ body {
   flex: 1;
   overflow-y: auto;
   min-height: 0;
-  padding: 16px 4px 30px;
+  padding: 16px 20px 30px;
   margin-bottom: 24px;
   /* Hide scrollbar while keeping scroll functionality */
   scrollbar-width: none; /* Firefox */
@@ -106,7 +106,8 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 24px;
   width: 100%;
-  margin-bottom: 0px;
+  max-width: 984px;
+  margin: 0 auto;
 }
 
 /* Tarjeta de juego física */
@@ -204,7 +205,8 @@ body {
 
 footer {
   border-top: 2px dashed var(--ink-soft);
-  width: 100%;
+  width: calc(100% - 32px);
+  max-width: 992px;
   text-align: center;
   padding: 12px 0;
   margin-top: 0;

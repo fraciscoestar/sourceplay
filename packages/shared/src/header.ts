@@ -42,9 +42,9 @@ export function createHeader(options: { showBackButton: boolean; title?: string 
     titleSpan.textContent = options.title;
     leftDiv.appendChild(titleSpan);
   } else {
-    // Selector: show the SourcePlay logo link
+    // Selector: show the SourcePlay logo link pointing to the current selector directory
     const logo = document.createElement('a');
-    logo.href = getRootUrl();
+    logo.href = './';
     logo.className = 'sp-logo-link';
     logo.textContent = 'SourcePlay';
     appendThemeParam(logo);
