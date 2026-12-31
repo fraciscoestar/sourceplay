@@ -1,0 +1,515 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --pm-board-bg: #F6F2E7;
+  --pm-grid-line: rgba(33, 31, 26, 0.14);
+  --pm-hole-bg: #2E2920;
+  --pm-hole-line: rgba(236, 231, 214, 0.10);
+  --pm-seam: #211F1A;
+  --pm-lock-hatch: rgba(33, 31, 26, 0.085);
+  --pm-tray-bg: #E5DEC9;
+  --pm-tray-slot: #F3EEE0;
+  --pm-tray-border: rgba(33, 31, 26, 0.25);
+
+  /* 12 harmonious muted vintage wood/paper inlay colors (light theme, dark ink >= 5.8:1) */
+  --pm-p-F-bg: #D98C72; --pm-p-F-fg: #1D1B16;
+  --pm-p-I-bg: #79B4AE; --pm-p-I-fg: #1D1B16;
+  --pm-p-L-bg: #E4BE67; --pm-p-L-fg: #1D1B16;
+  --pm-p-N-bg: #A69CC4; --pm-p-N-fg: #1D1B16;
+  --pm-p-P-bg: #DF9EB0; --pm-p-P-fg: #1D1B16;
+  --pm-p-T-bg: #8CAED0; --pm-p-T-fg: #1D1B16;
+  --pm-p-U-bg: #B8C784; --pm-p-U-fg: #1D1B16;
+  --pm-p-V-bg: #CFA980; --pm-p-V-fg: #1D1B16;
+  --pm-p-W-bg: #8FC2A0; --pm-p-W-fg: #1D1B16;
+  --pm-p-X-bg: #CC8E8C; --pm-p-X-fg: #1D1B16;
+  --pm-p-Y-bg: #B6A6C8; --pm-p-Y-fg: #1D1B16;
+  --pm-p-Z-bg: #9DB478; --pm-p-Z-fg: #1D1B16;
+
+  /* 6 distinct tetromino colors for Facil */
+  --pm-p-I4-bg: #79B4AE; --pm-p-I4-fg: #1D1B16;
+  --pm-p-O4-bg: #E4BE67; --pm-p-O4-fg: #1D1B16;
+  --pm-p-L4-bg: #D98C72; --pm-p-L4-fg: #1D1B16;
+  --pm-p-J4-bg: #8CAED0; --pm-p-J4-fg: #1D1B16;
+  --pm-p-S4-bg: #8FC2A0; --pm-p-S4-fg: #1D1B16;
+  --pm-p-Z4-bg: #DF9EB0; --pm-p-Z4-fg: #1D1B16;
+}
+
+.dark-theme {
+  --pm-board-bg: #23211C;
+  --pm-grid-line: rgba(236, 231, 214, 0.12);
+  --pm-hole-bg: #11100C;
+  --pm-hole-line: rgba(236, 231, 214, 0.06);
+  --pm-seam: #14130F;
+  --pm-lock-hatch: rgba(244, 239, 226, 0.09);
+  --pm-tray-bg: #201F1B;
+  --pm-tray-slot: #2C2A24;
+  --pm-tray-border: rgba(236, 231, 214, 0.22);
+
+  /* 12 deep stained walnut/mineral inlay colors (dark theme, cream ink >= 6:1) */
+  --pm-p-F-bg: #823F2D; --pm-p-F-fg: #F4EFE2;
+  --pm-p-I-bg: #2A5E59; --pm-p-I-fg: #F4EFE2;
+  --pm-p-L-bg: #7D611F; --pm-p-L-fg: #F4EFE2;
+  --pm-p-N-bg: #4E4370; --pm-p-N-fg: #F4EFE2;
+  --pm-p-P-bg: #7D4253; --pm-p-P-fg: #F4EFE2;
+  --pm-p-T-bg: #32506E; --pm-p-T-fg: #F4EFE2;
+  --pm-p-U-bg: #515E2E; --pm-p-U-fg: #F4EFE2;
+  --pm-p-V-bg: #6B4D31; --pm-p-V-fg: #F4EFE2;
+  --pm-p-W-bg: #325C43; --pm-p-W-fg: #F4EFE2;
+  --pm-p-X-bg: #733D3C; --pm-p-X-fg: #F4EFE2;
+  --pm-p-Y-bg: #5B4B6E; --pm-p-Y-fg: #F4EFE2;
+  --pm-p-Z-bg: #4A5D31; --pm-p-Z-fg: #F4EFE2;
+
+  --pm-p-I4-bg: #2A5E59; --pm-p-I4-fg: #F4EFE2;
+  --pm-p-O4-bg: #7D611F; --pm-p-O4-fg: #F4EFE2;
+  --pm-p-L4-bg: #823F2D; --pm-p-L4-fg: #F4EFE2;
+  --pm-p-J4-bg: #32506E; --pm-p-J4-fg: #F4EFE2;
+  --pm-p-S4-bg: #325C43; --pm-p-S4-fg: #F4EFE2;
+  --pm-p-Z4-bg: #7D4253; --pm-p-Z4-fg: #F4EFE2;
+}
+
+/* Piece color mapping */
+[data-piece="F"]  { --pc-bg: var(--pm-p-F-bg);  --pc-fg: var(--pm-p-F-fg); }
+[data-piece="I"]  { --pc-bg: var(--pm-p-I-bg);  --pc-fg: var(--pm-p-I-fg); }
+[data-piece="L"]  { --pc-bg: var(--pm-p-L-bg);  --pc-fg: var(--pm-p-L-fg); }
+[data-piece="N"]  { --pc-bg: var(--pm-p-N-bg);  --pc-fg: var(--pm-p-N-fg); }
+[data-piece="P"]  { --pc-bg: var(--pm-p-P-bg);  --pc-fg: var(--pm-p-P-fg); }
+[data-piece="T"]  { --pc-bg: var(--pm-p-T-bg);  --pc-fg: var(--pm-p-T-fg); }
+[data-piece="U"]  { --pc-bg: var(--pm-p-U-bg);  --pc-fg: var(--pm-p-U-fg); }
+[data-piece="V"]  { --pc-bg: var(--pm-p-V-bg);  --pc-fg: var(--pm-p-V-fg); }
+[data-piece="W"]  { --pc-bg: var(--pm-p-W-bg);  --pc-fg: var(--pm-p-W-fg); }
+[data-piece="X"]  { --pc-bg: var(--pm-p-X-bg);  --pc-fg: var(--pm-p-X-fg); }
+[data-piece="Y"]  { --pc-bg: var(--pm-p-Y-bg);  --pc-fg: var(--pm-p-Y-fg); }
+[data-piece="Z"]  { --pc-bg: var(--pm-p-Z-bg);  --pc-fg: var(--pm-p-Z-fg); }
+[data-piece="I4"] { --pc-bg: var(--pm-p-I4-bg); --pc-fg: var(--pm-p-I4-fg); }
+[data-piece="O4"] { --pc-bg: var(--pm-p-O4-bg); --pc-fg: var(--pm-p-O4-fg); }
+[data-piece="L4"] { --pc-bg: var(--pm-p-L4-bg); --pc-fg: var(--pm-p-L4-fg); }
+[data-piece="J4"] { --pc-bg: var(--pm-p-J4-bg); --pc-fg: var(--pm-p-J4-fg); }
+[data-piece="S4"] { --pc-bg: var(--pm-p-S4-bg); --pc-fg: var(--pm-p-S4-fg); }
+[data-piece="Z4"] { --pc-bg: var(--pm-p-Z4-bg); --pc-fg: var(--pm-p-Z4-fg); }
+
+body.sp-game-page .app {
+  max-width: min(600px, 100vw);
+  overflow-x: clip;
+}
+
+.controls {
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.pm-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Toolbar outside .board-wrap */
+.pm-tool-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 2px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pm-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+.pm-tool-pill.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pm-tool-pill:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.pm-tool-pill.hidden {
+  display: none;
+}
+
+.pm-tool-pill svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) {
+  .pm-tool-pill:not(:disabled):not(.active):hover {
+    background: var(--amber-soft);
+  }
+}
+
+/* Board wrapper */
+.board-wrap {
+  width: 100%;
+  max-width: 100%;
+  padding: 6px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  position: relative;
+}
+
+.pm-board {
+  --pm-cols: 10;
+  --pm-rows: 6;
+  --pm-max-h: 44dvh;
+  display: grid;
+  width: 100%;
+  max-width: min(100%, 500px, calc(var(--pm-max-h) * var(--pm-cols) / var(--pm-rows)));
+  aspect-ratio: var(--pm-cols) / var(--pm-rows);
+  grid-template-columns: repeat(var(--pm-cols), 1fr);
+  grid-template-rows: repeat(var(--pm-rows), 1fr);
+  background: var(--pm-board-bg);
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  box-shadow: 0 3px 0 var(--shadow-soft);
+}
+
+.pm-board.tall {
+  --pm-max-h: 50dvh;
+}
+
+.pm-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  background: var(--pm-board-bg);
+  box-shadow: inset 0 0 0 0.5px var(--pm-grid-line);
+  container-type: inline-size;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Carved blocker holes */
+.pm-cell.blocker {
+  background: var(--pm-hole-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    var(--pm-hole-line) 5px 6px
+  );
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
+  cursor: default;
+}
+
+/* Placed wooden inlay piece */
+.pm-cell.filled {
+  background-color: var(--pc-bg);
+  box-shadow: none;
+  z-index: 1;
+}
+
+/* Crisp merged outer seam ONLY between different pieces or edges */
+.pm-cell.filled::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-style: solid;
+  border-color: var(--pm-seam);
+  border-width: var(--bt, 0px) var(--br, 0px) var(--bb, 0px) var(--bl, 0px);
+  z-index: 2;
+}
+
+.pm-cell.filled.locked {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    var(--pm-lock-hatch) 5px 7px
+  );
+  cursor: default;
+}
+
+.pm-cell.filled.locked::before {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--pm-seam) 78%, transparent);
+}
+
+/* Single centered piece letter per tile */
+.pm-piece-label {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-size: clamp(11px, 46cqw, 24px);
+  line-height: 1;
+  color: var(--pc-fg);
+  pointer-events: none;
+  z-index: 3;
+  letter-spacing: -0.02em;
+}
+
+.pm-board.no-labels .pm-piece-label {
+  display: none;
+}
+
+.pm-lock-pin {
+  position: absolute;
+  top: 12%;
+  right: 12%;
+  width: clamp(5px, 16cqw, 8px);
+  height: clamp(5px, 16cqw, 8px);
+  border-radius: 50%;
+  background: var(--pc-fg);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Keyboard cursor highlight */
+.pm-cell.cursor::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 2px solid var(--navy);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Live drag/placement ghost */
+.pm-cell.ghost-ok::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ghost-bg, var(--navy)) 58%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.pm-cell.ghost-bad::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--danger) 48%, transparent);
+  box-shadow: inset 0 0 0 2px var(--danger);
+  pointer-events: none;
+  z-index: 5;
+}
+
+@keyframes pmHintPulse {
+  0%, 100% {
+    background: color-mix(in srgb, var(--hint-bg, var(--navy)) 34%, transparent);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--navy) 55%, transparent);
+  }
+  50% {
+    background: color-mix(in srgb, var(--hint-bg, var(--navy)) 62%, transparent);
+    box-shadow: inset 0 0 0 2.5px var(--navy);
+  }
+}
+
+.pm-cell.hint-ghost::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  animation: pmHintPulse 0.9s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Piece tray outside .board-wrap */
+.pm-tray {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 6px;
+  background: var(--pm-tray-bg);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: repeat(var(--pm-tray-cols, 6), minmax(0, 1fr));
+  gap: 5px;
+  min-width: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pm-tray-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 48px;
+  padding: 4px;
+  background: var(--pm-tray-slot);
+  border: 1.5px solid var(--pm-tray-border);
+  border-radius: 4px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, border-color 0.12s ease, opacity 0.14s ease, box-shadow 0.12s ease;
+}
+
+.pm-tray-item:active {
+  cursor: grabbing;
+}
+
+.pm-tray-item.selected {
+  border-color: var(--navy);
+  border-width: 2.5px;
+  background: color-mix(in srgb, var(--navy) 10%, var(--pm-tray-slot));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--navy) 28%, transparent);
+  transform: translateY(-1px);
+}
+
+.pm-tray-item.placed {
+  opacity: 0.28;
+  cursor: pointer;
+}
+
+.pm-tray-item.placed.locked {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.pm-tray-item svg {
+  width: 100%;
+  height: 100%;
+  max-width: 44px;
+  max-height: 36px;
+  display: block;
+  pointer-events: none;
+}
+
+.pm-tray-badge {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-family: 'Space Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.pm-tray-lock {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .pm-tray-item:not(.locked):not(.selected):hover {
+    border-color: var(--ink);
+  }
+}
+
+/* Floating drag ghost following pointer */
+.pm-drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  z-index: 950;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.30));
+  opacity: 0.92;
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Guard tooltips against sticky hover on touch devices */
+@media (hover: none) {
+  .tooltip::after,
+  .tooltip::before {
+    display: none !important;
+  }
+}
+
+/* Tight mobile tuning for 375x667 zero overflow & single-viewport comfort */
+@media (max-width: 519px) {
+  body.sp-game-page .app {
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 6px;
+  }
+
+  .pm-tool-bar {
+    gap: 6px;
+  }
+
+  .pm-tool-pill {
+    padding: 5px 11px;
+    font-size: 10.5px;
+    gap: 5px;
+  }
+
+  .board-wrap {
+    padding: 2px;
+  }
+
+  .pm-board {
+    --pm-max-h: 42dvh;
+  }
+
+  .pm-board.tall {
+    --pm-max-h: 55dvh;
+  }
+
+  .pm-tray {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .pm-tray-item {
+    height: 40px;
+    padding: 3px;
+  }
+
+  .pm-tray-badge {
+    font-size: 7.5px;
+    top: 1px;
+    left: 2px;
+  }
+}

@@ -1,0 +1,496 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --sk-cell-bg: #F7F3E9;
+  --sk-given-bg: #E7DFC9;
+  --sk-peer-bg: #EFEADB;
+  --sk-same-bg: #CFE7E1;
+  --sk-selected-bg: #F4DC8D;
+  --sk-grid-line: rgba(33, 31, 26, 0.24);
+  --sk-bar-user: rgba(15, 110, 100, 0.20);
+  --sk-bar-user-cap: rgba(15, 110, 100, 0.58);
+  --sk-bar-given: rgba(231, 178, 58, 0.34);
+  --sk-bar-given-cap: rgba(185, 135, 20, 0.72);
+  --sk-clue-bg: rgba(225, 218, 195, 0.45);
+  --sk-clue-ok-bg: rgba(15, 110, 100, 0.14);
+  --sk-clue-ok-fg: #0B564E;
+  --sk-clue-bad-bg: rgba(155, 57, 35, 0.15);
+  --sk-clue-bad-fg: #9B3923;
+  --sk-conflict-bg: rgba(155, 57, 35, 0.18);
+  --sk-arrow: rgba(93, 87, 71, 0.68);
+  --sk-given-fg: #182C4B;
+  --sk-user-fg: #211F1A;
+  --sk-note-fg: #4F493B;
+}
+
+.dark-theme {
+  --sk-cell-bg: #24221D;
+  --sk-given-bg: #2F2B22;
+  --sk-peer-bg: #292721;
+  --sk-same-bg: #1E3934;
+  --sk-selected-bg: #5E4A18;
+  --sk-grid-line: rgba(236, 231, 214, 0.18);
+  --sk-bar-user: rgba(51, 172, 160, 0.26);
+  --sk-bar-user-cap: rgba(77, 182, 172, 0.68);
+  --sk-bar-given: rgba(201, 147, 24, 0.28);
+  --sk-bar-given-cap: rgba(231, 178, 58, 0.70);
+  --sk-clue-bg: rgba(236, 231, 214, 0.06);
+  --sk-clue-ok-bg: rgba(51, 172, 160, 0.20);
+  --sk-clue-ok-fg: #66D4C8;
+  --sk-clue-bad-bg: rgba(229, 115, 115, 0.22);
+  --sk-clue-bad-fg: #FF9C94;
+  --sk-conflict-bg: rgba(229, 115, 115, 0.24);
+  --sk-arrow: rgba(236, 231, 214, 0.48);
+  --sk-given-fg: #F5D57C;
+  --sk-user-fg: #ECE7D6;
+  --sk-note-fg: #B8B19D;
+}
+
+body.sp-game-page .app {
+  max-width: min(520px, 100vw);
+}
+
+#gameArea {
+  gap: 5px;
+  padding-bottom: 6px;
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.sk-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sk-tool-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.sk-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.sk-tool-pill.active {
+  background: var(--teal);
+  border-color: var(--teal-deep);
+  color: #F7F3E9;
+}
+
+.dark-theme .sk-tool-pill.active {
+  color: #13120F;
+}
+
+.sk-tool-pill svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Board frame sized cleanly for 375x667 mobile even on 7x7 (9x9 incl. clues) */
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 48dvh, 420px);
+  min-width: 0;
+  padding: 5px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 1;
+}
+
+.sk-board {
+  --sk-n: 5;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  grid-template-columns: 0.78fr repeat(var(--sk-n), 1fr) 0.78fr;
+  grid-template-rows: 0.78fr repeat(var(--sk-n), 1fr) 0.78fr;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.sk-corner {
+  pointer-events: none;
+}
+
+.sk-clue-empty {
+  pointer-events: none;
+}
+
+.sk-clue {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin: 2px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  background: var(--sk-clue-bg);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease, border-color 0.14s ease;
+}
+
+.sk-clue.dir-left,
+.sk-clue.dir-right {
+  flex-direction: row;
+  gap: 1px;
+}
+
+.sk-clue-num {
+  font-size: clamp(11px, 44cqw, 17px);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.sk-clue-arrow {
+  font-size: clamp(7px, 24cqw, 10px);
+  color: var(--sk-arrow);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.sk-clue.is-satisfied {
+  background: var(--sk-clue-ok-bg);
+  color: var(--sk-clue-ok-fg);
+  border-color: color-mix(in srgb, var(--teal) 35%, transparent);
+}
+
+.sk-clue.is-satisfied .sk-clue-arrow {
+  color: var(--sk-clue-ok-fg);
+  opacity: 0.78;
+}
+
+.sk-clue.is-violated {
+  background: var(--sk-clue-bad-bg);
+  color: var(--sk-clue-bad-fg);
+  border-color: var(--danger);
+}
+
+.sk-clue.is-violated .sk-clue-arrow {
+  color: var(--sk-clue-bad-fg);
+}
+
+.sk-clue.is-checked {
+  opacity: 0.36;
+}
+
+.sk-clue.is-checked .sk-clue-num {
+  text-decoration: line-through;
+}
+
+/* Inner N x N building cells with crisp perimeter border */
+.sk-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--sk-grid-line);
+  border-left: 1px solid var(--sk-grid-line);
+  background: var(--sk-cell-bg);
+  color: var(--sk-user-fg);
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  overflow: hidden;
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: background-color 0.1s ease, box-shadow 0.1s ease;
+}
+
+.sk-cell[data-r="0"] {
+  border-top: 2.5px solid var(--ink);
+}
+
+.sk-cell[data-c="0"] {
+  border-left: 2.5px solid var(--ink);
+}
+
+.sk-cell.edge-bottom {
+  border-bottom: 2.5px solid var(--ink);
+}
+
+.sk-cell.edge-right {
+  border-right: 2.5px solid var(--ink);
+}
+
+.sk-cell.is-given {
+  background: var(--sk-given-bg);
+  color: var(--sk-given-fg);
+  font-weight: 900;
+}
+
+.sk-cell.is-peer:not(.is-selected):not(.is-conflict) {
+  background: var(--sk-peer-bg);
+}
+
+.sk-cell.is-given.is-peer:not(.is-selected):not(.is-conflict) {
+  background: color-mix(in srgb, var(--sk-given-bg) 82%, var(--sk-peer-bg));
+}
+
+.sk-cell.is-same:not(.is-selected):not(.is-conflict) {
+  background: var(--sk-same-bg);
+}
+
+.sk-cell.is-conflict {
+  background: var(--sk-conflict-bg);
+  box-shadow: inset 0 0 0 2px var(--danger);
+  z-index: 2;
+}
+
+.sk-cell.is-conflict .sk-val {
+  color: var(--danger);
+}
+
+.sk-cell.is-selected {
+  background: var(--sk-selected-bg);
+  box-shadow: inset 0 0 0 2.5px var(--navy);
+  z-index: 3;
+}
+
+.sk-cell.is-selected .sk-val {
+  color: #211F1A;
+}
+
+.dark-theme .sk-cell.is-selected .sk-val {
+  color: #FAF4E4;
+}
+
+.sk-cell.is-selected.is-conflict {
+  box-shadow: inset 0 0 0 2.5px var(--danger);
+}
+
+.sk-cell.is-selected.is-conflict .sk-val {
+  color: #6B1A0B;
+}
+
+.dark-theme .sk-cell.is-selected.is-conflict .sk-val {
+  color: #FFD6D1;
+}
+
+/* Height-bar silhouette behind digit */
+.sk-bar {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: calc(var(--sk-h, 0) * 86%);
+  background: var(--sk-bar-user);
+  border-top: 2px solid var(--sk-bar-user-cap);
+  border-radius: 2px 2px 0 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: height 0.14s ease, opacity 0.14s ease;
+}
+
+.sk-board.show-heights .sk-cell.has-val .sk-bar {
+  opacity: 1;
+}
+
+.sk-cell.is-given .sk-bar {
+  background: var(--sk-bar-given);
+  border-top-color: var(--sk-bar-given-cap);
+}
+
+.sk-cell.is-conflict .sk-bar {
+  background: color-mix(in srgb, var(--danger) 24%, transparent);
+  border-top-color: color-mix(in srgb, var(--danger) 65%, transparent);
+}
+
+.sk-val {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(14px, 56cqw, 28px);
+  pointer-events: none;
+}
+
+/* Notes mini grid inside empty cells */
+.sk-notes {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template-columns: repeat(var(--sk-note-cols, 3), 1fr);
+  align-items: center;
+  justify-items: center;
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(6.5px, 21cqw, 10px);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--sk-note-fg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sk-notes span {
+  opacity: 0;
+}
+
+.sk-notes span.on {
+  opacity: 1;
+}
+
+@keyframes skHintPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--navy) 45%, transparent); }
+  50% { box-shadow: inset 0 0 0 3px var(--navy); }
+}
+
+.sk-cell.is-hinted {
+  animation: skHintPulse 0.85s ease-in-out infinite;
+  z-index: 4;
+}
+
+.sk-cell.is-hinted.is-fix {
+  box-shadow: inset 0 0 0 3px var(--danger);
+  animation: none;
+}
+
+/* On-screen numpad outside .board-wrap */
+.sk-numpad {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sk-key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: clamp(36px, 5.2dvh, 44px);
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: clamp(15px, 4.2vw, 20px);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.05s ease;
+}
+
+.sk-key:active {
+  transform: translateY(1px);
+}
+
+.sk-key.is-notes-mode {
+  border-style: dashed;
+  border-color: var(--teal-deep);
+  color: var(--teal-deep);
+}
+
+.sk-key-erase {
+  flex: 0 0 auto;
+  min-width: 48px;
+  padding: 0 6px;
+  flex-direction: column;
+  gap: 1px;
+  font-family: 'Space Mono', monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.sk-key-erase svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.sk-key.is-done {
+  opacity: 0.35;
+}
+
+@media (hover: hover) {
+  .sk-clue:hover {
+    border-color: var(--ink-soft);
+  }
+  .sk-cell:hover:not(.is-selected) {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--navy) 42%, transparent);
+  }
+  .sk-key:hover:not(:disabled) {
+    background: var(--same);
+    color: var(--teal-deep);
+  }
+  .sk-tool-pill:hover:not(.active) {
+    background: var(--paper);
+  }
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 390px) {
+  body.sp-game-page .app {
+    padding: 0 8px;
+  }
+  .board-wrap {
+    padding: 4px;
+    max-width: min(100%, 46dvh);
+  }
+  .sk-clue {
+    margin: 1px;
+  }
+  .sk-key-erase {
+    min-width: 46px;
+    padding: 0 4px;
+  }
+}

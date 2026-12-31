@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es" class="sp-no-transition">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuadro de Letras — SourcePlay</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ECE7D6' stroke='%23211F1A' stroke-width='2'/%3E%3Crect x='7' y='7' width='18' height='18' fill='none' stroke='%23211F1A' stroke-width='2.2'/%3E%3Cpolyline points='13,7 25,13 19,25 7,19 13,7' fill='none' stroke='%230F6E64' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='13' cy='7' r='2.3' fill='%230F6E64'/%3E%3Ccircle cx='25' cy='13' r='2.3' fill='%23E7B23A' stroke='%23211F1A' stroke-width='1'/%3E%3Ccircle cx='19' cy='25' r='2.3' fill='%230F6E64'/%3E%3Ccircle cx='7' cy='19' r='2.3' fill='%23211F1A'/%3E%3C/svg%3E">
+  <link class="game-stylesheet" rel="stylesheet" href="/src/style.css">
+  <script>
+    (function() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var themeParam = params.get('theme');
+        if (themeParam === 'dark' || themeParam === 'light') localStorage.setItem('sourceplay-theme', themeParam);
+      } catch (e) {}
+      var savedTheme = null;
+      try { savedTheme = localStorage.getItem('sourceplay-theme'); } catch (e) {}
+      var prefersDark = false;
+      try { prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark-theme');
+        document.documentElement.classList.remove('light-theme');
+        document.documentElement.style.colorScheme = 'dark';
+      } else {
+        document.documentElement.classList.add('light-theme');
+        document.documentElement.classList.remove('dark-theme');
+        document.documentElement.style.colorScheme = 'light';
+      }
+    })();
+  </script>
+  <script type="module">
+    import { initTheme } from '@sourceplay/shared';
+    initTheme();
+  </script>
+</head>
+<body class="sp-game-page">
+  <div class="app">
+    <div id="startMenu" class="view">
+      <header class="game-local-header">
+        <p class="menu-subtitle">Enlaza las 12 letras del cuadro formando palabras de 4 o más letras sin repetir lado consecutivo</p>
+      </header>
+      <div class="menu-content">
+        <div class="diff-vertical-grid" id="menuDiffGrid"></div>
+        <div class="seed-section">
+          <label class="seed-label" for="menuSeedInput">Semilla personalizada (opcional):</label>
+          <input type="text" id="menuSeedInput" placeholder="Escribe una semilla propia…">
+        </div>
+        <div class="menu-actions">
+          <button type="button" class="btn primary bold-btn" id="startGameBtn">Empezar Partida</button>
+          <button type="button" class="btn ghost" id="menuHelpBtn">¿Cómo se juega?</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="gameArea" class="view hidden">
+      <div class="ticket">
+        <span class="ticket-seed">Semilla&nbsp;<b id="seedLabel">—</b></span>
+        <span class="lb-badge" id="progressBadge">Letras: 0/12 · 0/4</span>
+        <span class="tag" id="diffTag">—</span>
+      </div>
+
+      <div class="board-wrap">
+        <div id="lbBoard" class="lb-board" role="group" aria-label="Cuadro de 12 letras">
+          <svg id="lbThreads" class="lb-threads" viewBox="0 0 100 100" aria-hidden="true">
+            <rect class="lb-box-rect" x="18" y="18" width="64" height="64" rx="1.5" />
+            <g id="lbCommittedLines"></g>
+            <g id="lbDraftLines"></g>
+          </svg>
+          <div id="lbNodes" class="lb-nodes"></div>
+        </div>
+        <div class="loading-veil" id="loadingVeil" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <span>Cargando diccionario español…</span>
+        </div>
+      </div>
+
+      <div class="lb-chain-wrap" id="lbChainWrap" aria-label="Cadena de palabras">
+        <span class="lb-chain-empty" id="lbChainEmpty">Toca las letras o escribe para empezar</span>
+      </div>
+
+      <div class="lb-input-bar" id="lbActionBar">
+        <div class="lb-draft-display" id="lbDraftDisplay" aria-live="polite" aria-label="Palabra actual">
+          <span class="lb-draft-placeholder">4+ letras…</span>
+        </div>
+        <div class="lb-action-btns">
+          <button type="button" class="btn ghost lb-action-btn" id="lbBackspaceBtn" disabled aria-label="Borrar última letra">Borrar</button>
+          <button type="button" class="btn primary lb-action-btn" id="lbSubmitBtn" disabled aria-label="Enviar palabra">Enviar</button>
+          <button type="button" class="btn ghost lb-action-btn" id="lbUndoWordBtn" disabled aria-label="Deshacer última palabra">Deshacer</button>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="row-line icon-row">
+          <button type="button" class="btn icon-btn tooltip tooltip-left" id="undoBtn" disabled data-tooltip="Deshacer" aria-label="Deshacer palabra" title="Deshacer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+          </button>
+          <button type="button" class="btn icon-btn tooltip" id="redoBtn" disabled data-tooltip="Rehacer" aria-label="Rehacer palabra" title="Rehacer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+          </button>
+          <button type="button" class="btn icon-btn tooltip" id="createCheckpointBtn" data-tooltip="Guardar punto" aria-label="Guardar checkpoint" title="Guardar checkpoint">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><line x1="12" x2="12" y1="7" y2="13"/><line x1="9" x2="15" y1="10" y2="10"/></svg>
+          </button>
+          <button type="button" class="btn icon-btn tooltip" id="gameLoadCheckpointBtn" data-tooltip="Cargar punto" aria-label="Cargar checkpoint" title="Cargar checkpoint">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.45-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.55 6a2 2 0 0 1-1.94 1.5H4a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H18a2 2 0 0 1 2 2v2"/></svg>
+          </button>
+          <button type="button" class="btn icon-btn hint-icon-btn tooltip" id="hintBtn" data-tooltip="Pista (H)" aria-label="Mostrar pista" title="Mostrar pista (H)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          </button>
+          <button type="button" class="btn ghost icon-btn help-icon-btn tooltip tooltip-right" id="helpBtn" data-tooltip="Ayuda" aria-label="Cómo jugar" title="Cómo jugar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
+        </div>
+        <div class="row-line">
+          <button type="button" class="btn primary" id="restartGameBtn">Reiniciar</button>
+          <button type="button" class="btn ghost" id="exitToMenuBtn">Salir al menú</button>
+        </div>
+        <div class="status-row">
+          <span id="wordsLabel">Palabras: 0</span>
+          <span id="timer">00:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="overlay" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal help-modal">
+      <h2 id="helpModalTitle">Cómo jugar</h2>
+      <section class="help-section">
+        <h3>Reglas</h3>
+        <p>Forma palabras válidas en español de <b>al menos 4 letras</b> enlazando las letras del borde del cuadro. Se admiten palabras del diccionario completo sin exigir tildes al escribir.</p>
+        <p><b>Restricción de lado:</b> dos letras consecutivas nunca pueden pertenecer al <b>mismo lado</b> del cuadro. Las letras bloqueadas se atenúan mientras escribes.</p>
+        <p><b>Cadena:</b> cada nueva palabra debe empezar obligatoriamente por la <b>última letra</b> de la palabra anterior. Puedes repetir letras tantas veces como necesites.</p>
+        <p><b>Objetivo:</b> usa las <b>12 letras</b> al menos una vez. Todos los tableros tienen una solución garantizada de <b>2 palabras</b> comunes.</p>
+      </section>
+      <section class="help-section">
+        <h3>Controles</h3>
+        <p><b>Táctil / Ratón:</b> toca los nodos o letras del cuadro para enlazar y usa <b>Borrar</b>, <b>Enviar</b> y <b>Deshacer</b>.</p>
+        <p><b>Teclado físico:</b> escribe con <b>A–Z / Ñ</b>, borra con <b>Backspace</b>, envía con <b>Enter</b>, pide pista con <b>H</b> y deshaz o rehace palabras con <b>Ctrl+Z / Ctrl+Y</b>.</p>
+      </section>
+      <div class="modal-actions-row">
+        <button type="button" class="btn primary" id="helpCloseBtn">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="createCheckpointOverlay" role="dialog" aria-modal="true" aria-labelledby="createCpTitle">
+    <div class="modal">
+      <h2 id="createCpTitle">Guardar Checkpoint</h2>
+      <label class="modal-label" for="checkpointNameInput">Nombre del checkpoint (máximo 3 guardados):</label>
+      <input type="text" id="checkpointNameInput" placeholder="Mi partida guardada…" maxlength="20">
+      <div class="modal-actions-row">
+        <button type="button" class="btn ghost" id="cancelCreateCheckpointBtn">Cancelar</button>
+        <button type="button" class="btn primary" id="saveCheckpointBtn">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="loadCheckpointOverlay" role="dialog" aria-modal="true" aria-labelledby="loadCpTitle">
+    <div class="modal">
+      <h2 id="loadCpTitle">Cargar Checkpoint</h2>
+      <div id="checkpointList" class="checkpoint-list"></div>
+      <div class="modal-actions-row">
+        <button type="button" class="btn ghost" id="closeLoadCheckpointBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal">
+      <h2 id="confirmTitle">¿Confirmar acción?</h2>
+      <p id="confirmDesc">Se perderá el progreso de la partida actual.</p>
+      <div class="modal-actions-row">
+        <button type="button" class="btn ghost" id="confirmCancelBtn">Cancelar</button>
+        <button type="button" class="btn primary" id="confirmOkBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winModalTitle">
+    <div class="modal">
+      <h2 id="winModalTitle">¡Cuadro Completado!</h2>
+      <p id="winStats"></p>
+      <div class="lb-optimal-box" id="winChainBox"></div>
+      <div class="lb-optimal-box lb-solution-box" id="winSolutionBox"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="winRestartBtn">Reiniciar Semilla</button>
+        <button type="button" class="btn primary" id="winReplayBtn">Nueva Partida</button>
+        <button type="button" class="btn ghost" id="winHomeBtn">Menú Principal</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

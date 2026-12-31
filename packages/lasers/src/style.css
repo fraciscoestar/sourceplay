@@ -1,0 +1,300 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --ls-cell-bg: #F8F5EB;
+  --ls-cell-alt: #F2EEE1;
+  --ls-grid-line: rgba(35, 58, 94, 0.16);
+  --ls-blocker-bg: #363B40;
+  --ls-blocker-hatch: rgba(236, 231, 214, 0.14);
+  --ls-blocker-border: #211F1A;
+  --ls-amber-beam: #C97600;
+  --ls-amber-glow: rgba(245, 184, 46, 0.36);
+  --ls-amber-fill: #F5B82E;
+  --ls-amber-core: #FFF7D6;
+  --ls-teal-beam: #0B7A6F;
+  --ls-teal-glow: rgba(38, 198, 182, 0.32);
+  --ls-teal-fill: #20B2A4;
+  --ls-teal-core: #E2FBF8;
+  --ls-mirror-outline: #1E242B;
+  --ls-mirror-body: #607080;
+  --ls-mirror-shine: #E9F0F6;
+  --ls-mirror-cap: #233A5E;
+  --ls-splitter-glass: rgba(112, 174, 210, 0.24);
+  --ls-splitter-stroke: #23577A;
+  --ls-cp-neutral: #3A424E;
+  --ls-ghost: #233A5E;
+  --ls-cell-hover: rgba(35, 58, 94, 0.08);
+  --ls-focus-ring: #233A5E;
+  --ls-frame-shadow: rgba(33, 31, 26, 0.14);
+}
+
+.dark-theme {
+  --ls-cell-bg: #1F2227;
+  --ls-cell-alt: #24282E;
+  --ls-grid-line: rgba(180, 198, 224, 0.14);
+  --ls-blocker-bg: #121417;
+  --ls-blocker-hatch: rgba(236, 231, 214, 0.10);
+  --ls-blocker-border: #484E57;
+  --ls-amber-beam: #FFB830;
+  --ls-amber-glow: rgba(255, 184, 48, 0.34);
+  --ls-amber-fill: #F5B82E;
+  --ls-amber-core: #FFF8DC;
+  --ls-teal-beam: #3ED8C8;
+  --ls-teal-glow: rgba(62, 216, 200, 0.32);
+  --ls-teal-fill: #2AC4B4;
+  --ls-teal-core: #E6FFFC;
+  --ls-mirror-outline: #111316;
+  --ls-mirror-body: #A8B6C6;
+  --ls-mirror-shine: #FFFFFF;
+  --ls-mirror-cap: #DCE6F2;
+  --ls-splitter-glass: rgba(115, 195, 240, 0.22);
+  --ls-splitter-stroke: #89CFF8;
+  --ls-cp-neutral: #C9D2DD;
+  --ls-ghost: #8AB4F8;
+  --ls-cell-hover: rgba(236, 231, 214, 0.08);
+  --ls-focus-ring: #8AB4F8;
+  --ls-frame-shadow: rgba(0, 0, 0, 0.45);
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+  min-width: 0;
+}
+
+.controls {
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.ls-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ls-badge.par-ok {
+  color: var(--teal);
+}
+
+.ls-badge.par-over {
+  color: var(--danger);
+}
+
+.ls-tool-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 0 2px;
+  min-width: 0;
+}
+
+.ls-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 11px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ls-tool-pill.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ls-tool-pill svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.board-wrap {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, 48dvh, 450px);
+  min-width: 0;
+  padding: 6px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ls-stage {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--ls-cell-bg);
+  box-shadow: 0 3px 0 var(--ls-frame-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.ls-board {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: repeat(var(--ls-size, 6), 1fr);
+  grid-template-rows: repeat(var(--ls-size, 6), 1fr);
+  background: var(--ls-grid-line);
+  gap: 1px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.ls-cell {
+  position: relative;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  background: var(--ls-cell-bg);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ls-cell.alt {
+  background: var(--ls-cell-alt);
+}
+
+.ls-cell.fixed {
+  cursor: default;
+}
+
+.ls-cell.blocker {
+  background-color: var(--ls-blocker-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    var(--ls-blocker-hatch) 4px,
+    var(--ls-blocker-hatch) 6px
+  );
+  box-shadow: inset 0 0 0 1px var(--ls-blocker-border);
+}
+
+.ls-cell.cursor:not(.fixed) {
+  box-shadow: inset 0 0 0 2.5px var(--ls-focus-ring);
+  z-index: 2;
+}
+
+.ls-cell.hint-remove {
+  box-shadow: inset 0 0 0 3px var(--danger);
+  background: color-mix(in srgb, var(--danger) 20%, var(--ls-cell-bg));
+  z-index: 3;
+}
+
+.ls-cell.hint-place {
+  box-shadow: inset 0 0 0 2.5px var(--ls-ghost);
+  background: color-mix(in srgb, var(--ls-ghost) 12%, var(--ls-cell-bg));
+  animation: lsHintPulse 0.9s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes lsHintPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ls-ghost) 45%, transparent); }
+  50% { box-shadow: inset 0 0 0 3px var(--ls-ghost); }
+}
+
+.ls-beam-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  display: block;
+}
+
+.ls-ghost-group {
+  animation: lsGhostPulse 1.05s ease-in-out infinite;
+}
+
+@keyframes lsGhostPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.92; }
+}
+
+.ls-win-par {
+  font-weight: 700;
+  color: var(--teal);
+  margin: 0 0 6px;
+}
+
+.ls-win-par.over-par {
+  color: var(--ink-soft);
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .ls-cell:not(.fixed):hover {
+    background: color-mix(in srgb, var(--ls-cell-hover) 100%, var(--ls-cell-bg));
+  }
+}
+
+@media (hover: none) {
+  .tooltip::after,
+  .tooltip::before {
+    display: none !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .ls-tool-pill {
+    padding: 4px 9px;
+    font-size: 10.5px;
+    gap: 4px;
+  }
+  .ticket {
+    font-size: 10.5px;
+    gap: 6px;
+  }
+  .ls-badge {
+    font-size: 10.5px;
+  }
+  .board-wrap {
+    max-width: min(100%, 46dvh, 360px);
+    padding: 4px;
+  }
+}

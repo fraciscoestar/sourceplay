@@ -48,6 +48,19 @@ DEFAULT_GAMES = [
     "zip",
     "powers-2048",
     "word-ladder",
+    "slitherlink",
+    "hitori",
+    "nurikabe",
+    "calcudoku",
+    "skyscrapers",
+    "kakuro",
+    "flow",
+    "lasers",
+    "sokoban",
+    "knights-tour",
+    "peg-solitaire",
+    "pentomino",
+    "letter-boxed",
 ]
 TARGET_WIDTH = 520
 PAD_PX = 36
@@ -63,6 +76,25 @@ HIDE_CHROME_CSS = """
 .ak-tool-bar,
 .tn-tool-bar,
 .ns-tool-bar,
+.sl-tool-bar,
+.ht-tool-bar,
+.nk-tool-bar,
+.calc-tool-bar,
+.calc-numpad,
+.sk-tool-bar,
+.sk-numpad,
+.kk-tool-bar,
+.kk-combos-panel,
+.kk-numpad,
+.fl-color-bar,
+.ls-tool-bar,
+.soko-dpad,
+.kt-tool-bar,
+.pm-tool-bar,
+.pm-tray,
+.pm-drag-ghost,
+.lb-chain-wrap,
+.lb-input-bar,
 .p2-score-strip,
 .bin-legend,
 .cb-legend,
@@ -135,7 +167,14 @@ def start_with_seed(page: Page, diff: str | None, seed: str | None) -> None:
 def capture_board(page: Page, game_id: str, pad_px: int = PAD_PX, width_out: int = TARGET_WIDTH) -> Path:
     page.mouse.move(0, 0)
     page.evaluate(
-        "() => document.querySelectorAll('.cursor, .hinted, .selected').forEach(el => { el.classList.remove('cursor', 'hinted', 'selected'); })"
+        """() => {
+            document.querySelectorAll('.cursor, .hinted, .is-hinted, .is-hint, .is-fix, .selected, .is-selected, .peer, .is-peer, .same, .is-same, .in-run, .in-active-run, .active-across, .active-down, .hint-on, .hint-off, .hint-sea, .hint-land, .hint-ghost, .hint-place, .hint-remove, .hint-from, .hint-mid, .hint-to, .hinted-rewind, .closing-target').forEach(el => {
+                el.classList.remove('cursor', 'hinted', 'is-hinted', 'is-hint', 'is-fix', 'selected', 'is-selected', 'peer', 'is-peer', 'same', 'is-same', 'in-run', 'in-active-run', 'active-across', 'active-down', 'hint-on', 'hint-off', 'hint-sea', 'hint-land', 'hint-ghost', 'hint-place', 'hint-remove', 'hint-from', 'hint-mid', 'hint-to', 'hinted-rewind', 'closing-target');
+            });
+            document.querySelectorAll('.fl-hint-stroke, .soko-hint-svg > *').forEach(el => el.remove());
+            document.querySelectorAll('.sl-cursor-halo.visible').forEach(el => el.classList.remove('visible'));
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+        }"""
     )
     page.add_style_tag(content=HIDE_CHROME_CSS)
     page.wait_for_timeout(120)
@@ -504,6 +543,292 @@ def stage_word_ladder(page: Page, port: int) -> None:
     page.wait_for_timeout(180)
 
 
+def stage_slitherlink(page: Page, port: int) -> None:
+    open_game(page, port, "slitherlink", 720, 880)
+    start_with_seed(page, "medio", "42")
+    arc_edges = [
+        36, 90, 30, 91, 99, 107, 52, 53,
+        54, 55, 111, 48, 47, 101, 39, 92,
+        32, 33, 94, 41, 95, 87, 79, 20,
+        19, 77, 25, 76, 68, 11,
+    ]
+    x_edges = [24, 84, 31, 83]
+    page.evaluate(
+        """() => {
+            window.__slEdgeCenter = (edgeIdx) => {
+                const svg = document.getElementById('boardSvg');
+                const line = svg.querySelector(`.sl-hit-edge[data-edge="${edgeIdx}"]`);
+                if (!line) return null;
+                const x = (parseFloat(line.getAttribute('x1')) + parseFloat(line.getAttribute('x2'))) / 2;
+                const y = (parseFloat(line.getAttribute('y1')) + parseFloat(line.getAttribute('y2'))) / 2;
+                const pt = svg.createSVGPoint();
+                pt.x = x;
+                pt.y = y;
+                const sp = pt.matrixTransform(svg.getScreenCTM());
+                return [sp.x, sp.y];
+            };
+        }"""
+    )
+    page.locator("#toolLineBtn").click()
+    for e in arc_edges:
+        pt = page.evaluate(f"() => window.__slEdgeCenter({e})")
+        if pt:
+            page.mouse.click(pt[0], pt[1])
+            page.wait_for_timeout(15)
+    page.locator("#toolXBtn").click()
+    for e in x_edges:
+        pt = page.evaluate(f"() => window.__slEdgeCenter({e})")
+        if pt:
+            page.mouse.click(pt[0], pt[1])
+            page.wait_for_timeout(15)
+    page.evaluate("() => { const s = document.getElementById('boardSvg'); if (s) s.blur(); }")
+    page.wait_for_timeout(200)
+
+
+def stage_hitori(page: Page, port: int) -> None:
+    open_game(page, port, "hitori", 720, 880)
+    start_with_seed(page, "medio", "42")
+    for _ in range(18):
+        if page.locator("#winOverlay.show").count() > 0:
+            break
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(30)
+        hinted = page.locator(".ht-cell.hinted")
+        if hinted.count() == 0:
+            break
+        toast_text = (page.locator("#toast").text_content() or "").lower()
+        if "sombrea" in toast_text and "sin sombrear" not in toast_text:
+            page.locator("#toolShadeBtn").click()
+        else:
+            page.locator("#toolCircleBtn").click()
+        hinted.first.click()
+        page.wait_for_timeout(30)
+    page.wait_for_timeout(200)
+
+
+def stage_nurikabe(page: Page, port: int) -> None:
+    open_game(page, port, "nurikabe", 720, 880)
+    start_with_seed(page, "medio", "42")
+    for _ in range(24):
+        if page.locator("#winOverlay.show").count() > 0:
+            break
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(30)
+        sea_h = page.locator(".nk-cell.hint-sea")
+        land_h = page.locator(".nk-cell.hint-land")
+        if sea_h.count() > 0:
+            page.locator("#toolSeaBtn").click()
+            sea_h.first.click()
+        elif land_h.count() > 0:
+            page.locator("#toolLandBtn").click()
+            land_h.first.click()
+        else:
+            break
+        page.wait_for_timeout(25)
+    page.wait_for_timeout(200)
+
+
+def stage_calcudoku(page: Page, port: int) -> None:
+    open_game(page, port, "calcudoku", 720, 920)
+    start_with_seed(page, "medio", "42")
+    sol = [
+        1, 4, 2, 5, 3,
+        5, 2, 1, 3, 4,
+        3, 1, 5, 4, 2,
+        4, 5, 3, 2, 1,
+        2, 3, 4, 1, 5,
+    ]
+    # Fill 12 balanced mid-game cells across rows 0-3 (skip already-filled givens)
+    fill_indices = [0, 1, 3, 5, 6, 8, 10, 11, 12, 14, 16, 18]
+    for idx in fill_indices:
+        cell = page.locator(f'.calc-cell[data-idx="{idx}"]')
+        if cell.count() == 0:
+            continue
+        cell.click()
+        page.keyboard.press(str(sol[idx]))
+        page.wait_for_timeout(25)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+
+
+def stage_skyscrapers(page: Page, port: int) -> None:
+    open_game(page, port, "skyscrapers", 720, 920)
+    start_with_seed(page, "medio", "42")
+    sol = [
+        4, 1, 5, 3, 2,
+        5, 3, 4, 2, 1,
+        1, 4, 2, 5, 3,
+        2, 5, 3, 1, 4,
+        3, 2, 1, 4, 5,
+    ]
+    fill_indices = [0, 1, 2, 3, 4, 6, 7, 9, 10, 12, 13, 16, 18]
+    for idx in fill_indices:
+        cell = page.locator(f'.sk-cell[data-idx="{idx}"]')
+        if cell.count() == 0:
+            continue
+        cls = cell.get_attribute("class") or ""
+        if "given" in cls:
+            continue
+        cell.click()
+        page.keyboard.press(str(sol[idx]))
+        page.wait_for_timeout(25)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+
+
+def stage_kakuro(page: Page, port: int) -> None:
+    open_game(page, port, "kakuro", 720, 960)
+    # Seed 5 has a much fuller central crossword (31 white cells, 19 in center)
+    start_with_seed(page, "medio", "5")
+    moves = [
+        (16, 8), (17, 9), (20, 8), (21, 9),
+        (23, 5), (24, 9), (25, 7), (26, 8),
+        (29, 7), (30, 5), (31, 2), (32, 8),
+        (33, 6), (40, 3),
+    ]
+    for idx, val in moves:
+        cell = page.locator(f'.kk-cell.white[data-idx="{idx}"]')
+        if cell.count() == 0:
+            continue
+        cell.click()
+        page.keyboard.press(str(val))
+        page.wait_for_timeout(25)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+
+
+def stage_flow(page: Page, port: int) -> None:
+    open_game(page, port, "flow", 720, 880)
+    start_with_seed(page, "medio", "42")
+    for _ in range(5):
+        if page.locator("#winOverlay.show").count() > 0:
+            break
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(80)
+    # Wait briefly for hint auto-clear / strip dashed overlay in capture_board
+    page.wait_for_timeout(200)
+
+
+def stage_lasers(page: Page, port: int) -> None:
+    open_game(page, port, "lasers", 720, 880)
+    start_with_seed(page, "experto", "42")
+    for _ in range(4):
+        if page.locator("#winOverlay.show").count() > 0:
+            break
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(45)
+        hinted = page.locator(".hint-place")
+        if hinted.count() == 0:
+            break
+        toast_text = page.locator("#toast").text_content() or ""
+        if "\\" in toast_text:
+            page.locator("#toolBackslashBtn").click()
+        else:
+            page.locator("#toolSlashBtn").click()
+        hinted.first.click()
+        page.wait_for_timeout(50)
+    page.wait_for_timeout(220)
+
+
+def stage_sokoban(page: Page, port: int) -> None:
+    open_game(page, port, "sokoban", 720, 900)
+    start_with_seed(page, "medio", "42")
+    arrows = [
+        "ArrowUp", "ArrowLeft",
+        "ArrowRight", "ArrowDown", "ArrowDown", "ArrowDown",
+        "ArrowLeft", "ArrowLeft", "ArrowUp", "ArrowUp", "ArrowUp",
+        "ArrowUp", "ArrowUp",
+        "ArrowRight", "ArrowUp", "ArrowLeft",
+        "ArrowLeft",
+    ]
+    for key in arrows:
+        page.keyboard.press(key)
+        page.wait_for_timeout(45)
+    page.wait_for_timeout(240)
+
+
+def stage_knights_tour(page: Page, port: int) -> None:
+    open_game(page, port, "knights-tour", 720, 880)
+    start_with_seed(page, "medio", "42")
+    for _ in range(11):
+        if page.locator("#winOverlay.show").count() > 0:
+            break
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(35)
+        hinted = page.locator(".kt-bg-cell.hinted, .hinted")
+        if hinted.count() == 0:
+            break
+        box = hinted.first.bounding_box()
+        if not box:
+            break
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.wait_for_timeout(50)
+    page.wait_for_timeout(200)
+
+
+def stage_peg_solitaire(page: Page, port: int) -> None:
+    open_game(page, port, "peg-solitaire", 720, 860)
+    start_with_seed(page, "experto", "2")
+    for _ in range(5):
+        if page.locator("#winOverlay.show").count() > 0:
+            break
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(40)
+        src = page.locator(".hint-from")
+        dst = page.locator(".hint-to")
+        if src.count() == 0 or dst.count() == 0:
+            break
+        src.first.click()
+        page.wait_for_timeout(50)
+        dst.first.click()
+        page.wait_for_timeout(140)
+    page.wait_for_timeout(220)
+
+
+def stage_pentomino(page: Page, port: int) -> None:
+    open_game(page, port, "pentomino", 720, 960)
+    start_with_seed(page, "experto", "2")
+    # Place 8 of 12 colorful pentominoes using the exact DLX hint button
+    for _ in range(8):
+        badge_before = page.locator("#placedBadge").text_content() or ""
+        page.locator("#hintBtn").click()
+        page.wait_for_timeout(40)
+        coords = page.evaluate(
+            """() => Array.from(document.querySelectorAll('.pm-cell.hint-ghost')).map(el => [el.dataset.dr, el.dataset.dc])"""
+        )
+        if not coords:
+            break
+        placed = False
+        for dr, dc in coords:
+            if page.locator(".pm-cell.hint-ghost").count() == 0:
+                page.locator("#hintBtn").click()
+                page.wait_for_timeout(30)
+            page.locator(f'.pm-cell[data-dr="{dr}"][data-dc="{dc}"]').click()
+            page.wait_for_timeout(30)
+            if (page.locator("#placedBadge").text_content() or "") != badge_before:
+                placed = True
+                break
+        if not placed:
+            break
+    page.wait_for_timeout(200)
+
+
+def stage_letter_boxed(page: Page, port: int) -> None:
+    open_game(page, port, "letter-boxed", 640, 860)
+    start_with_seed(page, "medio", "42")
+    # Commit word 1 ("CONSULTAR") -> faint dashed ink zig-zag across square
+    for ch in "CONSULTAR":
+        page.locator(f'.lb-node-btn[data-letter="{ch}"]').click()
+        page.wait_for_timeout(25)
+    page.locator("#lbSubmitBtn").click()
+    page.wait_for_timeout(120)
+    # Type partial word 2 ("EVEREN" after auto-prefilled anchor 'R') -> bold solid teal zig-zag
+    for ch in "EVEREN":
+        page.locator(f'.lb-node-btn[data-letter="{ch}"]').click()
+        page.wait_for_timeout(25)
+    page.wait_for_timeout(220)
+
+
 def stage_generic(page: Page, port: int, game_id: str, diff: str | None, seed: str | None) -> None:
     open_game(page, port, game_id, 720, 860)
     start_with_seed(page, diff, seed)
@@ -527,6 +852,19 @@ STAGERS = {
     "zip": stage_zip,
     "powers-2048": stage_powers_2048,
     "word-ladder": stage_word_ladder,
+    "slitherlink": stage_slitherlink,
+    "hitori": stage_hitori,
+    "nurikabe": stage_nurikabe,
+    "calcudoku": stage_calcudoku,
+    "skyscrapers": stage_skyscrapers,
+    "kakuro": stage_kakuro,
+    "flow": stage_flow,
+    "lasers": stage_lasers,
+    "sokoban": stage_sokoban,
+    "knights-tour": stage_knights_tour,
+    "peg-solitaire": stage_peg_solitaire,
+    "pentomino": stage_pentomino,
+    "letter-boxed": stage_letter_boxed,
 }
 
 
