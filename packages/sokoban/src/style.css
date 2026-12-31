@@ -1,0 +1,431 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --soko-floor-a: #F7F3E8;
+  --soko-floor-b: #EFE9D8;
+  --soko-floor-line: rgba(33, 31, 26, 0.09);
+  --soko-wall-base: #4F473B;
+  --soko-wall-stripe: #3F382E;
+  --soko-wall-top: #6B6152;
+  --soko-wall-shade: #2C2720;
+  --soko-goal-bg: rgba(15, 110, 100, 0.09);
+  --soko-goal-stroke: #0F6E64;
+  --soko-crate-fill: #E7B23A;
+  --soko-crate-inner: #F0C65B;
+  --soko-crate-brace: #B98714;
+  --soko-crate-ink: #211F1A;
+  --soko-parked-fill: #0F6E64;
+  --soko-parked-inner: #158276;
+  --soko-parked-rim: #0A4D46;
+  --soko-parked-ink: #F7F3E8;
+  --soko-dead-ring: #B42318;
+  --soko-dead-tint: rgba(180, 35, 24, 0.18);
+  --soko-worker-coat: #233A5E;
+  --soko-worker-hat: #FAF6EA;
+  --soko-worker-brim: #D4CAB1;
+  --soko-worker-ink: #211F1A;
+  --soko-dpad-bg: #E6DFCB;
+  --soko-dpad-hover: #DBD2B7;
+  --soko-hint-color: #233A5E;
+}
+
+.dark-theme {
+  --soko-floor-a: #292722;
+  --soko-floor-b: #24221D;
+  --soko-floor-line: rgba(236, 231, 214, 0.07);
+  --soko-wall-base: #141310;
+  --soko-wall-stripe: #1E1C18;
+  --soko-wall-top: #37332C;
+  --soko-wall-shade: #0A0908;
+  --soko-goal-bg: rgba(51, 172, 160, 0.12);
+  --soko-goal-stroke: #33ACA0;
+  --soko-crate-fill: #D49A1C;
+  --soko-crate-inner: #E7B23A;
+  --soko-crate-brace: #8F650B;
+  --soko-crate-ink: #1A1813;
+  --soko-parked-fill: #2B9B90;
+  --soko-parked-inner: #39B4A7;
+  --soko-parked-rim: #18645C;
+  --soko-parked-ink: #12110E;
+  --soko-dead-ring: #FF7B72;
+  --soko-dead-tint: rgba(255, 123, 114, 0.22);
+  --soko-worker-coat: #7FA6DE;
+  --soko-worker-hat: #F5F1E3;
+  --soko-worker-brim: #A7B9D4;
+  --soko-worker-ink: #141310;
+  --soko-dpad-bg: #2E2C26;
+  --soko-dpad-hover: #3B3830;
+  --soko-hint-color: #9DC0F2;
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.ticket {
+  gap: 8px;
+  min-width: 0;
+}
+
+.soko-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.soko-badge.over-par {
+  color: var(--danger);
+}
+
+.soko-badge.at-par {
+  color: var(--teal);
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 46dvh, 480px);
+  min-width: 0;
+  padding: 6px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.soko-board {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: var(--soko-w, 9) / var(--soko-h, 9);
+  border: 2.5px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--soko-wall-shade);
+  box-shadow: 0 3px 0 var(--shadow-soft);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.soko-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: repeat(var(--soko-w, 9), 1fr);
+  grid-template-rows: repeat(var(--soko-h, 9), 1fr);
+}
+
+.soko-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.soko-tile.floor {
+  background: var(--soko-floor-a);
+  box-shadow: inset 0 0 0 0.5px var(--soko-floor-line);
+}
+
+.soko-tile.floor.alt {
+  background: var(--soko-floor-b);
+}
+
+.soko-tile.goal {
+  background-image: linear-gradient(var(--soko-goal-bg), var(--soko-goal-bg));
+}
+
+.soko-tile.wall {
+  cursor: default;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      var(--soko-wall-base) 0px,
+      var(--soko-wall-base) 4px,
+      var(--soko-wall-stripe) 4px,
+      var(--soko-wall-stripe) 8px
+    );
+  box-shadow:
+    inset 1.5px 1.5px 0 color-mix(in srgb, var(--soko-wall-top) 65%, transparent),
+    inset -1.5px -1.5px 0 color-mix(in srgb, var(--soko-wall-shade) 70%, transparent);
+}
+
+.soko-goal-pad {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.soko-goal-pad svg {
+  width: 56%;
+  height: 56%;
+  display: block;
+}
+
+.soko-entities {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.soko-entity {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / var(--soko-w, 9));
+  height: calc(100% / var(--soko-h, 9));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 115ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.soko-entity-inner {
+  position: relative;
+  width: 86%;
+  height: 86%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.soko-crate svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.22));
+  transition: transform 100ms ease;
+}
+
+.soko-crate.parked svg {
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.2));
+}
+
+.soko-crate.selected .soko-entity-inner {
+  border-radius: 5px;
+  box-shadow: 0 0 0 2.5px var(--navy);
+}
+
+.soko-crate.deadlocked .soko-entity-inner {
+  border-radius: 5px;
+  background: var(--soko-dead-tint);
+  box-shadow: 0 0 0 2.5px var(--soko-dead-ring);
+}
+
+.soko-dead-pip {
+  position: absolute;
+  top: -12%;
+  right: -12%;
+  width: 44%;
+  height: 44%;
+  min-width: 12px;
+  min-height: 12px;
+  border-radius: 999px;
+  background: var(--soko-dead-ring);
+  color: #FFFFFF;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 1.5px var(--paper);
+}
+
+.soko-worker {
+  z-index: 4;
+}
+
+.soko-crate {
+  z-index: 3;
+}
+
+.soko-worker svg {
+  width: 88%;
+  height: 88%;
+  display: block;
+  transition: transform 95ms ease;
+  filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.26));
+}
+
+@keyframes sokoBump {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.16); }
+}
+
+.soko-crate.bump {
+  animation: sokoBump 160ms ease;
+}
+
+.soko-push-targets {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.soko-push-btn {
+  position: absolute;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.soko-push-chip {
+  width: 68%;
+  height: 68%;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--navy) 88%, var(--paper));
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3), 0 0 0 2px var(--paper);
+}
+
+.soko-push-chip svg {
+  width: 72%;
+  height: 72%;
+  display: block;
+}
+
+.soko-hint-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+@keyframes sokoHintPulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+.soko-hint-anim {
+  animation: sokoHintPulse 0.85s ease-in-out infinite;
+}
+
+.soko-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 50px);
+  grid-template-rows: repeat(2, 38px);
+  gap: 5px;
+  justify-content: center;
+  margin: 2px auto 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.soko-dpad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: var(--soko-dpad-bg);
+  color: var(--ink);
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 2px 0 var(--shadow-soft);
+  transition: transform 60ms ease, background-color 100ms ease;
+}
+
+.soko-dpad-btn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  pointer-events: none;
+}
+
+.soko-dpad-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--shadow-soft);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (hover: hover) {
+  .soko-dpad-btn:hover {
+    background: var(--soko-dpad-hover);
+  }
+}
+
+.soko-dpad-up { grid-column: 2; grid-row: 1; }
+.soko-dpad-left { grid-column: 1; grid-row: 2; }
+.soko-dpad-down { grid-column: 2; grid-row: 2; }
+.soko-dpad-right { grid-column: 3; grid-row: 2; }
+
+.controls {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+  gap: 8px;
+}
+
+@media (hover: none) {
+  .tooltip::after,
+  .tooltip::before {
+    display: none !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .board-wrap {
+    max-width: min(100%, 44dvh, 360px);
+    padding: 4px;
+  }
+  .ticket {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .soko-badge {
+    font-size: 10.5px;
+  }
+  .soko-dpad {
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(2, 36px);
+    gap: 4px;
+  }
+  .soko-dpad-btn svg {
+    width: 20px;
+    height: 20px;
+  }
+}

@@ -1,0 +1,359 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --fl-cell-bg: #F6F2E7;
+  --fl-grid-line: rgba(33, 31, 26, 0.18);
+  --fl-board-border: #211F1A;
+  --fl-node-ring: #211F1A;
+  --fl-pipe-halo: rgba(33, 31, 26, 0.22);
+  --fl-wash-mix: 15%;
+
+  --fl-c0: #0E6F68;
+  --fl-c0-ink: #FFFDF7;
+  --fl-c1: #B8323A;
+  --fl-c1-ink: #FFFDF7;
+  --fl-c2: #D99B1C;
+  --fl-c2-ink: #1D1B16;
+  --fl-c3: #1F3B68;
+  --fl-c3-ink: #FFFDF7;
+  --fl-c4: #7A2E66;
+  --fl-c4-ink: #FFFDF7;
+  --fl-c5: #2D7048;
+  --fl-c5-ink: #FFFDF7;
+  --fl-c6: #8F5224;
+  --fl-c6-ink: #FFFDF7;
+  --fl-c7: #4D3E99;
+  --fl-c7-ink: #FFFDF7;
+  --fl-c8: #6E731A;
+  --fl-c8-ink: #FFFDF7;
+}
+
+.dark-theme {
+  --fl-cell-bg: #24221D;
+  --fl-grid-line: rgba(236, 231, 214, 0.14);
+  --fl-board-border: #ECE7D6;
+  --fl-node-ring: #141310;
+  --fl-pipe-halo: rgba(0, 0, 0, 0.38);
+  --fl-wash-mix: 20%;
+
+  --fl-c0: #32B5AB;
+  --fl-c0-ink: #141310;
+  --fl-c1: #EB6F75;
+  --fl-c1-ink: #141310;
+  --fl-c2: #EAB53B;
+  --fl-c2-ink: #141310;
+  --fl-c3: #6F9EE6;
+  --fl-c3-ink: #141310;
+  --fl-c4: #CE7AB8;
+  --fl-c4-ink: #141310;
+  --fl-c5: #70BF8F;
+  --fl-c5-ink: #141310;
+  --fl-c6: #D98F54;
+  --fl-c6-ink: #141310;
+  --fl-c7: #9E8FF0;
+  --fl-c7-ink: #141310;
+  --fl-c8: #BCC258;
+  --fl-c8-ink: #141310;
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+  min-width: 0;
+}
+
+#gameArea {
+  min-width: 0;
+}
+
+.ticket {
+  gap: 6px;
+  min-width: 0;
+}
+
+.fl-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.controls {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.fl-color-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  padding: 0 2px;
+  min-width: 0;
+}
+
+.fl-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--fl-node-ring);
+  background: var(--fl-swatch-bg, var(--ink));
+  color: var(--fl-swatch-ink, var(--paper));
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+}
+
+.fl-swatch.active {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
+  z-index: 2;
+}
+
+.fl-swatch.done {
+  opacity: 0.78;
+}
+
+.fl-swatch.done::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 1.5px solid var(--paper);
+}
+
+.fl-swatch.done.active {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .fl-swatch:hover:not(.active) {
+    transform: scale(1.06);
+  }
+}
+
+.board-wrap {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, 50dvh, 456px);
+  min-width: 0;
+  padding: 6px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fl-board {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  border: 2.5px solid var(--fl-board-border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--fl-cell-bg);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fl-grid-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--fl-size, 6), 1fr);
+  grid-template-rows: repeat(var(--fl-size, 6), 1fr);
+  background: var(--fl-cell-bg);
+  gap: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.fl-cell {
+  position: relative;
+  background: var(--fl-cell-bg);
+  box-shadow: inset 0 0 0 0.5px var(--fl-grid-line);
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.fl-cell.filled {
+  background: color-mix(in srgb, var(--fl-cell-color, transparent) var(--fl-wash-mix), var(--fl-cell-bg));
+}
+
+.fl-cell.cursor {
+  box-shadow: inset 0 0 0 2.5px var(--navy);
+  z-index: 2;
+}
+
+@keyframes flHintPulse {
+  0%, 100% {
+    box-shadow: inset 0 0 0 2.5px color-mix(in srgb, var(--fl-hint-color, var(--navy)) 45%, transparent);
+  }
+  50% {
+    box-shadow: inset 0 0 0 3.5px var(--fl-hint-color, var(--navy));
+  }
+}
+
+.fl-cell.hinted {
+  animation: flHintPulse 0.8s ease-in-out infinite;
+  z-index: 2;
+}
+
+.fl-pipe-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.fl-pipe-halo {
+  fill: none;
+  stroke: var(--fl-pipe-halo);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fl-pipe-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes flDashPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.fl-hint-stroke {
+  fill: none;
+  stroke: #FFFDF7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 18 16;
+  animation: flDashPulse 0.85s ease-in-out infinite;
+}
+
+.fl-touch-warn {
+  fill: var(--danger);
+  stroke: var(--paper);
+  stroke-width: 5;
+}
+
+.fl-node-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--fl-size, 6), 1fr);
+  grid-template-rows: repeat(var(--fl-size, 6), 1fr);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.fl-node-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: inline-size;
+  min-width: 0;
+  min-height: 0;
+}
+
+.fl-node {
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  border: 2.5px solid var(--fl-node-ring);
+  background: var(--fl-node-bg, var(--ink));
+  color: var(--fl-node-ink, var(--paper));
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  font-size: 44cqw;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.fl-node.active {
+  transform: scale(1.09);
+  box-shadow: 0 0 0 2.5px var(--fl-cell-bg), 0 0 0 5px var(--ink);
+}
+
+.fl-node.connected {
+  box-shadow: 0 0 0 2px var(--fl-cell-bg), 0 0 0 3.5px var(--fl-node-bg);
+}
+
+.fl-node.connected.active {
+  transform: scale(1.09);
+  box-shadow: 0 0 0 2.5px var(--fl-cell-bg), 0 0 0 5px var(--ink);
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: none) {
+  .tooltip::before,
+  .tooltip::after {
+    display: none !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .board-wrap {
+    max-width: min(100%, 48dvh, 344px);
+    padding: 4px;
+  }
+  .fl-swatch {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+  .fl-color-bar {
+    gap: 5px;
+  }
+  .fl-node {
+    border-width: 2px;
+    font-size: 45cqw;
+  }
+  .ticket {
+    font-size: 10.5px;
+  }
+  .fl-badge {
+    font-size: 10.5px;
+  }
+}

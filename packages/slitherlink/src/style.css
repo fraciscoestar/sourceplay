@@ -1,0 +1,269 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --sl-board-bg: #F6F2E7;
+  --sl-guide: rgba(33, 31, 26, 0.16);
+  --sl-dot: #211F1A;
+  --sl-edge-on: #0F6E64;
+  --sl-edge-on-shadow: rgba(15, 110, 100, 0.18);
+  --sl-x-color: #7D745D;
+  --sl-clue-neutral: #211F1A;
+  --sl-clue-done: #0B564E;
+  --sl-cell-err-bg: rgba(155, 57, 35, 0.13);
+  --sl-cursor-glow: rgba(35, 58, 94, 0.34);
+  --sl-hint-on: #233A5E;
+  --sl-hint-off: #9B3923;
+}
+
+.dark-theme {
+  --sl-board-bg: #24221D;
+  --sl-guide: rgba(236, 231, 214, 0.14);
+  --sl-dot: #ECE7D6;
+  --sl-edge-on: #33ACA0;
+  --sl-edge-on-shadow: rgba(51, 172, 160, 0.24);
+  --sl-x-color: #9A937F;
+  --sl-clue-neutral: #ECE7D6;
+  --sl-clue-done: #4DB6AC;
+  --sl-cell-err-bg: rgba(229, 115, 115, 0.2);
+  --sl-cursor-glow: rgba(127, 166, 222, 0.42);
+  --sl-hint-on: #7FA6DE;
+  --sl-hint-off: #E57373;
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+}
+
+.controls {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.sl-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sl-tool-bar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.sl-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--paper-deep);
+  color: var(--ink);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+@media (hover: hover) {
+  .sl-tool-pill:not(.active):hover {
+    background: var(--paper);
+  }
+}
+
+.sl-tool-pill.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.sl-tool-pill svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.board-wrap {
+  width: 100%;
+  max-width: min(100%, 52dvh, 460px);
+  min-width: 0;
+  padding: 6px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sl-board-bg);
+}
+
+.sl-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.sl-svg:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.sl-cell-bg {
+  fill: transparent;
+  transition: fill 0.14s ease;
+}
+
+.sl-cell-bg.violated {
+  fill: var(--sl-cell-err-bg);
+}
+
+.sl-clue {
+  font-family: 'Fraunces', serif;
+  font-weight: 900;
+  fill: var(--sl-clue-neutral);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: fill 0.14s ease, opacity 0.14s ease;
+}
+
+.sl-clue.satisfied {
+  fill: var(--sl-clue-done);
+  opacity: 0.62;
+}
+
+.sl-clue.violated {
+  fill: var(--danger);
+  opacity: 1;
+}
+
+.sl-guide-edge {
+  stroke: var(--sl-guide);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.sl-edge-on {
+  stroke: var(--sl-edge-on);
+  stroke-width: 5.6;
+  stroke-linecap: round;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s ease, stroke 0.14s ease;
+}
+
+.sl-edge-on.visible {
+  opacity: 1;
+}
+
+.sl-edge-on.subloop {
+  stroke: var(--danger);
+}
+
+.sl-edge-x {
+  stroke: var(--sl-x-color);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.sl-edge-x.visible {
+  opacity: 0.92;
+}
+
+.sl-cursor-halo {
+  stroke: var(--sl-cursor-glow);
+  stroke-width: 13;
+  stroke-linecap: round;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.sl-cursor-halo.visible {
+  opacity: 1;
+}
+
+@keyframes slHintPulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+.sl-hint-halo {
+  stroke-width: 9;
+  stroke-linecap: round;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.sl-hint-halo.hint-on {
+  stroke: var(--sl-hint-on);
+  stroke-dasharray: 7 6;
+  animation: slHintPulse 0.85s ease-in-out infinite;
+}
+
+.sl-hint-halo.hint-off {
+  stroke: var(--sl-hint-off);
+  stroke-width: 11;
+  opacity: 0.82;
+}
+
+.sl-dot {
+  fill: var(--sl-dot);
+  pointer-events: none;
+  transition: fill 0.14s ease, r 0.14s ease;
+}
+
+.sl-dot.conflict {
+  fill: var(--danger);
+}
+
+.sl-hit-edge {
+  stroke: transparent;
+  stroke-width: 20;
+  stroke-linecap: butt;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .sl-hit-edge:hover {
+    stroke: color-mix(in srgb, var(--teal) 14%, transparent);
+  }
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 390px) {
+  .sl-tool-pill {
+    padding: 5px 11px;
+    font-size: 10.5px;
+  }
+}

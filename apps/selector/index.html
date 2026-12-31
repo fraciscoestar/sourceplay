@@ -40,9 +40,44 @@
       <p class="subtitle">Una colección de minijuegos clásicos e interactivos listos para jugar en tu navegador.</p>
     </div>
 
+    <section class="selector-toolbar" aria-label="Buscar y filtrar juegos">
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Buscar juego…"
+            aria-label="Buscar juego"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button
+            type="button"
+            id="clearSearchBtn"
+            class="search-clear hidden"
+            aria-label="Limpiar búsqueda"
+            title="Limpiar búsqueda"
+          >&times;</button>
+        </div>
+        <span class="results-count" id="resultsCount" aria-live="polite">34 juegos</span>
+      </div>
+
+      <div class="category-bar" id="categoryFilters" role="tablist" aria-label="Categorías de juegos"></div>
+    </section>
+
     <div class="grid-wrapper">
-      <main class="grid-container">
+      <main class="grid-container" id="gridContainer">
         <div class="games-grid" id="gamesGrid"></div>
+        <div class="empty-state hidden" id="emptyState" role="status">
+          <p class="empty-state-title">No se encontraron juegos</p>
+          <p class="empty-state-desc">Prueba con otra palabra o cambia de categoría.</p>
+          <button type="button" class="empty-state-btn" id="resetFiltersBtn">Limpiar filtros</button>
+        </div>
       </main>
       <div class="scroll-blur-top"></div>
       <div class="scroll-blur-bottom"></div>

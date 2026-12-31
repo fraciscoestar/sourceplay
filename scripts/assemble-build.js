@@ -145,6 +145,19 @@ const extraGames = [
   ['zip', 'Camino Numérico'],
   ['powers-2048', '2048 de Papel'],
   ['word-ladder', 'Escalera de Palabras'],
+  ['slitherlink', 'Bucle'],
+  ['hitori', 'Sin Repetir'],
+  ['nurikabe', 'Islas y Mar'],
+  ['calcudoku', 'Calcudoku'],
+  ['skyscrapers', 'Rascacielos'],
+  ['kakuro', 'Kakuro'],
+  ['flow', 'Flujo'],
+  ['lasers', 'Láseres y Espejos'],
+  ['sokoban', 'Almacén'],
+  ['knights-tour', 'Recorrido del Caballo'],
+  ['peg-solitaire', 'Solitario de Fichas'],
+  ['pentomino', 'Mosaico de Pentominós'],
+  ['letter-boxed', 'Cuadro de Letras'],
 ];
 
 for (const [id, label] of extraGames) {

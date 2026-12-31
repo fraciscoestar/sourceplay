@@ -1,0 +1,401 @@
+@import "@sourceplay/shared/style.css";
+
+:root, .light-theme {
+  --ps-tray-hi: #E3D3B2;
+  --ps-tray-lo: #CEBA92;
+  --ps-tray-border: #211F1A;
+  --ps-tray-edge: #9F8962;
+  --ps-hole-bg: #B59E77;
+  --ps-hole-shadow: rgba(33, 31, 26, 0.34);
+  --ps-hole-rim-hi: rgba(255, 251, 240, 0.58);
+  --ps-peg-hi: #486CA3;
+  --ps-peg-mid: #233A5E;
+  --ps-peg-lo: #162640;
+  --ps-peg-shine: rgba(242, 247, 255, 0.58);
+  --ps-peg-shadow: rgba(22, 38, 64, 0.38);
+  --ps-target-fill: rgba(15, 110, 100, 0.14);
+  --ps-dest-fill: rgba(15, 110, 100, 0.22);
+  --ps-selected-ring: var(--amber);
+  --ps-badge-bg: transparent;
+}
+
+.dark-theme {
+  --ps-tray-hi: #3A332A;
+  --ps-tray-lo: #28231C;
+  --ps-tray-border: #8C8574;
+  --ps-tray-edge: #15120E;
+  --ps-hole-bg: #181511;
+  --ps-hole-shadow: rgba(0, 0, 0, 0.62);
+  --ps-hole-rim-hi: rgba(236, 231, 214, 0.14);
+  --ps-peg-hi: #F3C85A;
+  --ps-peg-mid: #D89A21;
+  --ps-peg-lo: #8E5F09;
+  --ps-peg-shine: rgba(255, 248, 220, 0.65);
+  --ps-peg-shadow: rgba(0, 0, 0, 0.52);
+  --ps-target-fill: rgba(51, 172, 160, 0.2);
+  --ps-dest-fill: rgba(51, 172, 160, 0.28);
+  --ps-selected-ring: #7FA6DE;
+  --ps-badge-bg: transparent;
+}
+
+body.sp-game-page .app {
+  max-width: min(560px, 100vw);
+  min-width: 0;
+}
+
+.controls {
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.icon-row {
+  justify-content: center;
+}
+
+.board-wrap {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, 54dvh, 456px);
+  min-width: 0;
+  padding: 8px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ps-board {
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  grid-template-columns: repeat(var(--ps-size, 7), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--ps-size, 7), minmax(0, 1fr));
+  gap: clamp(3px, 1.35%, 7px);
+  padding: clamp(10px, 3.6%, 18px);
+  border-radius: clamp(18px, 6%, 28px);
+  border: 2.5px solid var(--ps-tray-border);
+  background: radial-gradient(circle at 32% 24%, var(--ps-tray-hi) 0%, var(--ps-tray-lo) 78%);
+  box-shadow:
+    inset 0 2px 3px var(--ps-hole-rim-hi),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.14),
+    0 5px 0 var(--ps-tray-edge),
+    0 10px 18px var(--shadow-soft);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  overflow: visible;
+}
+
+.ps-spacer {
+  min-width: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.ps-hole {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--ps-hole-bg) 88%, #FFFFFF) 0%, var(--ps-hole-bg) 62%, color-mix(in srgb, var(--ps-hole-bg) 80%, #000000) 100%);
+  box-shadow:
+    inset 0 2.5px 5px var(--ps-hole-shadow),
+    0 1px 0 var(--ps-hole-rim-hi);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, box-shadow 0.14s ease;
+}
+
+.ps-hole.empty {
+  cursor: default;
+}
+
+.ps-hole.dest {
+  cursor: pointer;
+}
+
+/* Target goal ring stays visible whether empty or holding a peg */
+.ps-hole.target::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2.5px dashed var(--teal);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ps-hole.target.empty {
+  background:
+    radial-gradient(circle at 50% 50%, var(--ps-target-fill) 0%, var(--ps-hole-bg) 78%);
+}
+
+.ps-hole.target.empty::after {
+  content: '';
+  width: 24%;
+  height: 24%;
+  border-radius: 50%;
+  background: var(--teal);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+/* Valid destination indicators when a peg is selected or dragged */
+.ps-hole.dest::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 2.5px solid var(--teal);
+  background: var(--ps-dest-fill);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--teal) 24%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ps-hole.dest::after {
+  content: '';
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--paper) 65%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ps-hole.dest.drag-over::before {
+  inset: -2px;
+  border-width: 3px;
+  background: color-mix(in srgb, var(--teal) 36%, transparent);
+}
+
+.ps-hole.dest.drag-over {
+  transform: scale(1.06);
+}
+
+/* Peg disc (flat-gloss Bakelite/wooden piece) */
+.ps-peg {
+  position: relative;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 34% 28%, var(--ps-peg-hi) 0%, var(--ps-peg-mid) 48%, var(--ps-peg-lo) 100%);
+  box-shadow:
+    inset 0 1.5px 2px var(--ps-peg-shine),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.28),
+    0 3px 5px var(--ps-peg-shadow);
+  transition: transform 0.14s cubic-bezier(0.22, 0.8, 0.3, 1), box-shadow 0.14s ease, opacity 0.12s ease;
+  z-index: 3;
+}
+
+.ps-peg::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 20%;
+  width: 30%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--ps-peg-shine) 0%, transparent 78%);
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+.ps-peg.dragging-origin {
+  opacity: 0.22;
+  transform: scale(0.84);
+}
+
+.ps-hole.selected .ps-peg {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow:
+    inset 0 1.5px 2px var(--ps-peg-shine),
+    0 0 0 2.5px var(--ps-selected-ring),
+    0 7px 11px var(--ps-peg-shadow);
+}
+
+.ps-hole.cursor::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--navy);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.ps-hole.dest.cursor::after,
+.ps-hole.target.empty.cursor::after {
+  inset: -4px;
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+  border: 2px solid var(--navy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ps-hole.occupied:not(.selected):hover .ps-peg {
+    transform: translateY(-1.5px) scale(1.04);
+  }
+  .ps-hole.dest:hover::before {
+    inset: -1px;
+    border-width: 3px;
+  }
+}
+
+/* Hint visual indicators */
+@keyframes psHintPulse {
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--navy) 45%, transparent); }
+  50% { box-shadow: 0 0 0 4.5px var(--navy); }
+}
+
+@keyframes psHintDestPulse {
+  0%, 100% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--teal) 38%, transparent); transform: scale(1); }
+  50% { box-shadow: 0 0 0 4.5px var(--teal); transform: scale(1.05); }
+}
+
+.ps-hole.hint-from .ps-peg {
+  animation: psHintPulse 0.9s ease-in-out infinite;
+  box-shadow: 0 0 0 3px var(--navy), 0 4px 8px var(--ps-peg-shadow);
+}
+
+.ps-hole.hint-mid .ps-peg {
+  opacity: 0.58;
+  box-shadow: 0 0 0 2px var(--danger);
+}
+
+.ps-hole.hint-to::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 3px solid var(--teal);
+  background: var(--ps-dest-fill);
+  animation: psHintDestPulse 0.9s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Drag clone floating under finger/pointer */
+.ps-drag-peg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 180;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, var(--ps-peg-hi) 0%, var(--ps-peg-mid) 48%, var(--ps-peg-lo) 100%);
+  box-shadow:
+    inset 0 1.5px 2px var(--ps-peg-shine),
+    0 0 0 2.5px var(--ps-selected-ring),
+    0 12px 20px rgba(0, 0, 0, 0.34);
+  transform: translate3d(-999px, -999px, 0);
+  will-change: transform;
+}
+
+.ps-drag-peg::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 20%;
+  width: 30%;
+  height: 18%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--ps-peg-shine) 0%, transparent 78%);
+  transform: rotate(-28deg);
+}
+
+/* Transient jump animation layer */
+.ps-anim-peg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 170;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, var(--ps-peg-hi) 0%, var(--ps-peg-mid) 48%, var(--ps-peg-lo) 100%);
+  box-shadow:
+    inset 0 1.5px 2px var(--ps-peg-shine),
+    0 8px 14px var(--ps-peg-shadow);
+  will-change: transform;
+}
+
+.ps-anim-capture {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 165;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, var(--ps-peg-hi) 0%, var(--ps-peg-mid) 48%, var(--ps-peg-lo) 100%);
+  opacity: 0.9;
+  will-change: transform, opacity;
+}
+
+/* Subtle dead-end feedback on badge */
+.ps-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ps-badge.dead-end {
+  color: var(--danger);
+}
+
+.status-row {
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+#statusLabel.dead-end {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.ticket .tag {
+  white-space: nowrap;
+}
+
+@media (max-width: 400px) {
+  .board-wrap {
+    padding: 4px;
+  }
+  .ps-board {
+    padding: 9px;
+    gap: 3px;
+    border-radius: 20px;
+  }
+  .ticket {
+    font-size: 10.5px;
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-hole,
+  .ps-peg,
+  .ps-hole.hint-from .ps-peg,
+  .ps-hole.hint-to::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
