@@ -61,6 +61,8 @@ DEFAULT_GAMES = [
     "peg-solitaire",
     "pentomino",
     "letter-boxed",
+    "color-mix",
+    "kanji-pairs",
 ]
 TARGET_WIDTH = 520
 PAD_PX = 36
@@ -100,6 +102,9 @@ HIDE_CHROME_CSS = """
 .cb-legend,
 .cb-palette,
 .sb-caret,
+.cm-tool-bar,
+.cm-palette,
+.kp-study-bar,
 .toast,
 #keyboard,
 .loading-veil {
@@ -168,8 +173,8 @@ def capture_board(page: Page, game_id: str, pad_px: int = PAD_PX, width_out: int
     page.mouse.move(0, 0)
     page.evaluate(
         """() => {
-            document.querySelectorAll('.cursor, .hinted, .is-hinted, .is-hint, .is-fix, .selected, .is-selected, .peer, .is-peer, .same, .is-same, .in-run, .in-active-run, .active-across, .active-down, .hint-on, .hint-off, .hint-sea, .hint-land, .hint-ghost, .hint-place, .hint-remove, .hint-from, .hint-mid, .hint-to, .hinted-rewind, .closing-target').forEach(el => {
-                el.classList.remove('cursor', 'hinted', 'is-hinted', 'is-hint', 'is-fix', 'selected', 'is-selected', 'peer', 'is-peer', 'same', 'is-same', 'in-run', 'in-active-run', 'active-across', 'active-down', 'hint-on', 'hint-off', 'hint-sea', 'hint-land', 'hint-ghost', 'hint-place', 'hint-remove', 'hint-from', 'hint-mid', 'hint-to', 'hinted-rewind', 'closing-target');
+            document.querySelectorAll('.cursor, .is-cursor, .is-mismatch, .hinted, .is-hinted, .is-hint, .is-fix, .selected, .is-selected, .peer, .is-peer, .same, .is-same, .in-run, .in-active-run, .active-across, .active-down, .hint-on, .hint-off, .hint-sea, .hint-land, .hint-ghost, .hint-place, .hint-remove, .hint-add, .hint-reduce, .hint-from, .hint-mid, .hint-to, .hinted-rewind, .closing-target').forEach(el => {
+                el.classList.remove('cursor', 'is-cursor', 'is-mismatch', 'hinted', 'is-hinted', 'is-hint', 'is-fix', 'selected', 'is-selected', 'peer', 'is-peer', 'same', 'is-same', 'in-run', 'in-active-run', 'active-across', 'active-down', 'hint-on', 'hint-off', 'hint-sea', 'hint-land', 'hint-ghost', 'hint-place', 'hint-remove', 'hint-add', 'hint-reduce', 'hint-from', 'hint-mid', 'hint-to', 'hinted-rewind', 'closing-target');
             });
             document.querySelectorAll('.fl-hint-stroke, .soko-hint-svg > *').forEach(el => el.remove());
             document.querySelectorAll('.sl-cursor-halo.visible').forEach(el => el.classList.remove('visible'));
@@ -835,6 +840,74 @@ def stage_generic(page: Page, port: int, game_id: str, diff: str | None, seed: s
     page.wait_for_timeout(250)
 
 
+def stage_color_mix(page: Page, port: int) -> None:
+    page.set_viewport_size({"width": 620, "height": 900})
+    url = f"http://127.0.0.1:{port}/games/color-mix/index.html?theme=light&diff=medio&seed=11"
+    page.goto(url, wait_until="domcontentloaded")
+    page.wait_for_selector("#gameArea:not(.hidden)", timeout=10000)
+    wait_game_ready(page)
+
+    def apply_drops(counts: list[int]) -> None:
+        clear_btn = page.locator("#clearBowlBtn")
+        if not clear_btn.is_disabled():
+            clear_btn.click()
+        plus_btns = page.locator(".cm-tube .cm-step-btn.plus")
+        total = plus_btns.count()
+        for idx, n in enumerate(counts):
+            if idx >= total:
+                break
+            for _ in range(n):
+                plus_btns.nth(idx).click()
+
+    # seed=11 palette: blanco-titanio, bermellon, magenta-quinacridona, verde-viridian, siena-tostada
+    # 3 vivid progressive brushstrokes approaching warm terracotta (#AE492B) without winning
+    for combo in ([1, 0, 1, 1, 0], [0, 1, 2, 0, 1], [1, 1, 0, 0, 2]):
+        if page.locator("#winOverlay.show").count() > 0:
+            break
+        apply_drops(combo)
+        if page.locator("#testMixBtn").is_enabled():
+            page.locator("#testMixBtn").click()
+            page.wait_for_timeout(40)
+
+    # Leave a rich coral-sienna blend sitting in the live ceramic bowl
+    if page.locator("#winOverlay.show").count() == 0:
+        apply_drops([1, 2, 0, 0, 1])
+    page.wait_for_timeout(120)
+
+
+def stage_kanji_pairs(page: Page, port: int) -> None:
+    page.set_viewport_size({"width": 620, "height": 900})
+    url = f"http://127.0.0.1:{port}/games/kanji-pairs/index.html?theme=light&noken=n5&mode=kanji-kanji&diff=medio&seed=48"
+    page.goto(url, wait_until="domcontentloaded")
+    page.wait_for_selector("#gameArea:not(.hidden) .kp-card", timeout=10000)
+    wait_game_ready(page)
+
+    # Disable flip transition for deterministic instant card staging
+    page.add_style_tag(content=".kp-card-inner { transition: none !important; }")
+
+    # Match 3 iconic pairs (人 Persona, 母子 Madre y niño, 山 Montaña — zero ellipsis)
+    for pid in (0, 2, 7):
+        pair_cards = page.locator(f'.kp-card[data-pair-id="{pid}"]')
+        if pair_cards.count() == 2:
+            pair_cards.nth(0).click()
+            pair_cards.nth(1).click()
+
+    # Open 2 different unmatched cards in rows 1-2 (prevent mismatch auto-close during capture)
+    page.evaluate(
+        """() => {
+            const origSetTimeout = window.setTimeout;
+            window.setTimeout = function(fn, ms, ...args) {
+                if (ms === 720) return 0;
+                return origSetTimeout.call(window, fn, ms, ...args);
+            };
+        }"""
+    )
+    page.locator('.kp-card[data-index="4"]').click()
+    page.locator('.kp-card[data-index="5"]').click()
+
+    page.wait_for_timeout(120)
+
+
 STAGERS = {
     "wordle": stage_wordle,
     "block-escape": stage_block_escape,
@@ -865,6 +938,8 @@ STAGERS = {
     "peg-solitaire": stage_peg_solitaire,
     "pentomino": stage_pentomino,
     "letter-boxed": stage_letter_boxed,
+    "color-mix": stage_color_mix,
+    "kanji-pairs": stage_kanji_pairs,
 }
 
 
