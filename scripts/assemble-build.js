@@ -158,6 +158,8 @@ const extraGames = [
   ['peg-solitaire', 'Solitario de Fichas'],
   ['pentomino', 'Mosaico de Pentominós'],
   ['letter-boxed', 'Cuadro de Letras'],
+  ['color-mix', 'Taller de Color'],
+  ['kanji-pairs', 'Memoria Kanji'],
 ];
 
 for (const [id, label] of extraGames) {

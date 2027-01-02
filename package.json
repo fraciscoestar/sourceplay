@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "install:all": "npm install",
-    "dev": "concurrently \"npm run dev:selector\" \"npm run dev:sudoku\" \"npm run dev:nonogram\" \"npm run dev:wordsearch\" \"npm run dev:sliding-puzzle\" \"npm run dev:lights-out\" \"npm run dev:wordle\" \"npm run dev:block-escape\" \"npm run dev:circuit\" \"npm run dev:ice-slider\" \"npm run dev:bridges\" \"npm run dev:queens\" \"npm run dev:minesweeper\" \"npm run dev:binary\" \"npm run dev:spelling-bee\" \"npm run dev:codebreaker\" \"npm run dev:akari\" \"npm run dev:tents\" \"npm run dev:number-sums\" \"npm run dev:zip\" \"npm run dev:powers-2048\" \"npm run dev:word-ladder\" \"npm run dev:slitherlink\" \"npm run dev:hitori\" \"npm run dev:nurikabe\" \"npm run dev:calcudoku\" \"npm run dev:skyscrapers\" \"npm run dev:kakuro\" \"npm run dev:flow\" \"npm run dev:lasers\" \"npm run dev:sokoban\" \"npm run dev:knights-tour\" \"npm run dev:peg-solitaire\" \"npm run dev:pentomino\" \"npm run dev:letter-boxed\"",
+    "dev": "concurrently \"npm run dev:selector\" \"npm run dev:sudoku\" \"npm run dev:nonogram\" \"npm run dev:wordsearch\" \"npm run dev:sliding-puzzle\" \"npm run dev:lights-out\" \"npm run dev:wordle\" \"npm run dev:block-escape\" \"npm run dev:circuit\" \"npm run dev:ice-slider\" \"npm run dev:bridges\" \"npm run dev:queens\" \"npm run dev:minesweeper\" \"npm run dev:binary\" \"npm run dev:spelling-bee\" \"npm run dev:codebreaker\" \"npm run dev:akari\" \"npm run dev:tents\" \"npm run dev:number-sums\" \"npm run dev:zip\" \"npm run dev:powers-2048\" \"npm run dev:word-ladder\" \"npm run dev:slitherlink\" \"npm run dev:hitori\" \"npm run dev:nurikabe\" \"npm run dev:calcudoku\" \"npm run dev:skyscrapers\" \"npm run dev:kakuro\" \"npm run dev:flow\" \"npm run dev:lasers\" \"npm run dev:sokoban\" \"npm run dev:knights-tour\" \"npm run dev:peg-solitaire\" \"npm run dev:pentomino\" \"npm run dev:letter-boxed\" \"npm run dev:color-mix\" \"npm run dev:kanji-pairs\"",
     "dev:selector": "npm run dev --workspace=@sourceplay/selector",
     "dev:sudoku": "npm run dev --workspace=@sourceplay/sudoku",
     "dev:nonogram": "npm run dev --workspace=@sourceplay/nonogram",
@@ -45,6 +45,8 @@
     "dev:peg-solitaire": "npm run dev --workspace=@sourceplay/peg-solitaire",
     "dev:pentomino": "npm run dev --workspace=@sourceplay/pentomino",
     "dev:letter-boxed": "npm run dev --workspace=@sourceplay/letter-boxed",
+    "dev:color-mix": "npm run dev --workspace=@sourceplay/color-mix",
+    "dev:kanji-pairs": "npm run dev --workspace=@sourceplay/kanji-pairs",
     "build:all": "npm run build --workspaces --if-present && npm run assemble",
     "assemble": "node scripts/assemble-build.js",
     "capture-covers": "python3 scripts/capture-covers.py"

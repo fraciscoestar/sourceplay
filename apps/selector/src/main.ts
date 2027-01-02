@@ -340,6 +340,24 @@ const GAMES_REGISTRY: GameInfo[] = [
     keywords: 'letter boxed cuadrado encadenar letras español',
     url: import.meta.env.DEV ? 'http://localhost:5207/' : './games/letter-boxed/index.html',
     imageUrl: './assets/covers/letter-boxed.jpg'
+  },
+  {
+    id: 'color-mix',
+    title: 'Taller de Color',
+    description: 'Mezcla pigmentos reales por sustracción en tu cuenco hasta igualar la muestra objetivo con pinceladas de prueba.',
+    category: 'ingenio',
+    keywords: 'pintura mezclar colores pigmentos acuarela paleta atelier kubelka paint color mixing',
+    url: import.meta.env.DEV ? 'http://localhost:5208/' : './games/color-mix/index.html',
+    imageUrl: './assets/covers/color-mix.jpg'
+  },
+  {
+    id: 'kanji-pairs',
+    title: 'Memoria Kanji',
+    description: 'Empareja kanjis japoneses por nivel Nōken (N5–N1) con traducción española y lectura Hepburn en romaji.',
+    category: 'palabras',
+    keywords: 'japones japonés kanji noken jlpt memoria parejas cartas idiomas n5 n4 n3 n2 n1 japanese memory',
+    url: import.meta.env.DEV ? 'http://localhost:5209/' : './games/kanji-pairs/index.html',
+    imageUrl: './assets/covers/kanji-pairs.jpg'
   }
 ];
 

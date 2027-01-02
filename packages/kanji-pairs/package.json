@@ -1,0 +1,14 @@
+{
+  "name": "@sourceplay/kanji-pairs",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite --port 5209",
+    "build": "vite build",
+    "preview": "vite preview --port 5209"
+  },
+  "dependencies": {
+    "@sourceplay/shared": "*"
+  }
+}
